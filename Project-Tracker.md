@@ -31,7 +31,7 @@ claim carries the evidence it came from, and anything unmeasured says so.
 | --- | --- |
 | Phase | **P0 — Foundation** (the repository is in design phase; no code) |
 | Milestone | none started — M0 has not been entered |
-| Tasks | 57 total · 7 done · 2 in progress · 1 next · 47 planned · 0 blocked |
+| Tasks | 58 total · 8 done · 2 in progress · 1 next · 47 planned · 0 blocked |
 | Language standard | **Swift 6.4** with `swift-tools-version:6.4` on **Xcode 27**, Swift 6 language mode (DC-014); **Python 3.14** (DC-016) |
 | Farm | Four identical Mac mini M2, 8 GB each, macOS 27.0, Xcode 27, Python 3.14.7, Docker and QEMU on every node; one node also has a hypervisor (DC-017) |
 | Development link | 1 Gbit Ethernet segment: **0.49–0.64 ms** round trip measured; the node names resolve over a mesh VPN instead, at **1.4–1.8 ms** (R4, DC-008) |
@@ -96,6 +96,7 @@ diff machinery from expert routing.
 | ID | Task | Depends on | Done when | Status |
 | --- | --- | --- | --- | --- |
 | DC-020 | Choose and pin the M0 dense model (small, bf16) and its revision | — | The model, revision and licence are recorded | `Planned` |
+| DC-027 | Reference contract for M0's model: the official implementation read at a pinned tag, every dtype boundary and op order recorded, the easy-to-miss details named | — | `docs/m0-reference-contract.md` exists, cites file and line per fact, and no op has to be guessed | `Done` |
 | DC-021 | Reference runner that emits golden traces for the pinned model | DC-020 | Traces are reproducible across two runs on the reference | `Planned` |
 | DC-022 | IR importer for the M0 model (name-to-role mapping only) | DC-010, DC-020 | Every source tensor maps to a declared role; unmapped tensors fail loudly | `Planned` |
 | DC-023 | Minimal single-node forward pass on Metal, driven by the IR | DC-022 | The model generates coherent text on one Mac | `Planned` |
@@ -208,6 +209,7 @@ answer is recorded here even when it is "not yet decided".
 | 2026-09-15 | **DC-016** — Core ML tooling installed: `coremltools` **9.1.dev1** on CPython **3.14.7** in `.venv`, pinned in `tools/requirements-coreml.txt`. It was first installed on 3.13 with the stable 9.0, then moved to 3.14 when the operator set the project's Python standard; 3.14 has no stable coremltools wheel, so the pin is an exact pre-release | The reference machine ran the full round trip on 3.14.7: MIL program → `.mlpackage` → load → predict `[3.0, 4.0, 5.0, 6.0]`, on `CPU_ONLY` and on `CPU_AND_NE` |
 | 2026-09-15 | **DC-017** — the farm was inventoried over SSH: all four nodes identical (Mac mini M2, 8 GB, macOS 27.0, Xcode 27, Swift 6.4, Python 3.14.7, Docker running, QEMU present, 81–107 GB free SSD), node 4 being this checkout's machine; both network paths measured, and no Thunderbolt bridge found configured | The Testbed page's Farm inventory, built from each node's own answer rather than from the brief |
 | 2026-09-15 | **DC-019** — baselines measured and the target models verified: 4 KB round trip 645 µs TCP / 687 µs UDP against a 515 µs empty ping (latency-bound, not bandwidth-bound); internal SSD 1161 MB/s sequential but **108 MB/s random 16 KB at QD1**; ~2.5 GB reclaimable memory on an idle node; no external NVMe attached; all three target configs fetched from their own checkpoints with revision hashes | Testbed's "Measured baselines" and the Target models page. Each probe was built to fail loudly — the first attempts produced 13 µs round trips (a dead echo server) and 13 GB/s reads (a file that fit in cache), and both were discarded rather than reported |
+| 2026-09-15 | **DC-027** — the M0 reference contract is written: `docs/m0-reference-contract.md` records all 17 steps of a `qwen3` dense layer with their dtype boundaries, from `transformers` v5.17.0 (file sha256 recorded) at model revision `70d244cc`. It names the traps the brief warns about rather than leaving them to be guessed: the per-head QK-norm applied before RoPE, the norm casting back to bf16 *before* the weight multiply, softmax as the only fp32 island, rotate-half RoPE with bf16 cos/sin, the tied head, and the legacy `rope_theta` key the v5 reference translates but the checkpoint still ships | The document itself, cited by line number; `torch==2.14.0` and `transformers==5.17.0` pinned in `tools/requirements-reference.txt` so a trace stays comparable to the build that produced it |
 
 ## Later / parked
 

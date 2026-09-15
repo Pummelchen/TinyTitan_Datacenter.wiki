@@ -85,3 +85,19 @@ needs `log2(N)` parallel rounds. Per token, over the whole stack:
 At a decode budget of 150–250 ms per token a ring at four nodes would spend a third to a
 half of it on synchronisation alone. **Determinism needs a fixed reduction order, not a
 ring** — see R10 and R11 in the [Project Tracker](Project-Tracker).
+
+## The M0 dense model (candidate, not yet chosen)
+
+M0 needs a small **dense** model, and the brief's "~1B" has no exact member in the Qwen3
+line: the candidates are `Qwen/Qwen3-1.7B` and `Qwen/Qwen3-0.6B`, both `qwen3`
+(28 layers, RMSNorm + RoPE + GQA + SwiGLU, tied embeddings). `Qwen3-1.7B` is the working
+recommendation — conventional, first-class reference, and its tied head avoids the untied
+case the sister project already tripped over. It is pinned for the reference work at
+revision `70d244cc86ccca08cf5af4e1e306ecf908b1ad5e`; the choice itself is open as
+`DC-020`/`D1`.
+
+The op-level contract — every dtype boundary, the per-head QK-norm that is easy to miss,
+the fp32 softmax island, the rotate-half RoPE with bf16 cos/sin, and the legacy
+`rope_theta` key the v5 reference translates — is recorded in the repository at
+`docs/m0-reference-contract.md`, sourced from `transformers` v5.17.0 with the file's
+sha256. It exists so that no kernel has to guess.
