@@ -49,6 +49,19 @@ bridge. Which of those is mandatory is an open decision (Q5, DC-008).
 once it exists. The per-feature register — which upcoming 6.4 features are enabled and
 which are deliberately not — is DC-015.
 
+**Python for Core ML**: `coremltools` **9.0** on **CPython 3.13.15**, in a project venv
+(`.venv`), pinned in `tools/requirements-coreml.txt`. The interpreter choice is not
+arbitrary: 3.13 is the newest CPython with a *stable* coremltools wheel — 3.14 offers
+only `9.1.dev1` at the time of writing — and a conversion toolchain that changes under
+the project would make a converted model unattributable to the version that produced
+it. Everything under `tools/` that gates the repository stays standard-library-only, so
+the venv is needed only for conversion work.
+
+Verified on the reference machine, 2026-09-15: a MIL program converts (95 passes),
+saves as an `.mlpackage`, loads, and predicts `[3.0, 4.0, 5.0, 6.0]` on both `CPU_ONLY`
+and `CPU_AND_NE`. Whether the Neural Engine belongs in a node's engine is still open
+(Q8); installing the toolchain does not decide it.
+
 ## Node readiness checklist
 
 Run before a cluster run, on each node. These are read-only checks; expected values are

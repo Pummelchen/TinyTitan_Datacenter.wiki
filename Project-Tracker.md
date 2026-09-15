@@ -31,7 +31,7 @@ claim carries the evidence it came from, and anything unmeasured says so.
 | --- | --- |
 | Phase | **P0 — Foundation** (the repository is in design phase; no code) |
 | Milestone | none started — M0 has not been entered |
-| Tasks | 53 total · 4 done · 2 in progress · 1 next · 46 planned · 0 blocked |
+| Tasks | 54 total · 5 done · 2 in progress · 1 next · 46 planned · 0 blocked |
 | Language standard | **Swift 6.4** with `swift-tools-version:6.4` on **Xcode 27**, Swift 6 language mode (DC-014) |
 | Public surface | README, LICENSE, logo, wiki (this page + 5 others), `AGENTS.md`/`CONTRIBUTING.md`/`SECURITY.md`, issue and pull-request templates, twelve repository topics and the seven phase milestones on GitHub |
 | Code | none — no source files, no build system; CI runs one gate, the Markdown link check |
@@ -72,6 +72,7 @@ and why the others were rejected.
 | DC-013 | Licence and provenance review: the sister project is Apache-2.0, this repository is MIT | — | The reusable units, their licence obligations and the NOTICE requirement are recorded | `Next` |
 | DC-014 | Language standard recorded and applied: **Swift 6.4**, `swift-tools-version:6.4`, Swift 6 language mode, on **Xcode 27**. Supersedes the earlier 6.3.3 target | — | `AGENTS.md`, `CONTRIBUTING.md` and the Testbed page state the same standard | `Done` |
 | DC-015 | Language-feature register: which upcoming features are enabled, which are deliberately not, and the diagnostic cost of each, measured from the real manifest | DC-012 | A measured register exists, in the shape of the sister project's `docs/swift-language-standard.md` | `Planned` |
+| DC-016 | Core ML tooling installed and verified: `coremltools` **9.0** on CPython **3.13.15** in the project venv, pinned in `tools/requirements-coreml.txt` | — | A MIL program converts, saves, loads and predicts on `CPU_ONLY` and on `CPU_AND_NE` | `Done` |
 
 **DC-002 remaining** (deferred by the operator on 2026-09-15, tracked here rather than
 fixed silently): the `Shard` codename in the thesis paragraph of the README,
@@ -187,6 +188,7 @@ answer is recorded here even when it is "not yet decided".
 | Q5 | Which transport is mandatory for M2/M3, and does the Thunderbolt bridge need elevated privileges? (Development runs on 1 Gbit Ethernet meanwhile — see R4.) | DC-008 |
 | Q6 | Does "unlimited nodes" mean N is bounded by experts-per-layer divided by k, or is expert duplication allowed? | DC-011, DC-050 |
 | Q7 | Where do golden traces live — in the repository, or in external storage? Trace size decides it. | DC-007 |
+| Q8 | Is Core ML / Neural Engine prefill part of a node's engine, and if so where is the sidecar produced and verified? (The conversion toolchain is installed — DC-016 — but installing it decides nothing.) | DC-033, DC-061 |
 
 ## Recently closed
 
@@ -197,6 +199,7 @@ answer is recorded here even when it is "not yet decided".
 | 2026-09-15 | **DC-003** — repository scaffolding: `.gitignore`, `AGENTS.md`, `CONTRIBUTING.md`, `SECURITY.md`, issue and pull-request templates, twelve repository topics and the seven phase milestones on GitHub | The files are on `main`; the milestones list as #1–#7 in the GitHub API, each named after a phase |
 | 2026-09-15 | README fixes — the stale `NVMAI/TinyTitan` reference (finding 2), the logo that was both committed and hosted from `user-attachments` (finding 4: the README now renders the committed file), and the `Thunderbold` typo | The README diff of the same date; the remainder of DC-002 is listed above under P0 |
 | 2026-09-15 | **DC-014** — the project's language standard is **Swift 6.4** on **Xcode 27** (`swift-tools-version:6.4`, Swift 6 language mode); the earlier 6.3.3 line is superseded | `AGENTS.md`, `CONTRIBUTING.md`, the Testbed page and the Architecture stack row; the reference machine reports Apple Swift 6.4 / Xcode 27.0 |
+| 2026-09-15 | **DC-016** — Core ML tooling installed: `coremltools` 9.0 on CPython 3.13.15 in `.venv`, pinned in `tools/requirements-coreml.txt`. CPython 3.14 was rejected because the only wheel there is the `9.1.dev1` pre-release | The reference machine ran the full round trip: MIL program → 95 conversion passes → `.mlpackage` → load → predict `[3.0, 4.0, 5.0, 6.0]`, on `CPU_ONLY` and on `CPU_AND_NE` |
 
 ## Later / parked
 
