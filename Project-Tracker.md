@@ -31,7 +31,7 @@ claim carries the evidence it came from, and anything unmeasured says so.
 | --- | --- |
 | Phase | **P2 — M1** (M0 complete; the engine reproduces the contract **byte for byte on the real 35 B checkpoint**) |
 | Milestone | **M1 gate PASSES on the real model** (correct, 0.0191 tok/s baseline recorded, hit rate measured). The **KV cache** and Metal are the work: throughput is a growth term, not a constant |
-| Tasks | 64 total · 27 done · 3 in progress · 0 next · 34 planned · 0 blocked |
+| Tasks | 64 total · 27 done · 4 in progress · 0 next · 33 planned · 0 blocked |
 | Language standard | **Swift 6.4** with `swift-tools-version:6.4` on **Xcode 27**, Swift 6 language mode (DC-014); **Python 3.14** (DC-016) |
 | M0 model | Dense **Qwen3.5-2B** (Apache-2.0, revision `15852e8c…`) — 24 layers, **18 Gated DeltaNet + 6 full attention**; the harness-validation model is Qwen3-1.7B (DC-020, DC-027, D1) |
 | Farm | Four identical Mac mini M2, 8 GB each, macOS 27.0, Xcode 27, Python 3.14.7, Docker and QEMU on every node; one node also has a hypervisor (DC-017) |
@@ -184,7 +184,7 @@ variable at a time (D1):
 | DC-083 | Security posture: raw sockets on a trusted farm network only, nothing exposed beyond the nodes, no credentials or addresses committed | — | The posture is written down and holds for the first cluster run | `Planned` |
 | DC-084 | Performance regression guard: recorded baselines re-checked, as the sister project does with golden baselines | DC-034 | A regression is detected by a check, not by noticing | `Planned` |
 | DC-085 | Synchronisation with the sister project: track its releases, report cluster-relevant defects upstream | — | A defect found here has a linked upstream issue where it belongs there | `Planned` |
-| DC-086 | **Uncached reads for model payloads**: open the shard files `F_NOCACHE` so that reading a model does not become a page cache that becomes swap | DC-033 | A 20 GB install verifies on an 8 GB node with free disk never crossing the floor — measured, not argued | `Planned` |
+| DC-086 | **Uncached reads for model payloads**: open the payload files `F_NOCACHE` so that reading a model does not become a page cache that becomes swap. **The install path is done** (`UncachedFile` + per-tensor verification). **Remaining: the checkpoint reader** (`SafetensorsFile` still maps the shard, so the streaming path over a safetensors snapshot is still page-cached), and a full verification of a 20 GB install on a node with headroom | DC-033 | A 20 GB install verifies on an 8 GB node with free disk never crossing the floor — measured, not argued | `In progress` |
 
 ## Risks and traps
 
