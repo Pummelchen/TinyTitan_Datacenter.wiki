@@ -29,16 +29,16 @@ claim carries the evidence it came from, and anything unmeasured says so.
 
 | | |
 | --- | --- |
-| Phase | **P1 — M0** (M0a complete: the harness works, and is proven able to fail) |
+| Phase | **P1 — M0** (M0a complete; the IR and its first importer are in place) |
 | Milestone | **M0**, staged: **M0a done**, M0b (Qwen3.5-2B bf16 bit-exact) and M0c (4-bit) await the engine |
-| Tasks | 60 total · 15 done · 1 in progress · 1 next · 43 planned · 0 blocked |
+| Tasks | 60 total · 17 done · 2 in progress · 1 next · 40 planned · 0 blocked |
 | Language standard | **Swift 6.4** with `swift-tools-version:6.4` on **Xcode 27**, Swift 6 language mode (DC-014); **Python 3.14** (DC-016) |
 | M0 model | Dense **Qwen3.5-2B** (Apache-2.0, revision `15852e8c…`) — 24 layers, **18 Gated DeltaNet + 6 full attention**; the harness-validation model is Qwen3-1.7B (DC-020, DC-027, D1) |
 | Farm | Four identical Mac mini M2, 8 GB each, macOS 27.0, Xcode 27, Python 3.14.7, Docker and QEMU on every node; one node also has a hypervisor (DC-017) |
 | Development link | 1 Gbit Ethernet segment: **0.49–0.64 ms** round trip measured; the node names resolve over a mesh VPN instead, at **1.4–1.8 ms** (R4, DC-008) |
 | Public surface | README, LICENSE, logo, wiki (this page + 6 others), `AGENTS.md`/`CONTRIBUTING.md`/`SECURITY.md`, issue and pull-request templates, twelve repository topics, the seven phase milestones, and `docs/` (decision record, two reference contracts, the trace-format spec) |
-| Code | no engine code; `tools/` holds the trace harness (`trace_format.py`, `trace_diff.py`, `make_synthetic_trace.py`, `trace_capture.py`) and the link gate — **48 tests**, all run by CI on every push |
-| Next focus | the engine side: DC-010 (the IR schema) and DC-022 (the importer), then DC-023's first Metal forward pass |
+| Code | The IR layer in Swift (`sources/DatacenterIR`: roles, shape contracts, policy, validation, the `qwen3` importer) with **13 Swift tests**, plus the M0 harness in `tools/` with **48 Python tests**. Both suites run in CI on every push |
+| Next focus | DC-023: the first Metal forward pass, driven by the IR and checked against the traces M0a already produces |
 
 ## Phases at a glance
 
@@ -68,9 +68,9 @@ and why the others were rejected.
 | DC-007 | Golden-trace harness specification: trace schema, per-layer capture points, storage layout, diff tooling, zero tolerance | — | A spec exists that M0 can be implemented against | `Done` |
 | DC-008 | ADR — transport: Thunderbolt bridge vs LAN vs SFP/QSFP, measured latency and bandwidth per hop, and whether the bridge is mandatory | — | An ADR carries measurements, not assumptions | `Planned` |
 | DC-009 | ADR — all-reduce wire protocol: framing, dtype, timeouts, retries, node-failure semantics | DC-008 | An ADR defines the protocol precisely enough to implement | `Planned` |
-| DC-010 | ADR — model IR schema: tensor role taxonomy, role-based dispatch, importer contract, transform-pass interface | — | An ADR defines the IR; importers are pure name-to-role maps | `Planned` |
+| DC-010 | ADR — model IR schema: tensor role taxonomy, role-based dispatch, importer contract, transform-pass interface | — | An ADR defines the IR; importers are pure name-to-role maps | `Done` |
 | DC-011 | ADR — shard policy data format: per-layer expert assignment, dense replication, versioning, compatibility check | DC-010 | An ADR defines a versioned, shareable policy format | `Planned` |
-| DC-012 | Repository layout and SwiftPM target plan, consistent with the sister project's conventions | DC-010 | The layout is written down before the first target is added | `Planned` |
+| DC-012 | Repository layout and SwiftPM target plan, consistent with the sister project's conventions | DC-010 | The layout is written down before the first target is added | `Done` |
 | DC-013 | Licence and provenance review: the sister project is Apache-2.0, this repository is MIT | — | The reusable units, their licence obligations and the NOTICE requirement are recorded | `Next` |
 | DC-014 | Language standard recorded and applied: **Swift 6.4**, `swift-tools-version:6.4`, Swift 6 language mode, on **Xcode 27**. Supersedes the earlier 6.3.3 target | — | `AGENTS.md`, `CONTRIBUTING.md` and the Testbed page state the same standard | `Done` |
 | DC-015 | Language-feature register: which upcoming features are enabled, which are deliberately not, and the diagnostic cost of each, measured from the real manifest | DC-012 | A measured register exists, in the shape of the sister project's `docs/swift-language-standard.md` | `Planned` |
@@ -87,10 +87,12 @@ models the wiki verified rather than two "Editions".
 **DC-004 status**: the Markdown link gate is live — `tools/check_markdown_links.py`,
 which checks local links *and* `#anchors` offline, with 18 tests of its own, run by
 `.github/workflows/markdown-links.yml` on every push to `main` and on pull requests.
-The same job now runs the whole tools suite (45 tests). Its remaining gap is honest: the
-runner has no torch, so the eight capture tests **skip** there and run only in the project
-venv; a job that installs the pinned reference stack closes it. The Swift build, lint,
-test and release gates land with the code they gate.
+The same job runs the whole tools suite (48 tests). A second workflow,
+`.github/workflows/swift.yml`, now builds and tests the Swift package on a clean macOS
+runner — until it existed, a Swift change was only ever built on the machine that wrote
+it. Two gaps remain and are recorded rather than glossed: the tools runner has no torch,
+so the eleven capture tests **skip** there, and the Swift job's toolchain is whatever the
+image ships, which the job prints precisely because the manifest asks for 6.4.
 
 ## P1 — M0: staged, dense Qwen3.5-2B and its harness
 
@@ -110,7 +112,7 @@ variable at a time (D1):
 | DC-028 | **M0a**: capture and diff harness, proven able to fail — synthetic fixtures (1-ULP perturbation, transposed tensor, flipped top-k) plus an end-to-end bit-match on the conventional model | DC-007, DC-021 | Every seeded defect is located to the exact tensor and index; the conventional model matches | `Done` |
 | DC-029 | **M0b**: Qwen3.5-2B bf16 bit-exact, layer by layer, conventional path first and the Gated DeltaNet layers after | DC-028, DC-022 | Zero differing bytes per layer against the pinned reference | `Planned` |
 | DC-021 | Reference runner that emits golden traces for the pinned model, layer by layer with fp32 compute and memory-mapped weights (D3, D6) | DC-020 | Traces are reproducible across two runs on the reference | `Done` |
-| DC-022 | IR importer for the M0 model (name-to-role mapping only), text tower only — the checkpoint's vision tensors are filtered by name | DC-010, DC-020 | Every source tensor maps to a declared role; unmapped tensors fail loudly | `Planned` |
+| DC-022 | IR importer for the M0 model (name-to-role mapping only), text tower only — the checkpoint's vision tensors are filtered by name | DC-010, DC-020 | Every source tensor maps to a declared role; unmapped tensors fail loudly | `In progress` |
 | DC-023 | Minimal single-node forward pass on Metal, driven by the IR | DC-022 | The model generates coherent text on one Mac | `Planned` |
 | DC-024 | Trace-capture harness (per-layer activations, logits, discrete index sets), recording which delta-rule path produced each trace | DC-007, DC-023 | Traces are written in the specified schema | `Done` |
 | DC-025 | Diff harness with bit-exact comparison and first-divergence localisation | DC-024 | A deliberately seeded divergence is located to the exact tensor | `Done` |
@@ -230,6 +232,9 @@ answer is recorded here even when it is "not yet decided".
 | 2026-09-15 | **DC-017** — the farm was inventoried over SSH: all four nodes identical (Mac mini M2, 8 GB, macOS 27.0, Xcode 27, Swift 6.4, Python 3.14.7, Docker running, QEMU present, 81–107 GB free SSD), node 4 being this checkout's machine; both network paths measured, and no Thunderbolt bridge found configured | The Testbed page's Farm inventory, built from each node's own answer rather than from the brief |
 | 2026-09-15 | **DC-019** — baselines measured and the target models verified: 4 KB round trip 645 µs TCP / 687 µs UDP against a 515 µs empty ping (latency-bound, not bandwidth-bound); internal SSD 1161 MB/s sequential but **108 MB/s random 16 KB at QD1**; ~2.5 GB reclaimable memory on an idle node; no external NVMe attached; all three target configs fetched from their own checkpoints with revision hashes | Testbed's "Measured baselines" and the Target models page. Each probe was built to fail loudly — the first attempts produced 13 µs round trips (a dead echo server) and 13 GB/s reads (a file that fit in cache), and both were discarded rather than reported |
 | 2026-09-15 | **DC-027** — the reference contract was written, first for `qwen3` dense and then, after D1 moved the milestone to Qwen3.5-2B, for that family too: `docs/reference-qwen3-dense.md` (17 steps of a dense layer, all dtype boundaries) and `docs/reference-qwen35-2b.md` (the Gated DeltaNet wiring), both read from `transformers` v5.17.0 with file sha256 recorded at revision `70d244cc` and `15852e8c` respectively. Between them they name the traps the brief warns about rather than leaving them to be guessed: the per-head QK-norm applied before RoPE, the norm casting back to bf16 *before* the weight multiply, softmax as the only fp32 island, rotate-half RoPE with bf16 cos/sin, the tied head, the legacy `rope_theta` key the v5 reference translates but the checkpoint still ships, and the gated norm that activates its gate in fp32 | The documents themselves, cited by line number; `torch==2.14.0` and `transformers==5.17.0` pinned in `tools/requirements-reference.txt` so a trace stays comparable to the build that produced it |
+
+| 2026-09-15 | **The IR is defined, implemented and tested against a real checkpoint (`DC-010`, `DC-012`).** `docs/ir-schema.md` is the contract: the spec file's shape, a closed role vocabulary with a shape contract per role, per-role quantization and sharding tables, provenance, and the seven diagnostics a spec can raise. `docs/repository-layout.md` records the layout. In Swift, `sources/DatacenterIR/` holds the types, the validator and the `qwen3` importer, with 13 tests. The importer was tested against the **real** inventory of `Qwen3-0.6B` — 311 tensors with their shapes, dumped from the safetensors header and committed as a fixture — and maps every one of them, with QK-norm landing on `[headDim]` and not `[hiddenSize]` | The tests are the evidence. A mapping tested only against names we invented would be a mapping of our own assumptions, and this one was written to fail on the real file instead |
+| 2026-09-15 | **Swift has a CI job.** `.github/workflows/swift.yml` builds and tests the package on a clean macOS runner and prints the toolchain first, because the manifest asks for `swift-tools-version:6.4` and the runner's version is the one thing that can silently disagree. Also found while writing the manifest: SwiftPM resolves `Sources/`/`Tests/` **case-insensitively** on macOS, so the lower-case directories this repository uses (matching the sister project) would have failed on a case-sensitive filesystem or on a runner — the target paths are now declared explicitly | The workflow itself, and `docs/repository-layout.md` under "Rules that came out of building it" |
 
 ## Later / parked
 
