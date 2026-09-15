@@ -47,24 +47,35 @@ contract, the trace format, the transport, the IR, and the shard policy format.
 **Gate.** Every decision above is written down, with the alternatives and the reason for
 rejecting them, and the harness specification is concrete enough to implement against.
 
-## P1 — M0: single node, small dense model, bf16
+## P1 — M0: staged — harness, then Qwen3.5-2B bf16, then 4-bit
 
-**Objective.** Prove the harness before the model. A dense (non-MoE) bf16 model is the
-cheapest possible thing to be bit-exact about, so it isolates the trace/diff machinery
-from expert routing.
+**Objective.** Prove the harness before the model, and prove the model one variable at a
+time. D1 selected the dense **Qwen3.5-2B** — which is dense in the mixture sense (no routed
+experts) but **not conventional**: 24 layers, 18 of them Gated DeltaNet. Landing that, the
+4-bit path and a brand-new harness in one step would confound three error sources, so M0 is
+staged:
+
+| Stage | Model | What it proves |
+| --- | --- | --- |
+| **M0a** | a synthetic fixture set plus Qwen3-1.7B (conventional) | the capture and diff harness works **and can fail** |
+| **M0b** | Qwen3.5-2B, bf16 | the real architecture bit-exact, conventional path first, the Gated DeltaNet after |
+| **M0c** | Qwen3.5-2B, 4-bit | the quantization/transcode path as a separate variable |
 
 **Deliverables**
 
-- A pinned reference implementation that emits golden traces for the chosen model.
-- The IR importer for that model — a pure name-to-role mapping.
+- A pinned reference runner that emits golden traces, computing in fp32 from bf16-stored
+  weights, one layer resident at a time (D3, D6 — an fp32 2 B model does not fit in 8 GB).
+- The IR importer for that model — a pure name-to-role mapping, text tower only.
 - A minimal single-node forward pass on Metal that runs the model through the IR.
-- The trace-capture harness and the diff harness, with first-divergence localisation.
+- The trace-capture harness and the diff harness, with first-divergence localisation and a
+  separate assertion for discrete decisions (I3).
 
-**Gate.** The runtime's traces are **bit-identical** to the reference traces for the
-pinned model and prompt set, with the diff harness reporting the exact first divergent
-tensor when it is not.
+**Gate.** The runtime's traces are **bit-identical** to the reference traces for the pinned
+model and prompt set, at each stage, with the diff harness reporting the exact first
+divergent tensor when they are not — and the harness's own seeded-failure tests passing
+first, because a harness that cannot fail proves nothing.
 
-**What it does not prove.** Expert routing, sharding, streaming, or 4-bit numerics.
+**What it does not prove.** Expert routing, sharding, streaming, or cluster numerics.
 
 ## P2 — M1: Qwen3.6-35B-A3B, single node, 4-bit, SSD-streamed
 

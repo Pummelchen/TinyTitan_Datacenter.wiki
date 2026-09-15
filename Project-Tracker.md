@@ -29,22 +29,23 @@ claim carries the evidence it came from, and anything unmeasured says so.
 
 | | |
 | --- | --- |
-| Phase | **P0 — Foundation** (the repository is in design phase; no code) |
-| Milestone | none started — M0 has not been entered |
-| Tasks | 58 total · 8 done · 2 in progress · 1 next · 47 planned · 0 blocked |
+| Phase | **P1 — M0** (decisions closed; no code yet) |
+| Milestone | **M0**, staged: M0a harness validation, M0b bf16 bit-exact, M0c 4-bit (D1) |
+| Tasks | 60 total · 10 done · 1 in progress · 1 next · 48 planned · 0 blocked |
 | Language standard | **Swift 6.4** with `swift-tools-version:6.4` on **Xcode 27**, Swift 6 language mode (DC-014); **Python 3.14** (DC-016) |
+| M0 model | Dense **Qwen3.5-2B** (Apache-2.0, revision `15852e8c…`) — 24 layers, **18 Gated DeltaNet + 6 full attention**; the harness-validation model is Qwen3-1.7B (DC-020, DC-027, D1) |
 | Farm | Four identical Mac mini M2, 8 GB each, macOS 27.0, Xcode 27, Python 3.14.7, Docker and QEMU on every node; one node also has a hypervisor (DC-017) |
 | Development link | 1 Gbit Ethernet segment: **0.49–0.64 ms** round trip measured; the node names resolve over a mesh VPN instead, at **1.4–1.8 ms** (R4, DC-008) |
-| Public surface | README, LICENSE, logo, wiki (this page + 5 others), `AGENTS.md`/`CONTRIBUTING.md`/`SECURITY.md`, issue and pull-request templates, twelve repository topics and the seven phase milestones on GitHub |
+| Public surface | README, LICENSE, logo, wiki (this page + 6 others), `AGENTS.md`/`CONTRIBUTING.md`/`SECURITY.md`, issue and pull-request templates, twelve repository topics, the seven phase milestones, and `docs/` (decision record + two reference contracts) |
 | Code | none — no source files, no build system; CI runs one gate, the Markdown link check |
-| Next focus | the remainder of DC-002, then the P0 decisions DC-010, DC-007 and DC-005 |
+| Next focus | DC-007 (harness specification) and DC-028 (M0a: prove the harness can fail), then DC-010 |
 
 ## Phases at a glance
 
 | Phase | Milestone | Objective | Gate | Status |
 | --- | --- | --- | --- | --- |
 | P0 | Foundation | Decisions, harnesses and conventions | ADRs, harness spec and conventions written | `In progress` |
-| P1 | M0 | Single node, dense model, bf16 | Bit-matches reference golden traces | `Planned` |
+| P1 | M0 | Staged: harness (M0a), Qwen3.5-2B bf16 (M0b), 4-bit (M0c) | Bit-matches reference golden traces at each stage | `In progress` |
 | P2 | M1 | Qwen3.6-35B-A3B, single node, 4-bit, SSD-streamed | Correct output + recorded tok/s baseline | `Planned` |
 | P3 | M2 | 2 nodes, expert-parallel | Bit-identical to M1 | `Planned` |
 | P4 | M3 | 4 nodes | ≥3x the M1 tok/s | `Planned` |
@@ -59,7 +60,7 @@ and why the others were rejected.
 | ID | Task | Depends on | Done when | Status |
 | --- | --- | --- | --- | --- |
 | DC-001 | Bootstrap the wiki: Home, Roadmap, Project Tracker, Architecture, Testbed, Glossary, navigation and footer | — | The wiki pages exist and every internal link resolves | `Done` |
-| DC-002 | README correction pass: the `Shard` codename in the thesis paragraph, the stale `NVMAI/TinyTitan` reference, the `Thunderbold`/`Macs Minis` typos, and the Qwen target-version mismatch between "Target models" and M1 | — | The README is internally consistent and names only existing projects | `In progress` |
+| DC-002 | README correction pass: the `Shard` codename in the thesis paragraph, the stale `NVMAI/TinyTitan` reference, the `Thunderbold`/`Macs Minis` typos, and the Qwen target-version mismatch between "Target models" and M1 | — | The README is internally consistent and names only existing projects | `Done` |
 | DC-003 | Repository scaffolding: `.gitignore`, `AGENTS.md`, `CONTRIBUTING.md`, `SECURITY.md`, issue and PR templates, repository topics, and GitHub milestones mirroring the phases | — | Files exist on `main`; the GitHub milestones match this table | `Done` |
 | DC-004 | CI gates: Markdown link check now; Swift build, lint, test and the release gate once code exists | — | A workflow runs on push and fails on a broken link or a failing gate | `In progress` |
 | DC-005 | ADR — deterministic reduction contract: fixed reduction order, fp32 accumulation, and the all-reduce shape | DC-009 | An ADR states the contract and the test that pins it | `Planned` |
@@ -78,38 +79,46 @@ and why the others were rejected.
 | DC-018 | Node provisioning: the same build of this project and the same verified model install on every node, checked against the readiness checklist before a cluster run | DC-012 | Two nodes then four nodes pass the checklist with matching version and install digests | `Planned` |
 | DC-019 | Interconnect, storage and memory baselines measured, and the three target models' configurations verified against their own checkpoints | — | Testbed's measured baselines and Target models' revision-anchored table exist | `Done` |
 
-**DC-002 remaining** (deferred by the operator on 2026-09-15, tracked here rather than
-fixed silently): the `Shard` codename in the thesis paragraph of the README,
-`Macs Minis/Studio's` in the opening line, and the Qwen target-version mismatch between
-§Target models and M1.
+**DC-002 closed** on 2026-09-15: all four README findings are fixed — the `Shard` codename
+(naming settled as TinyTitan Datacenter by D7), the stale `NVMAI/TinyTitan` reference, the
+`Thunderbold`/`Macs Minis` typos, and the target-model list, which now names the three
+models the wiki verified rather than two "Editions".
 
 **DC-004 status**: the Markdown link gate is live — `tools/check_markdown_links.py`,
-which checks local links *and* `#anchors` offline, with 17 tests of its own, run by
+which checks local links *and* `#anchors` offline, with 18 tests of its own, run by
 `.github/workflows/markdown-links.yml` on every push to `main` and on pull requests.
 The Swift build, lint, test and release gates land with the code they gate.
 
-## P1 — M0: single node, small dense model, bf16
+## P1 — M0: staged, dense Qwen3.5-2B and its harness
 
-The harness is proven before the model: a dense, non-routed model isolates trace and
-diff machinery from expert routing.
+The harness is proven before the model, and the model is proven in the order that keeps one
+variable at a time (D1):
+
+| Stage | Model | What it proves |
+| --- | --- | --- |
+| **M0a** | synthetic + Qwen3-1.7B (conventional) | the harness works **and can fail** — seeded 1-ULP, transposed-tensor and flipped-top-k fixtures are each located |
+| **M0b** | Qwen3.5-2B, bf16 | the real architecture bit-exact, conventional path first, Gated DeltaNet second |
+| **M0c** | Qwen3.5-2B, 4-bit | the quantization/transcode path as a separate variable, with I5 provenance |
 
 | ID | Task | Depends on | Done when | Status |
 | --- | --- | --- | --- | --- |
-| DC-020 | Choose and pin the M0 dense model (small, bf16) and its revision | — | The model, revision and licence are recorded | `Planned` |
-| DC-027 | Reference contract for M0's model: the official implementation read at a pinned tag, every dtype boundary and op order recorded, the easy-to-miss details named | — | `docs/m0-reference-contract.md` exists, cites file and line per fact, and no op has to be guessed | `Done` |
-| DC-021 | Reference runner that emits golden traces for the pinned model | DC-020 | Traces are reproducible across two runs on the reference | `Planned` |
-| DC-022 | IR importer for the M0 model (name-to-role mapping only) | DC-010, DC-020 | Every source tensor maps to a declared role; unmapped tensors fail loudly | `Planned` |
+| DC-020 | Choose and pin the M0 model: **Qwen3.5-2B** (Apache-2.0) at revision `15852e8c…`, 24 layers of which 18 are Gated DeltaNet; Qwen3-1.7B retained as the M0a harness model | — | The model, revision and licence are recorded, and the architecture is verified from the checkpoint rather than the card | `Done` |
+| DC-027 | Reference contracts for both M0 models: the official implementation read at a pinned tag, every dtype boundary and op order recorded, the easy-to-miss details named | — | `docs/reference-qwen35-2b.md` and `docs/reference-qwen3-dense.md` exist, cite file and line per fact, and no op has to be guessed | `Done` |
+| DC-028 | **M0a**: capture and diff harness, proven able to fail — synthetic fixtures (1-ULP perturbation, transposed tensor, flipped top-k) plus an end-to-end bit-match on the conventional model | DC-007, DC-021 | Every seeded defect is located to the exact tensor and index; the conventional model matches | `Planned` |
+| DC-029 | **M0b**: Qwen3.5-2B bf16 bit-exact, layer by layer, conventional path first and the Gated DeltaNet layers after | DC-028, DC-022 | Zero differing bytes per layer against the pinned reference | `Planned` |
+| DC-021 | Reference runner that emits golden traces for the pinned model, layer by layer with fp32 compute and memory-mapped weights (D3, D6) | DC-020 | Traces are reproducible across two runs on the reference | `Planned` |
+| DC-022 | IR importer for the M0 model (name-to-role mapping only), text tower only — the checkpoint's vision tensors are filtered by name | DC-010, DC-020 | Every source tensor maps to a declared role; unmapped tensors fail loudly | `Planned` |
 | DC-023 | Minimal single-node forward pass on Metal, driven by the IR | DC-022 | The model generates coherent text on one Mac | `Planned` |
-| DC-024 | Trace-capture harness (per-layer activations, logits, discrete index sets) | DC-007, DC-023 | Traces are written in the specified schema | `Planned` |
+| DC-024 | Trace-capture harness (per-layer activations, logits, discrete index sets), recording which delta-rule path produced each trace | DC-007, DC-023 | Traces are written in the specified schema | `Planned` |
 | DC-025 | Diff harness with bit-exact comparison and first-divergence localisation | DC-024 | A deliberately seeded divergence is located to the exact tensor | `Planned` |
-| DC-026 | **Gate M0**: bit-match the reference golden traces on the pinned model | DC-021, DC-025 | Zero differing bytes on the frozen prompt set | `Planned` |
+| DC-026 | **Gate M0**: bit-match the reference golden traces on the pinned model | DC-029, DC-025 | Zero differing bytes on the frozen prompt set | `Planned` |
 
 ## P2 — M1: Qwen3.6-35B-A3B, single node, 4-bit, SSD-streamed
 
 | ID | Task | Depends on | Done when | Status |
 | --- | --- | --- | --- | --- |
 | DC-030 | Importer for the Qwen3.6-35B-A3B family | DC-010, DC-013 | Role mapping complete; MoE and shared-expert tensors are distinguished | `Planned` |
-| DC-031 | Quantization/transcode path, reusing the sister project's install format where the licence allows | DC-013, DC-030 | An install is produced from a native checkpoint without a second requantization | `Planned` |
+| DC-031 | Quantization/transcode path — for the M0 model this is stage **M0c** (Qwen3.5-2B at 4-bit, gated separately from the bf16 match so two error sources are never confounded), and for M1 the 4-bit experts of the streaming milestone; the sister project's install format is reused where the licence allows | DC-013, DC-030 | An install is produced from a native checkpoint without a second requantization, and the 4-bit model still matches its reference | `Planned` |
 | DC-032 | SSD expert streaming with a bounded per-node expert cache | DC-030 | Resident memory stays inside the configured budget while experts stream | `Planned` |
 | DC-033 | Metal kernels for attention, router, MoE and head | DC-030 | Logits match the reference within the agreed protocol | `Planned` |
 | DC-034 | Frozen prompt set and single-node throughput baseline | DC-033 | tok/s and the prompt set are recorded as a versioned artifact | `Planned` |
@@ -179,7 +188,8 @@ diff machinery from expert routing.
 | R8 | **Scattered reads on one SSD per node.** Sustained throughput on four Mac minis reading expert shards concurrently is not the burst number on one machine. | The M1 baseline is recorded on the same hardware class as the cluster (DC-034). |
 | R9 | **Public-repository hygiene.** This wiki and the repository are public: credentials, addresses, access paths and model-access keys must never be written down. | Node names are used as labels (node1…node4) and nothing else identifies a machine; the Testbed page records hardware class, measurements and roles only (DC-083 keeps it that way). |
 | R10 | **Bit-identity across shard counts does not follow from "accumulate in fp32".** If each node pre-sums the experts it owns and the partials are then combined, the association order differs from a single-node pass. Measured: **11185 of 20000** random top-8 draws (56%) sum differently — by exactly 1 ULP — under the two orders. The M2 gate would fail on arithmetic alone, with every per-tensor check still green. | The reduction must be canonical *by construction*: nodes exchange their per-expert contributions and every node accumulates in fixed expert-id order, so a single-node pass and an N-node pass perform the same additions in the same sequence. The payload grows to `top-k × 4 KB` (≤ 40 KB) — affordable, since the transport is latency-bound (Testbed). This is a P0/P3 decision, not an implementation detail. |
-| R11 | **bf16 router logits flip the top-k set.** I3 says discrete decisions must match exactly and keeps routers at "bf16 or higher". Measured: over random 256-way routers, a marginal pair of logits collapsed under bf16 rounding and **the top-8 index set changed within 22 draws** (fp32 chose expert 102 at 5.424064; bf16 rounded it to the same value as expert 85 at 5.413122 and chose 85). One flipped index diverges the output completely while per-tensor MSE still looks healthy. | Router logits are computed, compared and top-k selected in **fp32**, with a documented tie-break rule; bf16 weights feeding an fp32 accumulation are fine, bf16 logits are not. The I3 assertion is a separate test from any numeric tolerance and needs a fixture whose logits sit within 1 ULP of each other, or it cannot fail. |
+| R11 | **bf16 router logits flip the top-k set.** I3 says discrete decisions must match exactly and keeps routers at "bf16 or higher". Measured: over random 256-way routers, a marginal pair of logits collapsed under bf16 rounding and **the top-8 index set changed within 22 draws** (fp32 chose expert 102 at 5.424064; bf16 rounded it to the same value as expert 85 at 5.413122 and chose 85). One flipped index diverges the output completely while per-tensor MSE still looks healthy. | Resolved as D5: router logits, normalization, comparison and top-k run in **fp32**, with an explicit ascending-expert-id tie-break applied identically on both sides; bf16 or quantized router *weights* are fine because the accumulation is fp32. The I3 assertion is a separate test from any numeric tolerance and needs a fixture whose logits sit within 1 ULP of each other, or it cannot fail. |
+| R12 | **M0's model is not the conventional one the milestone was designed around.** D1 chose Qwen3.5-2B, whose first layer is a chunked Gated DeltaNet: the bit-exactness harness would be first exercised against a chunked delta rule with cumulative decay, a depthwise causal conv and a gated norm — the kernel family the brief assigns to M4/M5 — and, if 4-bit lands in the same step, against a new quantization path at the same time. Two independent error sources in the first proof of the harness is how a harness gets quietly distrusted. | The milestone is staged (M0a harness + conventional model, M0b bf16 on the real architecture, M0c 4-bit) so exactly one variable moves at a time; the work is not wasted, because M1's Qwen3.6-35B-A3B is 30-of-40 layers of the same Gated DeltaNet family, and the sister project already runs that family single-node as a comparison point. |
 
 ## Open questions
 
@@ -205,11 +215,13 @@ answer is recorded here even when it is "not yet decided".
 | 2026-09-15 | **DC-082** — the documentation sync rule was recorded and applies from this date | This page, "How to read this page" |
 | 2026-09-15 | **DC-003** — repository scaffolding: `.gitignore`, `AGENTS.md`, `CONTRIBUTING.md`, `SECURITY.md`, issue and pull-request templates, twelve repository topics and the seven phase milestones on GitHub | The files are on `main`; the milestones list as #1–#7 in the GitHub API, each named after a phase |
 | 2026-09-15 | README fixes — the stale `NVMAI/TinyTitan` reference (finding 2), the logo that was both committed and hosted from `user-attachments` (finding 4: the README now renders the committed file), and the `Thunderbold` typo | The README diff of the same date; the remainder of DC-002 is listed above under P0 |
+| 2026-09-15 | **D1–D7 decided, and `DC-002` closed with them.** The operator chose the M0 model (dense Qwen3.5-2B at 4-bit), kept Qwen3.6-35B-A3B as M1, restricted the reference to the four M2 nodes, and settled the name as TinyTitan Datacenter; the three delegated decisions were taken on evidence — fp32 compute on both sides for the gate, per-expert exchange with ascending expert-id accumulation, fp32 router logits with a documented tie-break | `docs/m0-decisions.md`; the README now names the project and lists the three verified target models, so all four original README findings are fixed |
+| 2026-09-15 | **The D1 model verified before anything is built on it** — Qwen3.5-2B is not a conventional transformer (24 layers, **18 Gated DeltaNet + 6 full attention**, depthwise conv k=4, `chunk_size=64`, `beta=sigmoid(b)`, `g=-exp(A_log)·softplus(a+dt_bias)`, gated RMSNorm), it is a vision-language checkpoint whose text tower is the part we need, and it is Apache-2.0. The conflict with M0's purpose is recorded as **R12** and answered with the M0a/M0b/M0c staging | `docs/reference-qwen35-2b.md`, read from `transformers` v5.17.0 (`modeling_qwen3_5.py`, sha256 recorded) at checkpoint revision `15852e8c…` |
 | 2026-09-15 | **DC-014** — the project's language standard is **Swift 6.4** on **Xcode 27** (`swift-tools-version:6.4`, Swift 6 language mode); the earlier 6.3.3 line is superseded | `AGENTS.md`, `CONTRIBUTING.md`, the Testbed page and the Architecture stack row; the reference machine reports Apple Swift 6.4 / Xcode 27.0 |
 | 2026-09-15 | **DC-016** — Core ML tooling installed: `coremltools` **9.1.dev1** on CPython **3.14.7** in `.venv`, pinned in `tools/requirements-coreml.txt`. It was first installed on 3.13 with the stable 9.0, then moved to 3.14 when the operator set the project's Python standard; 3.14 has no stable coremltools wheel, so the pin is an exact pre-release | The reference machine ran the full round trip on 3.14.7: MIL program → `.mlpackage` → load → predict `[3.0, 4.0, 5.0, 6.0]`, on `CPU_ONLY` and on `CPU_AND_NE` |
 | 2026-09-15 | **DC-017** — the farm was inventoried over SSH: all four nodes identical (Mac mini M2, 8 GB, macOS 27.0, Xcode 27, Swift 6.4, Python 3.14.7, Docker running, QEMU present, 81–107 GB free SSD), node 4 being this checkout's machine; both network paths measured, and no Thunderbolt bridge found configured | The Testbed page's Farm inventory, built from each node's own answer rather than from the brief |
 | 2026-09-15 | **DC-019** — baselines measured and the target models verified: 4 KB round trip 645 µs TCP / 687 µs UDP against a 515 µs empty ping (latency-bound, not bandwidth-bound); internal SSD 1161 MB/s sequential but **108 MB/s random 16 KB at QD1**; ~2.5 GB reclaimable memory on an idle node; no external NVMe attached; all three target configs fetched from their own checkpoints with revision hashes | Testbed's "Measured baselines" and the Target models page. Each probe was built to fail loudly — the first attempts produced 13 µs round trips (a dead echo server) and 13 GB/s reads (a file that fit in cache), and both were discarded rather than reported |
-| 2026-09-15 | **DC-027** — the M0 reference contract is written: `docs/m0-reference-contract.md` records all 17 steps of a `qwen3` dense layer with their dtype boundaries, from `transformers` v5.17.0 (file sha256 recorded) at model revision `70d244cc`. It names the traps the brief warns about rather than leaving them to be guessed: the per-head QK-norm applied before RoPE, the norm casting back to bf16 *before* the weight multiply, softmax as the only fp32 island, rotate-half RoPE with bf16 cos/sin, the tied head, and the legacy `rope_theta` key the v5 reference translates but the checkpoint still ships | The document itself, cited by line number; `torch==2.14.0` and `transformers==5.17.0` pinned in `tools/requirements-reference.txt` so a trace stays comparable to the build that produced it |
+| 2026-09-15 | **DC-027** — the reference contract was written, first for `qwen3` dense and then, after D1 moved the milestone to Qwen3.5-2B, for that family too: `docs/reference-qwen3-dense.md` (17 steps of a dense layer, all dtype boundaries) and `docs/reference-qwen35-2b.md` (the Gated DeltaNet wiring), both read from `transformers` v5.17.0 with file sha256 recorded at revision `70d244cc` and `15852e8c` respectively. Between them they name the traps the brief warns about rather than leaving them to be guessed: the per-head QK-norm applied before RoPE, the norm casting back to bf16 *before* the weight multiply, softmax as the only fp32 island, rotate-half RoPE with bf16 cos/sin, the tied head, the legacy `rope_theta` key the v5 reference translates but the checkpoint still ships, and the gated norm that activates its gate in fp32 | The documents themselves, cited by line number; `torch==2.14.0` and `transformers==5.17.0` pinned in `tools/requirements-reference.txt` so a trace stays comparable to the build that produced it |
 
 ## Later / parked
 

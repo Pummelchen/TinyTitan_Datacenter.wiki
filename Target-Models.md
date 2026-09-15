@@ -99,5 +99,8 @@ revision `70d244cc86ccca08cf5af4e1e306ecf908b1ad5e`; the choice itself is open a
 The op-level contract — every dtype boundary, the per-head QK-norm that is easy to miss,
 the fp32 softmax island, the rotate-half RoPE with bf16 cos/sin, and the legacy
 `rope_theta` key the v5 reference translates — is recorded in the repository at
-`docs/m0-reference-contract.md`, sourced from `transformers` v5.17.0 with the file's
-sha256. It exists so that no kernel has to guess.
+`docs/reference-qwen35-2b.md` (for this model) and `docs/reference-qwen3-dense.md` (for
+the conventional model that validates the harness), sourced from `transformers` v5.17.0
+with each file's sha256. They exist so that no kernel has to guess — and, in the Qwen3.5
+case, so that the Gated DeltaNet wiring is on the record before the milestone that has to
+match it.
