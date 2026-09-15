@@ -1,1 +1,87 @@
-Welcome to the TinyTitan_Datacenter wiki!
+<img src="https://raw.githubusercontent.com/Pummelchen/TinyTitan_Datacenter/main/TinyTitanDatacenter.png" alt="TinyTitan Datacenter" height="180">
+
+# TinyTitan Datacenter Wiki
+
+> [!IMPORTANT]
+> **Status: design phase.** Nothing in this repository runs yet — there is no source
+> code, no build system and no release. This wiki records the design, the plan and the
+> task tracker. It describes intent, not shipped behaviour, and nothing on it is a
+> promise or a supported feature.
+
+TinyTitan Datacenter is a distributed inference engine for large **mixture-of-experts
+(MoE)** language models on a cluster of Mac minis and Mac Studios over LAN/SFP/QSFP and
+Thunderbolt. Expert weights are streamed from SSD, the model is split across the nodes,
+and the cluster is optimised for **one user at a time** rather than for serving
+throughput.
+
+## The thesis
+
+Splitting *layers* across machines does not help: with one sequence in flight only one
+node is ever busy, so bytes read per token is unchanged. This project shards by
+**expert parallelism** instead — every node holds the dense backbone replicated and a
+disjoint 1/N slice of the routed experts, all nodes work on the same token at the same
+time, and the MoE output is all-reduced.
+
+| | Pipeline parallel | Expert parallel |
+|---|---|---|
+| Nodes busy per token | 1 of N | N of N |
+| Aggregate SSD bandwidth | 1x | N x |
+| Aggregate expert cache | 1x | N x |
+| Sync per token | N-1 hops | 1 all-reduce per MoE layer (~4 KB) |
+
+That is the whole thesis: **4–10x single-user tok/s from topology and I/O layout, not
+from more compute.**
+
+## Where to go
+
+| Goal | Page |
+| --- | --- |
+| See the plan, its phases and its gates | [Roadmap](Roadmap) |
+| See what is planned, in progress, or blocked | [Project Tracker](Project-Tracker) |
+| Read the technical design and its invariants | [Architecture](Architecture) |
+| Check the hardware and toolchain the work assumes | [Testbed](Testbed) |
+| Look up a term used on these pages | [Glossary](Glossary) |
+
+## Milestones at a glance
+
+| Milestone | What it is | Gate |
+| --- | --- | --- |
+| **M0** | Single node, small dense model, bf16 | Bit-matches reference golden traces |
+| **M1** | Qwen3.6-35B-A3B, single node, 4-bit, SSD-streamed | Correct output, recorded tok/s baseline |
+| **M2** | 2 nodes, expert-parallel | **Bit-identical to M1** — the project's real gate |
+| **M3** | 4 nodes | ≥3x the M1 tok/s |
+| **M4** | DeepSeek-V4.1-Flash | Matches the reference at 128K context |
+| **M5** | Qwen3.8-Flash-Next | Same gate as M4 |
+
+Details, dependencies and exit evidence: [Roadmap](Roadmap) · live status:
+[Project Tracker](Project-Tracker).
+
+## What it builds on
+
+Single-node SSD streaming already works in the sister project
+**[TinyTitan](https://github.com/Pummelchen/TinyTitan)**: a native Swift and Metal
+runtime that runs Qwen-family MoE and dense models on one Apple Silicon Mac, streaming
+routed experts from SSD, at roughly 4–6 tok/s on a 180B-class MoE. TinyTitan is the
+single-node reference this project starts from; the cluster engine is what it adds.
+
+## Development target
+
+- 4x Mac mini M2 (8 GB each) over Thunderbolt is the target configuration.
+- The engine is designed to scale to an unlimited number of nodes of the same model
+  type, not just four.
+- Apple Silicon Macs, macOS, Swift and Metal. macOS only, by design.
+
+## Non-goals
+
+Training or fine-tuning · multi-user serving and continuous batching · architectural
+modification of imported models · being a universal model translator. Each new
+attention family costs real kernel work, and that is expected.
+
+## Related
+
+| | |
+| --- | --- |
+| Source repository | [Pummelchen/TinyTitan_Datacenter](https://github.com/Pummelchen/TinyTitan_Datacenter) |
+| Sister project | [Pummelchen/TinyTitan](https://github.com/Pummelchen/TinyTitan) — the single-node engine |
+| Licence | MIT — see [LICENSE](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/LICENSE) |
+| Contact | André Borchert — [0xa0b1@gmail.com](mailto:0xa0b1@gmail.com) |
