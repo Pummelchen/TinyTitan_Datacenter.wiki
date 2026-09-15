@@ -22,14 +22,17 @@ configuration and the readiness checks, not measured results.
 
 Class of hardware assumed: Apple Silicon Mac minis and Mac Studios, each with its own
 SSD holding that node's expert shard, connected over LAN, SFP/QSFP or a Thunderbolt
-bridge. Which of those is mandatory is an open decision (Q5, DC-008).
+bridge. Which of those is mandatory is an open decision (Q5, DC-008). The farm as
+inventoried on 2026-09-15 is four identical Mac mini M2 machines with 8 GB each on a
+switched 1 Gbit segment — see [Farm inventory](#farm-inventory) below.
 
 > [!NOTE]
 > **The link actually in use during development is 1 Gbit Ethernet.** That is a
 > developer limitation for now, not the design target: the transports above are what the
 > design assumes and what DC-008 measures. Early cluster timing is a floor for that
 > reason — and because the all-reduce payload is small (roughly 4 KB per MoE layer), the
-> link shows up as latency before it shows up as bandwidth.
+> link shows up as latency before it shows up as bandwidth. The measured latencies of
+> both available paths are in the inventory.
 
 ## What a node must provide
 
@@ -49,18 +52,58 @@ bridge. Which of those is mandatory is an open decision (Q5, DC-008).
 once it exists. The per-feature register — which upcoming 6.4 features are enabled and
 which are deliberately not — is DC-015.
 
-**Python for Core ML**: `coremltools` **9.0** on **CPython 3.13.15**, in a project venv
-(`.venv`), pinned in `tools/requirements-coreml.txt`. The interpreter choice is not
-arbitrary: 3.13 is the newest CPython with a *stable* coremltools wheel — 3.14 offers
-only `9.1.dev1` at the time of writing — and a conversion toolchain that changes under
-the project would make a converted model unattributable to the version that produced
-it. Everything under `tools/` that gates the repository stays standard-library-only, so
-the venv is needed only for conversion work.
+**Python**: **CPython 3.14** is the project's Python standard and what the farm runs
+(see the inventory below). The gates under `tools/` are standard-library-only, so they
+need no packages at all; Core ML work uses a project venv (`.venv`, CPython 3.14) built
+from `tools/requirements-coreml.txt`.
 
-Verified on the reference machine, 2026-09-15: a MIL program converts (95 passes),
-saves as an `.mlpackage`, loads, and predicts `[3.0, 4.0, 5.0, 6.0]` on both `CPU_ONLY`
-and `CPU_AND_NE`. Whether the Neural Engine belongs in a node's engine is still open
-(Q8); installing the toolchain does not decide it.
+`coremltools` there is pinned to **9.1.dev1**, a pre-release, and pinned exactly
+*because* of that: no stable release has a CPython 3.14 wheel yet — 9.0 covers CPython
+3.10–3.13, and 9.1.dev1 (published 2026-08-03) is the only `cp314` arm64 wheel. A
+conversion toolchain that changed under the project would make a converted model
+unattributable to the version that produced it. When a stable 9.1 lands, the pin moves
+to it.
+
+Verified on the reference machine, 2026-09-15, on CPython 3.14.7: a MIL program
+converts, saves as an `.mlpackage`, loads, and predicts `[3.0, 4.0, 5.0, 6.0]` on both
+`CPU_ONLY` and `CPU_AND_NE`. Whether the Neural Engine belongs in a node's engine is
+still open (Q8); installing the toolchain does not decide it.
+
+## Farm inventory
+
+Measured on 2026-09-15, from this checkout's machine, over SSH to every node. **All four
+nodes are identical**, which is the point of the exercise: a difference in memory, macOS
+build or toolchain would have to be found now, not in the middle of an M2 gate.
+
+| Node | Model | Chip | Memory | macOS | SSD free | Swift / Xcode | Python | Docker | QEMU | Hypervisor |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| node1 | Mac14,3 | Apple M2 | 8 GB | 27.0 (26A428) | 97 GB | 6.4 / 27.0 | 3.14.7 | 29.8.0, running | present | — |
+| node2 | Mac14,3 | Apple M2 | 8 GB | 27.0 (26A428) | 81 GB | 6.4 / 27.0 | 3.14.7 | 29.8.0, running | present | VMware Fusion |
+| node3 | Mac14,3 | Apple M2 | 8 GB | 27.0 (26A428) | 107 GB | 6.4 / 27.0 | 3.14.7 | 29.8.0, running | present | — |
+| node4 | Mac14,3 | Apple M2 | 8 GB | 27.0 (26A428) | 104 GB | 6.4 / 27.0 | 3.14.7 | 29.8.0, running | present | — |
+
+Node 4 is the machine this checkout lives on. Every node carries 228 GB of SSD, two
+Thunderbolt ports, Homebrew and `uv`; none of them has `coremltools` installed — that
+lives only in this repository's venv, because whether a node's engine needs Core ML at
+all is still Q8.
+
+### Network, as measured
+
+- Each node has **two paths to the others**: a switched 1 Gbit Ethernet segment
+  (`en0`, `1000baseT <full-duplex>`) and a mesh VPN, over which the node *names*
+  resolve. The names take the VPN path — following the name is therefore the slow way,
+  and this is the trap to remember: a cluster run that binds whatever a host name
+  resolves to silently gets the VPN.
+- Round-trip latency, 5 packets each, warm: **0.49–0.64 ms over the Ethernet segment**
+  versus **1.4–1.8 ms over the VPN**, measured from node 4; node 1 to node 2 measured
+  0.59 ms on the segment. Both are usable; neither is equal, and the difference is
+  ~2.5x on the one number the all-reduce actually spends.
+- **No Thunderbolt bridge is configured** on any node (`bridge0` is down), although
+  each node has two Thunderbolt ports. The current development link is the 1 Gbit
+  segment, as stated above it.
+- Addresses, credentials and access paths are deliberately **not** recorded here, and
+  neither is the VPN's provider configuration (R9). The measurements above are the
+  part that matters for the design.
 
 ## Node readiness checklist
 
@@ -71,11 +114,18 @@ recorded in the [Project Tracker](Project-Tracker) as evidence, not in this wiki
 sw_vers                      # macOS version — identical across nodes
 swift --version              # toolchain — identical across nodes
 xcodebuild -version          # Xcode / Metal toolchain
+python3 --version            # 3.14 across the farm
 sysctl -n hw.memsize         # unified memory
 sysctl -n machdep.cpu.brand_string
 df -h /                      # SSD headroom for this node's shard
-ping -c 3 <peer>             # reachability, and the latency the all-reduce will see
+ping -c 5 <peer-name>        # the name takes the VPN path — measured 1.4–1.8 ms
+ping -c 5 <peer-address>     # the Ethernet segment — measured 0.49–0.64 ms
 ```
+
+Reachability is checked twice on purpose. On this farm the node **names** resolve over
+the VPN while the direct segment is reached by address, so a check that only follows
+names measures the wrong path — and gets a number 2.5x too pessimistic for the
+all-reduce (R4).
 
 Also verify, once the code exists: identical build version hash, identical model install
 digest, and that the node can read its own shard at the expected rate.
