@@ -36,12 +36,18 @@ bridge. Which of those is mandatory is an open decision (Q5, DC-008).
 | Requirement | Why |
 | --- | --- |
 | macOS on Apple Silicon, same major version across the cluster | Kernel and Metal behaviour must not differ per node |
-| Swift toolchain and Xcode with the Metal toolchain | Kernels are compiled per node |
+| Swift **6.4** toolchain and **Xcode 27** with the Metal toolchain | Kernels are compiled per node, so the toolchain version is part of the node contract |
 | The same build of this project on every node | A version hash mismatch must refuse to start, not mis-compute (DC-042) |
 | The same model install, verified on the node | An install receipt is bound to its absolute path; a moved install fails to load |
 | Free SSD space for the node's shard | Experts stream from local storage; this is the resource the design leans on |
 | Reachability to every peer with the chosen transport | Measured, not assumed (DC-008) |
 | 8 GB of unified memory (target class) | The dense backbone, KV state, expert cache and macOS all fit inside it — the binding constraint (R3) |
+
+**Toolchain**, stated once so a node check has something to compare against:
+**Swift 6.4** (the reference machine reports `swiftlang-6.4.0.34.1`, 2026-09-15),
+**Xcode 27.0** with the Metal toolchain, and `swift-tools-version:6.4` in the manifest
+once it exists. The per-feature register — which upcoming 6.4 features are enabled and
+which are deliberately not — is DC-015.
 
 ## Node readiness checklist
 

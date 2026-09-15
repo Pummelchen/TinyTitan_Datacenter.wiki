@@ -31,7 +31,8 @@ claim carries the evidence it came from, and anything unmeasured says so.
 | --- | --- |
 | Phase | **P0 — Foundation** (the repository is in design phase; no code) |
 | Milestone | none started — M0 has not been entered |
-| Tasks | 51 total · 3 done · 2 in progress · 1 next · 45 planned · 0 blocked |
+| Tasks | 53 total · 4 done · 2 in progress · 1 next · 46 planned · 0 blocked |
+| Language standard | **Swift 6.4** with `swift-tools-version:6.4` on **Xcode 27**, Swift 6 language mode (DC-014) |
 | Public surface | README, LICENSE, logo, wiki (this page + 5 others), `AGENTS.md`/`CONTRIBUTING.md`/`SECURITY.md`, issue and pull-request templates, twelve repository topics and the seven phase milestones on GitHub |
 | Code | none — no source files, no build system; CI runs one gate, the Markdown link check |
 | Development link | **1 Gbit Ethernet for now** — a developer limitation, not the design target; Thunderbolt remains the target transport (R4, DC-008) |
@@ -69,6 +70,8 @@ and why the others were rejected.
 | DC-011 | ADR — shard policy data format: per-layer expert assignment, dense replication, versioning, compatibility check | DC-010 | An ADR defines a versioned, shareable policy format | `Planned` |
 | DC-012 | Repository layout and SwiftPM target plan, consistent with the sister project's conventions | DC-010 | The layout is written down before the first target is added | `Planned` |
 | DC-013 | Licence and provenance review: the sister project is Apache-2.0, this repository is MIT | — | The reusable units, their licence obligations and the NOTICE requirement are recorded | `Next` |
+| DC-014 | Language standard recorded and applied: **Swift 6.4**, `swift-tools-version:6.4`, Swift 6 language mode, on **Xcode 27**. Supersedes the earlier 6.3.3 target | — | `AGENTS.md`, `CONTRIBUTING.md` and the Testbed page state the same standard | `Done` |
+| DC-015 | Language-feature register: which upcoming features are enabled, which are deliberately not, and the diagnostic cost of each, measured from the real manifest | DC-012 | A measured register exists, in the shape of the sister project's `docs/swift-language-standard.md` | `Planned` |
 
 **DC-002 remaining** (deferred by the operator on 2026-09-15, tracked here rather than
 fixed silently): the `Shard` codename in the thesis paragraph of the README,
@@ -193,6 +196,7 @@ answer is recorded here even when it is "not yet decided".
 | 2026-09-15 | **DC-082** — the documentation sync rule was recorded and applies from this date | This page, "How to read this page" |
 | 2026-09-15 | **DC-003** — repository scaffolding: `.gitignore`, `AGENTS.md`, `CONTRIBUTING.md`, `SECURITY.md`, issue and pull-request templates, twelve repository topics and the seven phase milestones on GitHub | The files are on `main`; the milestones list as #1–#7 in the GitHub API, each named after a phase |
 | 2026-09-15 | README fixes — the stale `NVMAI/TinyTitan` reference (finding 2), the logo that was both committed and hosted from `user-attachments` (finding 4: the README now renders the committed file), and the `Thunderbold` typo | The README diff of the same date; the remainder of DC-002 is listed above under P0 |
+| 2026-09-15 | **DC-014** — the project's language standard is **Swift 6.4** on **Xcode 27** (`swift-tools-version:6.4`, Swift 6 language mode); the earlier 6.3.3 line is superseded | `AGENTS.md`, `CONTRIBUTING.md`, the Testbed page and the Architecture stack row; the reference machine reports Apple Swift 6.4 / Xcode 27.0 |
 
 ## Later / parked
 

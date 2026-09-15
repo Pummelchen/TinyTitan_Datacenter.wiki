@@ -122,7 +122,7 @@ reads that are *hidden* by work, not from reads that are merely parallel (DC-051
 
 | | |
 | --- | --- |
-| Language and kernels | Swift + Metal, hand-written kernels (no MLX dependency in the sister runtime) |
+| Language and kernels | Swift 6.4 + Metal on Xcode 27, hand-written kernels (no MLX dependency in the sister runtime) |
 | Platform | macOS on Apple Silicon only, by design |
 | Model format | the sister project's verified install format and repacker, reused where the licence allows (R5, DC-013) |
 | Cluster scale | designed for an unlimited number of nodes of the same model type, developed on four |
