@@ -105,6 +105,31 @@ all is still Q8.
   neither is the VPN's provider configuration (R9). The measurements above are the
   part that matters for the design.
 
+### Measured baselines, 2026-09-15
+
+Taken on this checkout's machine and on node 1, with probes that assert what they claim
+(a dead echo server, a cached file and a wrong path all produce plausible-looking numbers,
+so each probe below was built to fail rather than to flatter):
+
+| Quantity | Method | Measured |
+| --- | --- | --- |
+| ICMP round trip, 1 Gbit segment | 20 pings at 0.2 s | min 0.285 / avg 0.515 / max 0.990 ms, stddev 0.136 |
+| 4 KB ping-pong, TCP, segment | 200 exchanges, warm, `TCP_NODELAY`, identity checked | p50 645 µs, p99 1157 µs |
+| 4 KB ping-pong, UDP, segment | 200 exchanges, warm | p50 687 µs, p99 1370 µs |
+| 4 KB ping-pong, loopback control | same code path, `127.0.0.1` | p50 25 µs |
+| Internal SSD, sequential read | 10.7 GB, 1 MiB blocks, `F_NOCACHE` on write **and** read, `iostat` confirming driver traffic | **1161 MB/s** (driver peaks 1574 MB/s) |
+| Internal SSD, random 16 KB read, QD1 | 2000 aligned random reads, `F_NOCACHE` | **6618 IOPS = 108 MB/s** |
+| Internal SSD, sequential write | 10.7 GB, 1 MiB blocks, `F_NOCACHE` | 641 MB/s |
+| Memory immediately reclaimable, idle 8 GB node | `vm_stat` free + inactive + speculative | ~2.5 GB (macOS reports 63% "free") |
+| External NVMe per node | `diskutil list external` | **none attached** — the 3 GB/s assumption has no hardware behind it yet |
+
+The two numbers that change decisions: **the transport is base-RTT-bound, not
+bandwidth-bound** (4 KB costs 645 µs against a 515 µs empty round trip, so the payload is
+nearly free and UDP buys nothing), and **random 16 KB reads at queue depth 1 are 9–11x
+slower than sequential reads** (108 vs 1161 MB/s), which is the entire case for a deep
+read queue and expert caching. The derived per-token I/O and synchronisation costs are
+worked out on the [Target models](Target-Models) page.
+
 ## Node readiness checklist
 
 Run before a cluster run, on each node. These are read-only checks; expected values are

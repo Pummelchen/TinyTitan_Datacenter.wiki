@@ -31,7 +31,7 @@ claim carries the evidence it came from, and anything unmeasured says so.
 | --- | --- |
 | Phase | **P0 — Foundation** (the repository is in design phase; no code) |
 | Milestone | none started — M0 has not been entered |
-| Tasks | 56 total · 6 done · 2 in progress · 1 next · 47 planned · 0 blocked |
+| Tasks | 57 total · 7 done · 2 in progress · 1 next · 47 planned · 0 blocked |
 | Language standard | **Swift 6.4** with `swift-tools-version:6.4` on **Xcode 27**, Swift 6 language mode (DC-014); **Python 3.14** (DC-016) |
 | Farm | Four identical Mac mini M2, 8 GB each, macOS 27.0, Xcode 27, Python 3.14.7, Docker and QEMU on every node; one node also has a hypervisor (DC-017) |
 | Development link | 1 Gbit Ethernet segment: **0.49–0.64 ms** round trip measured; the node names resolve over a mesh VPN instead, at **1.4–1.8 ms** (R4, DC-008) |
@@ -76,6 +76,7 @@ and why the others were rejected.
 | DC-016 | Core ML tooling installed and verified: `coremltools` **9.1.dev1** on CPython **3.14.7** in the project venv, pinned in `tools/requirements-coreml.txt` | — | A MIL program converts, saves, loads and predicts on `CPU_ONLY` and on `CPU_AND_NE` | `Done` |
 | DC-017 | Farm inventoried from this checkout: every node's model, chip, memory, macOS build, SSD headroom and toolchain, plus the measured latency of each available network path | — | The inventory is in the Testbed page and every node answered over SSH | `Done` |
 | DC-018 | Node provisioning: the same build of this project and the same verified model install on every node, checked against the readiness checklist before a cluster run | DC-012 | Two nodes then four nodes pass the checklist with matching version and install digests | `Planned` |
+| DC-019 | Interconnect, storage and memory baselines measured, and the three target models' configurations verified against their own checkpoints | — | Testbed's measured baselines and Target models' revision-anchored table exist | `Done` |
 
 **DC-002 remaining** (deferred by the operator on 2026-09-15, tracked here rather than
 fixed silently): the `Shard` codename in the thesis paragraph of the README,
@@ -176,6 +177,8 @@ diff machinery from expert routing.
 | R7 | **No reference to be exact against.** Bit-matching has no target until a reference implementation is chosen for the M0 model. | DC-020/DC-021 pin the model and the reference before the gate is attempted. |
 | R8 | **Scattered reads on one SSD per node.** Sustained throughput on four Mac minis reading expert shards concurrently is not the burst number on one machine. | The M1 baseline is recorded on the same hardware class as the cluster (DC-034). |
 | R9 | **Public-repository hygiene.** This wiki and the repository are public: credentials, addresses, access paths and model-access keys must never be written down. | Node names are used as labels (node1…node4) and nothing else identifies a machine; the Testbed page records hardware class, measurements and roles only (DC-083 keeps it that way). |
+| R10 | **Bit-identity across shard counts does not follow from "accumulate in fp32".** If each node pre-sums the experts it owns and the partials are then combined, the association order differs from a single-node pass. Measured: **11185 of 20000** random top-8 draws (56%) sum differently — by exactly 1 ULP — under the two orders. The M2 gate would fail on arithmetic alone, with every per-tensor check still green. | The reduction must be canonical *by construction*: nodes exchange their per-expert contributions and every node accumulates in fixed expert-id order, so a single-node pass and an N-node pass perform the same additions in the same sequence. The payload grows to `top-k × 4 KB` (≤ 40 KB) — affordable, since the transport is latency-bound (Testbed). This is a P0/P3 decision, not an implementation detail. |
+| R11 | **bf16 router logits flip the top-k set.** I3 says discrete decisions must match exactly and keeps routers at "bf16 or higher". Measured: over random 256-way routers, a marginal pair of logits collapsed under bf16 rounding and **the top-8 index set changed within 22 draws** (fp32 chose expert 102 at 5.424064; bf16 rounded it to the same value as expert 85 at 5.413122 and chose 85). One flipped index diverges the output completely while per-tensor MSE still looks healthy. | Router logits are computed, compared and top-k selected in **fp32**, with a documented tie-break rule; bf16 weights feeding an fp32 accumulation are fine, bf16 logits are not. The I3 assertion is a separate test from any numeric tolerance and needs a fixture whose logits sit within 1 ULP of each other, or it cannot fail. |
 
 ## Open questions
 
@@ -204,6 +207,7 @@ answer is recorded here even when it is "not yet decided".
 | 2026-09-15 | **DC-014** — the project's language standard is **Swift 6.4** on **Xcode 27** (`swift-tools-version:6.4`, Swift 6 language mode); the earlier 6.3.3 line is superseded | `AGENTS.md`, `CONTRIBUTING.md`, the Testbed page and the Architecture stack row; the reference machine reports Apple Swift 6.4 / Xcode 27.0 |
 | 2026-09-15 | **DC-016** — Core ML tooling installed: `coremltools` **9.1.dev1** on CPython **3.14.7** in `.venv`, pinned in `tools/requirements-coreml.txt`. It was first installed on 3.13 with the stable 9.0, then moved to 3.14 when the operator set the project's Python standard; 3.14 has no stable coremltools wheel, so the pin is an exact pre-release | The reference machine ran the full round trip on 3.14.7: MIL program → `.mlpackage` → load → predict `[3.0, 4.0, 5.0, 6.0]`, on `CPU_ONLY` and on `CPU_AND_NE` |
 | 2026-09-15 | **DC-017** — the farm was inventoried over SSH: all four nodes identical (Mac mini M2, 8 GB, macOS 27.0, Xcode 27, Swift 6.4, Python 3.14.7, Docker running, QEMU present, 81–107 GB free SSD), node 4 being this checkout's machine; both network paths measured, and no Thunderbolt bridge found configured | The Testbed page's Farm inventory, built from each node's own answer rather than from the brief |
+| 2026-09-15 | **DC-019** — baselines measured and the target models verified: 4 KB round trip 645 µs TCP / 687 µs UDP against a 515 µs empty ping (latency-bound, not bandwidth-bound); internal SSD 1161 MB/s sequential but **108 MB/s random 16 KB at QD1**; ~2.5 GB reclaimable memory on an idle node; no external NVMe attached; all three target configs fetched from their own checkpoints with revision hashes | Testbed's "Measured baselines" and the Target models page. Each probe was built to fail loudly — the first attempts produced 13 µs round trips (a dead echo server) and 13 GB/s reads (a file that fit in cache), and both were discarded rather than reported |
 
 ## Later / parked
 

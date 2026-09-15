@@ -39,6 +39,7 @@ from more compute.**
 | See the plan, its phases and its gates | [Roadmap](Roadmap) |
 | See what is planned, in progress, or blocked | [Project Tracker](Project-Tracker) |
 | Read the technical design and its invariants | [Architecture](Architecture) |
+| See the verified configuration of the three target models | [Target models](Target-Models) |
 | Check the hardware and toolchain the work assumes | [Testbed](Testbed) |
 | Look up a term used on these pages | [Glossary](Glossary) |
 

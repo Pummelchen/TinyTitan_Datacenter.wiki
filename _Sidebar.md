@@ -9,6 +9,7 @@
 **Design**
 
 - [Architecture](Architecture)
+- [Target models](Target-Models)
 - [Glossary](Glossary)
 
 **Development**
