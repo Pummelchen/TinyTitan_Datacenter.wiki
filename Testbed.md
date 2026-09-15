@@ -24,6 +24,13 @@ Class of hardware assumed: Apple Silicon Mac minis and Mac Studios, each with it
 SSD holding that node's expert shard, connected over LAN, SFP/QSFP or a Thunderbolt
 bridge. Which of those is mandatory is an open decision (Q5, DC-008).
 
+> [!NOTE]
+> **The link actually in use during development is 1 Gbit Ethernet.** That is a
+> developer limitation for now, not the design target: the transports above are what the
+> design assumes and what DC-008 measures. Early cluster timing is a floor for that
+> reason — and because the all-reduce payload is small (roughly 4 KB per MoE layer), the
+> link shows up as latency before it shows up as bandwidth.
+
 ## What a node must provide
 
 | Requirement | Why |

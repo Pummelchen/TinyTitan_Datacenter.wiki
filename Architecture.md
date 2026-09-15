@@ -110,6 +110,9 @@ reads that are *hidden* by work, not from reads that are merely parallel (DC-051
 - One all-reduce per MoE layer, carrying roughly 4 KB — the payload is small, so
   **latency per layer**, not bandwidth, is the number that matters.
 - Raw sockets over the plan's transports: LAN, SFP/QSFP, or the Thunderbolt bridge.
+- Development currently runs over **1 Gbit Ethernet** — a developer limitation, not the
+  design target — so early cluster timing is a floor rather than what the documented
+  transports would give (R4, DC-008).
 - Which transport is mandatory, and what macOS permits over a bridge, is **not yet
   decided** and will be settled by measurement (Q5, DC-008).
 - Failure semantics for a single-user run — what a user sees when one node of four dies —

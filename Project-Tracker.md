@@ -31,10 +31,11 @@ claim carries the evidence it came from, and anything unmeasured says so.
 | --- | --- |
 | Phase | **P0 — Foundation** (the repository is in design phase; no code) |
 | Milestone | none started — M0 has not been entered |
-| Tasks | 51 total · 2 done · 3 next · 46 planned · 0 blocked |
-| Public surface | README, LICENSE, logo, wiki (this page + 5 others) |
-| Code | none — no source files, no build system, no CI |
-| Next focus | DC-002 (README correction pass) and DC-003 (repository scaffolding), then the P0 decisions DC-010, DC-007, DC-005 |
+| Tasks | 51 total · 3 done · 2 in progress · 1 next · 45 planned · 0 blocked |
+| Public surface | README, LICENSE, logo, wiki (this page + 5 others), `AGENTS.md`/`CONTRIBUTING.md`/`SECURITY.md`, issue and pull-request templates, twelve repository topics and the seven phase milestones on GitHub |
+| Code | none — no source files, no build system; CI runs one gate, the Markdown link check |
+| Development link | **1 Gbit Ethernet for now** — a developer limitation, not the design target; Thunderbolt remains the target transport (R4, DC-008) |
+| Next focus | the remainder of DC-002, then the P0 decisions DC-010, DC-007 and DC-005 |
 
 ## Phases at a glance
 
@@ -56,9 +57,9 @@ and why the others were rejected.
 | ID | Task | Depends on | Done when | Status |
 | --- | --- | --- | --- | --- |
 | DC-001 | Bootstrap the wiki: Home, Roadmap, Project Tracker, Architecture, Testbed, Glossary, navigation and footer | — | The wiki pages exist and every internal link resolves | `Done` |
-| DC-002 | README correction pass: the `Shard` codename in the thesis paragraph, the stale `NVMAI/TinyTitan` reference, the `Thunderbold`/`Macs Minis` typos, and the Qwen target-version mismatch between "Target models" and M1 | — | The README is internally consistent and names only existing projects | `Next` |
-| DC-003 | Repository scaffolding: `.gitignore`, `AGENTS.md`, `CONTRIBUTING.md`, `SECURITY.md`, issue and PR templates, repository topics, and GitHub milestones mirroring the phases | — | Files exist on `main`; the GitHub milestones match this table | `Next` |
-| DC-004 | CI gates: Markdown link check now; Swift build, lint, test and the release gate once code exists | — | A workflow runs on push and fails on a broken link or a failing gate | `Planned` |
+| DC-002 | README correction pass: the `Shard` codename in the thesis paragraph, the stale `NVMAI/TinyTitan` reference, the `Thunderbold`/`Macs Minis` typos, and the Qwen target-version mismatch between "Target models" and M1 | — | The README is internally consistent and names only existing projects | `In progress` |
+| DC-003 | Repository scaffolding: `.gitignore`, `AGENTS.md`, `CONTRIBUTING.md`, `SECURITY.md`, issue and PR templates, repository topics, and GitHub milestones mirroring the phases | — | Files exist on `main`; the GitHub milestones match this table | `Done` |
+| DC-004 | CI gates: Markdown link check now; Swift build, lint, test and the release gate once code exists | — | A workflow runs on push and fails on a broken link or a failing gate | `In progress` |
 | DC-005 | ADR — deterministic reduction contract: fixed reduction order, fp32 accumulation, and the all-reduce shape | DC-009 | An ADR states the contract and the test that pins it | `Planned` |
 | DC-006 | ADR — bit-reproducibility test protocol: N-node vs 1-node byte comparison, discrete index sets, capture points, artifact format | DC-007 | The protocol is written and implementable by the diff harness | `Planned` |
 | DC-007 | Golden-trace harness specification: trace schema, per-layer capture points, storage layout, diff tooling, zero tolerance | — | A spec exists that M0 can be implemented against | `Planned` |
@@ -68,6 +69,16 @@ and why the others were rejected.
 | DC-011 | ADR — shard policy data format: per-layer expert assignment, dense replication, versioning, compatibility check | DC-010 | An ADR defines a versioned, shareable policy format | `Planned` |
 | DC-012 | Repository layout and SwiftPM target plan, consistent with the sister project's conventions | DC-010 | The layout is written down before the first target is added | `Planned` |
 | DC-013 | Licence and provenance review: the sister project is Apache-2.0, this repository is MIT | — | The reusable units, their licence obligations and the NOTICE requirement are recorded | `Next` |
+
+**DC-002 remaining** (deferred by the operator on 2026-09-15, tracked here rather than
+fixed silently): the `Shard` codename in the thesis paragraph of the README,
+`Macs Minis/Studio's` in the opening line, and the Qwen target-version mismatch between
+§Target models and M1.
+
+**DC-004 status**: the Markdown link gate is live — `tools/check_markdown_links.py`,
+which checks local links *and* `#anchors` offline, with 17 tests of its own, run by
+`.github/workflows/markdown-links.yml` on every push to `main` and on pull requests.
+The Swift build, lint, test and release gates land with the code they gate.
 
 ## P1 — M0: single node, small dense model, bf16
 
@@ -152,7 +163,7 @@ diff machinery from expert routing.
 | R1 | **Bit-identity may not be attainable on Metal.** Nondeterministic reduction order or driver scheduling can make two runs differ. | The deterministic reduction contract (DC-005) is written before M0, and M0's gate is where the claim is first tested. If it cannot be met, the gate is renegotiated **in this tracker, with the measurement that forced it** — never quietly. |
 | R2 | **The all-reduce may cost more than the reads it hides.** One reduction per MoE layer against tens of expert reads: if synchronisation is not small relative to the read time, scaling flattens and the 4–10x thesis is wrong. | DC-051 measures the budget at four nodes before any scaling claim is made. |
 | R3 | **8 GB per node bounds what is resident.** Dense backbone, shared expert, KV state and expert cache all have to fit beside macOS. | The shard policy and the model choice are constrained by measured resident cost, not by intent (DC-011, DC-032). |
-| R4 | **Transport reality versus documentation.** LAN, SFP/QSFP and a Thunderbolt bridge differ in latency and in what macOS permits; a bridge may need elevated entitlements. | DC-008 records measurements and the chosen transport; the README's topology claims are corrected if they do not hold. |
+| R4 | **Transport reality versus documentation.** LAN, SFP/QSFP and a Thunderbolt bridge differ in latency and in what macOS permits; a bridge may need elevated entitlements. **Development currently runs over 1 Gbit Ethernet** — a developer limitation for now, not the design target — so early cluster timing is a floor, not what Thunderbolt would give. | DC-008 records measurements and the chosen transport; the README's topology claims are corrected if they do not hold. The all-reduce payload is ~4 KB per MoE layer, so this is a latency question before it is a bandwidth one. |
 | R5 | **Licence mismatch.** The sister project is Apache-2.0; this repository is MIT. Reusing kernels, the repacker or format code carries Apache-2.0 obligations and a NOTICE. | DC-013 decides what is reused and records the obligation before any reuse. |
 | R6 | **Top-k routing versus 1/N slicing.** With k experts selected per token and N nodes, an unlucky slice or routing imbalance leaves nodes idle — and with N greater than experts/k the sharding stops being meaningful. | The shard policy is validated on real routing statistics (DC-011, DC-040), and M3's ratio is the honest test. |
 | R7 | **No reference to be exact against.** Bit-matching has no target until a reference implementation is chosen for the M0 model. | DC-020/DC-021 pin the model and the reference before the gate is attempted. |
@@ -170,7 +181,7 @@ answer is recorded here even when it is "not yet decided".
 | Q2 | Is the IR a shared component with the sister runtime, or a new one built beside it? | DC-010 |
 | Q3 | How does the 1-node M1 baseline run the *sharded* model for a bit-identical comparison — one shard holding every expert, or a separate unsharded path? | DC-006, DC-035 |
 | Q4 | What exactly stays resident on each 8 GB node, and what is streamed? | DC-011, DC-032 |
-| Q5 | Which transport is mandatory for M2/M3, and does the Thunderbolt bridge need elevated privileges? | DC-008 |
+| Q5 | Which transport is mandatory for M2/M3, and does the Thunderbolt bridge need elevated privileges? (Development runs on 1 Gbit Ethernet meanwhile — see R4.) | DC-008 |
 | Q6 | Does "unlimited nodes" mean N is bounded by experts-per-layer divided by k, or is expert duplication allowed? | DC-011, DC-050 |
 | Q7 | Where do golden traces live — in the repository, or in external storage? Trace size decides it. | DC-007 |
 
@@ -180,6 +191,8 @@ answer is recorded here even when it is "not yet decided".
 | --- | --- | --- |
 | 2026-09-15 | **DC-001** — the wiki was bootstrapped with Home, Roadmap, Project Tracker, Architecture, Testbed and Glossary, plus sidebar and footer navigation | The wiki repository's own history; every internal link resolves |
 | 2026-09-15 | **DC-082** — the documentation sync rule was recorded and applies from this date | This page, "How to read this page" |
+| 2026-09-15 | **DC-003** — repository scaffolding: `.gitignore`, `AGENTS.md`, `CONTRIBUTING.md`, `SECURITY.md`, issue and pull-request templates, twelve repository topics and the seven phase milestones on GitHub | The files are on `main`; the milestones list as #1–#7 in the GitHub API, each named after a phase |
+| 2026-09-15 | README fixes — the stale `NVMAI/TinyTitan` reference (finding 2), the logo that was both committed and hosted from `user-attachments` (finding 4: the README now renders the committed file), and the `Thunderbold` typo | The README diff of the same date; the remainder of DC-002 is listed above under P0 |
 
 ## Later / parked
 
@@ -192,3 +205,7 @@ lost, and they are not tasks until they get a `DC-nnn` id.
   a run, in the spirit of the sister project's launcher.
 - A public benchmark page once there is a number worth publishing — with the prompt set
   and the hardware named, or not published at all.
+- Report the sister project's `SECURITY.md` defect upstream: its private vulnerability
+  reporting link points at `github.com/drumih/turbo-fieldfare`, not at TinyTitan. Found
+  on 2026-09-15 while writing this repository's own policy; it belongs in the sibling
+  tracker or an upstream issue (DC-085).
