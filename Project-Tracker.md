@@ -31,7 +31,7 @@ claim carries the evidence it came from, and anything unmeasured says so.
 | --- | --- |
 | Phase | **P1 — M0** (M0a complete; the IR and its first importer are in place) |
 | Milestone | **M0**, staged: **M0a done**, M0b (Qwen3.5-2B bf16 bit-exact) and M0c (4-bit) await the engine |
-| Tasks | 60 total · 17 done · 2 in progress · 1 next · 40 planned · 0 blocked |
+| Tasks | 61 total · 17 done · 2 in progress · 1 next · 41 planned · 0 blocked |
 | Language standard | **Swift 6.4** with `swift-tools-version:6.4` on **Xcode 27**, Swift 6 language mode (DC-014); **Python 3.14** (DC-016) |
 | M0 model | Dense **Qwen3.5-2B** (Apache-2.0, revision `15852e8c…`) — 24 layers, **18 Gated DeltaNet + 6 full attention**; the harness-validation model is Qwen3-1.7B (DC-020, DC-027, D1) |
 | Farm | Four identical Mac mini M2, 8 GB each, macOS 27.0, Xcode 27, Python 3.14.7, Docker and QEMU on every node; one node also has a hypervisor (DC-017) |
@@ -78,6 +78,7 @@ and why the others were rejected.
 | DC-017 | Farm inventoried from this checkout: every node's model, chip, memory, macOS build, SSD headroom and toolchain, plus the measured latency of each available network path | — | The inventory is in the Testbed page and every node answered over SSH | `Done` |
 | DC-018 | Node provisioning: the same build of this project and the same verified model install on every node, checked against the readiness checklist before a cluster run | DC-012 | Two nodes then four nodes pass the checklist with matching version and install digests | `Planned` |
 | DC-019 | Interconnect, storage and memory baselines measured, and the three target models' configurations verified against their own checkpoints | — | Testbed's measured baselines and Target models' revision-anchored table exist | `Done` |
+| DC-036 | A Swift gate that actually runs on a clean machine: GitHub's hosted macOS images carry Xcode 26.x (newest Swift 6.3.3) while the project standard is 6.4 on Xcode 27, so today the gate runs locally on the farm and CI reports the gap | DC-004 | `swift build && swift test` passes on a runner the project does not own | `Planned` |
 
 **DC-002 closed** on 2026-09-15: all four README findings are fixed — the `Shard` codename
 (naming settled as TinyTitan Datacenter by D7), the stale `NVMAI/TinyTitan` reference, the
@@ -88,11 +89,14 @@ models the wiki verified rather than two "Editions".
 which checks local links *and* `#anchors` offline, with 18 tests of its own, run by
 `.github/workflows/markdown-links.yml` on every push to `main` and on pull requests.
 The same job runs the whole tools suite (48 tests). A second workflow,
-`.github/workflows/swift.yml`, now builds and tests the Swift package on a clean macOS
-runner — until it existed, a Swift change was only ever built on the machine that wrote
-it. Two gaps remain and are recorded rather than glossed: the tools runner has no torch,
-so the eleven capture tests **skip** there, and the Swift job's toolchain is whatever the
-image ships, which the job prints precisely because the manifest asks for 6.4.
+`.github/workflows/swift.yml`, builds and tests the Swift package on a clean macOS
+runner — and it immediately earned its place by failing: **GitHub's `macos-26` image
+carries Xcode 26.0 through 26.5 and no Xcode 27, so the newest toolchain available there
+is Swift 6.3.3**, while the project standard is 6.4. The job now prints the toolchain,
+gates when it is 6.4 or newer, and otherwise warns by name; it switches itself on when an
+image ships Xcode 27. Until then the Swift gate runs locally on the farm, which is why
+that gap is `DC-036` and not a footnote. The tools runner also has no torch, so eleven
+capture tests **skip** there.
 
 ## P1 — M0: staged, dense Qwen3.5-2B and its harness
 
@@ -235,6 +239,8 @@ answer is recorded here even when it is "not yet decided".
 
 | 2026-09-15 | **The IR is defined, implemented and tested against a real checkpoint (`DC-010`, `DC-012`).** `docs/ir-schema.md` is the contract: the spec file's shape, a closed role vocabulary with a shape contract per role, per-role quantization and sharding tables, provenance, and the seven diagnostics a spec can raise. `docs/repository-layout.md` records the layout. In Swift, `sources/DatacenterIR/` holds the types, the validator and the `qwen3` importer, with 13 tests. The importer was tested against the **real** inventory of `Qwen3-0.6B` — 311 tensors with their shapes, dumped from the safetensors header and committed as a fixture — and maps every one of them, with QK-norm landing on `[headDim]` and not `[hiddenSize]` | The tests are the evidence. A mapping tested only against names we invented would be a mapping of our own assumptions, and this one was written to fail on the real file instead |
 | 2026-09-15 | **Swift has a CI job.** `.github/workflows/swift.yml` builds and tests the package on a clean macOS runner and prints the toolchain first, because the manifest asks for `swift-tools-version:6.4` and the runner's version is the one thing that can silently disagree. Also found while writing the manifest: SwiftPM resolves `Sources/`/`Tests/` **case-insensitively** on macOS, so the lower-case directories this repository uses (matching the sister project) would have failed on a case-sensitive filesystem or on a runner — the target paths are now declared explicitly | The workflow itself, and `docs/repository-layout.md` under "Rules that came out of building it" |
+
+| 2026-09-15 | **The Swift gate exists, and its first run found the toolchain gap (`DC-036`).** `.github/workflows/swift.yml` failed with the exact diagnosis it was written to produce: `package 'tinytitan_datacenter' is using Swift tools version 6.4.0 but the installed version is 6.3.3`. A probe step then listed the image's Xcodes — 26.0, 26.0.1, 26.1, 26.1.1, 26.2, 26.2.0, 26.3, 26.3.0, 26.4, 26.4.1, 26.5, 26.5.0 and no 27 — so GitHub-hosted runners cannot build this project at all today. Options weighed: lower the manifest to 6.3 (contradicts the project standard and silently permits an older toolchain), move the gate to a self-hosted runner on the farm (the right long-term answer, needs a registration token and changes the operator's infrastructure), or make the job self-documenting. It now prints the toolchain, gates when it is 6.4+, and otherwise warns by name; it switches itself on when an image ships Xcode 27. Until then the real gate is `swift build && swift test` on the farm | The workflow and its runs; `DC-036` carries the gap |
 
 ## Later / parked
 
