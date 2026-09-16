@@ -5,9 +5,9 @@
 | Phase | **P2 — M1** (P0 in progress; **P1's M0 gate passed**) |
 | M0 | **Gate passed** — `Qwen/Qwen3.5-2B` revision `15852e8c…`, three frozen prompts, **40,683,520 bytes of trace data identical** to the contract and every discrete decision matching the reference (`docs/m0-gate.md`) |
 | M1 | **Gate passed, re-established 2026-09-16.** On the real 35 B model the engine's trace is **byte-identical to a freshly re-run contract** (`trace_diff`: 83 tensors, 0 differing elements, 40 discrete decisions; both digests `b8c976c5e7ba8816…`), generation is **0.108 tok/s** cached and 0.0374 uncached with **identical generated tokens**, the hit rate is **0.0000** over 2,240 requests (structural: banks are rebuilt per forward), and peak memory is **348.6 MB**. Reaching it took three measured fixes: the read path was measured and cleared (`997 MB/s`), then `D15` and `D16` removed **24 s** of per-read hashing and duplicate reads (`docs/m1-decisions.md`). What M1 leaves open is `D12` and `DC-108` |
-| Open tasks | **40** across the phases below; closed work and the dated record are on [News](News) |
+| Open tasks | **37** across the phases below; closed work and the dated record are on [News](News) |
 | Language standard | **Swift 6.4** on **Xcode 27** with `swift-tools-version:6.4` — the only supported toolchain, enforced by `tools/check_toolchain.py`; **Python 3.14** |
-| Tests | **131 Swift** (2 skipped — the Metal kernels need a GPU) and **174 Python**, both run on every push |
+| Tests | **144 Swift** (2 skipped — the Metal kernels need a GPU) and **174 Python**, both run on every push |
 | Farm | Four identical Mac mini M2, 8 GB each, macOS 27.0, Xcode 27, Python 3.14.7 |
 | Development link | 1 Gbit Ethernet: **0.49–0.64 ms** round trip measured; the mesh VPN path measures 1.4–1.8 ms |
 
@@ -49,7 +49,7 @@ and why the others were rejected.
 | DC-008 | ADR — transport: Thunderbolt bridge vs LAN vs SFP/QSFP, measured latency and bandwidth per hop, and whether the bridge is mandatory | — | An ADR carries measurements, not assumptions | `Planned` |
 | DC-009 | **ADR — all-reduce wire protocol: framing, dtype, timeouts, retries, node-failure semantics.** Decided and implemented for the part that carries the numbers (`D18`): little-endian, length-framed, floats as IEEE-754 bit patterns, no checksum by design, and every length or dimension refused on the number before anything is allocated. Demonstrated by a two-node socket-pair exchange that is bit-identical to the single-node forward on both nodes. Open: timeouts, retries and the node-failure rule (a missing term fails the run) — `DC-043` — and the transport choice, which needs measurement (`DC-008`) | DC-005 | A node that stops answering fails the run by rule, and a retry cannot change the bits | `In progress` |
 
-| DC-011 | ADR — shard policy data format: per-layer expert assignment, dense replication, versioning, compatibility check | DC-010 | An ADR defines a versioned, shareable policy format | `Planned` |
+
 | DC-013 | Licence and provenance review: the sister project is Apache-2.0, this repository is MIT | — | The reusable units, their licence obligations and the NOTICE requirement are recorded | `Next` |
 | DC-018 | Node provisioning: the same build of this project and the same verified model install on every node, checked against the readiness checklist before a cluster run | DC-012 | Two nodes then four nodes pass the checklist with matching version and install digests | `Planned` |
 | DC-036 | A Swift gate that actually runs on a clean machine: GitHub's hosted macOS images carry Xcode 26.x (newest Swift 6.3.3) while the project standard is 6.4 on Xcode 27, so today the gate runs locally on the farm and CI reports the gap | DC-004 | `swift build && swift test` passes on a runner the project does not own | `Planned` |
@@ -105,7 +105,7 @@ unexplained figure (2,218 requests against 320 selections per token) are in `doc
 
 | ID | Task | Depends on | Done when | Status |
 | --- | --- | --- | --- | --- |
-| DC-040 | **Shard planner for 1/N disjoint expert assignment with the dense backbone replicated.** `D17` fixes what the planner must pin: the **ownership map** (which node holds which experts), because the reduction order is canonical and the ring order no longer affects any result | DC-005 | A plan file assigns every expert exactly once, is refused when it does not, and a run using it is bit-identical to M1 | `In progress` |
+
 
 | DC-041 | **All-reduce over the chosen transport: fp32, fixed order, one reduction per MoE layer.** The contract (`D17`), the wire protocol (`D18`) and the failure semantics (`D19`) are implemented and tested: a two-node exchange over a socket pair equals the single-node forward bit for bit, a resend merges because the bits are identical, a contradicting duplicate is refused, and a missing term fails the run instead of shrinking the sum. What remains is a real second process on a real link — M2's gate (`DC-045`), which needs the cluster | DC-005 | Two *processes* over a socket, bit-identical to the single-node baseline | `In progress` |
 
@@ -121,7 +121,7 @@ unexplained figure (2,218 requests against 320 selections per token) are in `doc
 
 | ID | Task | Depends on | Done when | Status |
 | --- | --- | --- | --- | --- |
-| DC-050 | Shard planner generalised to N nodes of the same model type | DC-045 | 4 nodes hold disjoint experts; no node is idle per token | `Planned` |
+
 | DC-051 | Per-token synchronisation budget: all-reduce latency per MoE layer against expert-read time | DC-045 | The measured budget explains the achieved scaling | `Planned` |
 | DC-052 | Per-node cache and prefetch tuning at four nodes | DC-050 | Cache budget and prefetch depth are recorded per node | `Planned` |
 | DC-053 | **Gate M3**: ≥3x the frozen M1 tok/s on the same prompt set | DC-050, DC-052 | The bit-identity gate still passes at four nodes | `Planned` |
