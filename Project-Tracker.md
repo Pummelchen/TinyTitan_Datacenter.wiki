@@ -18,7 +18,7 @@
 | --- | --- | --- | --- | --- |
 | P0 | Foundation | Decisions, harnesses and conventions | ADRs, harness spec and conventions written | `In progress` |
 | P1 | M0 | Staged: harness (M0a), Qwen3.5-2B bf16 (M0b), 4-bit (M0c) | Bit-matches reference golden traces at each stage | `Done` |
-| P2 | M1 | Qwen3.6-35B-A3B, single node, 4-bit, SSD-streamed | Correct output + recorded tok/s baseline | `In progress` |
+| P2 | M1 | Qwen3.6-35B-A3B, single node, 4-bit, SSD-streamed | Correct output + recorded tok/s baseline | `Done` |
 | P3 | M2 | 2 nodes, expert-parallel | Bit-identical to M1 | `Done` |
 | P4 | M3 | 4 nodes | ≥3x the M1 tok/s | `Planned` |
 | P5 | M4 | DeepSeek-V4.1-Flash | Matches reference at 128K context | `Planned` |
