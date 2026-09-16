@@ -8,7 +8,7 @@
 | M2 | **Gate passed on the real 35 B model, across two machines.** A 256-expert plan over two contiguous halves, one node on `node3` and one on the development host, every trace checked by `trace_diff`: **83 tensors, 0 differing elements, 40 discrete decisions, matching digests `b0d382dbabf36df0…`** — the same digest as the single-node M1 baseline. It took the reduction contract (`D17`), the wire protocol (`D18`), the failure semantics (`D19`), the shard plan as data (`D20`), bring-up (`D21`), a socket that binds (`D22`) and a forward that shards (`D23`–`D26`). and a sharded generation CLI (`D28`) now produces the same tokens and digest across two machines |
 | Open tasks | **35** across the phases below; closed work and the dated record are on [News](News) |
 | Language standard | **Swift 6.4** on **Xcode 27** with `swift-tools-version:6.4` — the only supported toolchain, enforced by `tools/check_toolchain.py`; **Python 3.14** |
-| Tests | **191 Swift, 296 Python**, both run on every push — and **nothing is skipped**: the Metal kernel tests run on the node's GPU since `D34` |
+| Tests | **191 Swift, 315 Python**, both run on every push — and **nothing is skipped**: the Metal kernel tests run on the node's GPU since `D34` |
 | Farm | Four identical Mac mini M2, 8 GB each, macOS 27.0, Xcode 27, Python 3.14.7 |
 | Development link | 1 Gbit Ethernet: **0.49–0.64 ms** round trip measured; the mesh VPN path measures 1.4–1.8 ms |
 
@@ -154,7 +154,6 @@ unexplained figure (2,218 requests against 320 selections per token) are in `doc
 | ID | Task | Depends on | Done when | Status |
 | --- | --- | --- | --- | --- |
 | DC-085 |**Audited 2026-09-16**: the sister project's int4 is unsigned-with-bias and its container family is `GTurbo*V1`, so there is **no defect to report** and nothing of ours was copied (`D39`).  Synchronisation with the sister project: track its releases, report cluster-relevant defects upstream | — | A defect found here has a linked upstream issue where it belongs there | `Planned` |
-| DC-110 | **An unexplained transient Swift test failure.** One battery run reported a single failure and three consecutive runs afterwards reported none; the test's name was lost because `run_all_gates.py` summarised it as a count, which it now does not (`D43`) | — | The failure recurs with its name attached and is explained, or the suite passes a stated number of consecutive runs on a busy farm | `Open` |
 
 
 **Closed in this phase:** DC-082 Documentation sync rule: README, wiki and this · DC-086 Uncached reads for model payloads: open the payload · DC-088 Per-slab digests, so a reader can verify the expert · DC-089 D11 option 1: flush denormal scales to zero in both · DC-093 WITHDRAWN · DC-094 The spec/config correspondence is a tool with tests · DC-095 The wiki's tables have never been gated in CI, and · DC-096 Audited the two largest unprobed engine surfaces and · DC-097 The brief's 16 KB alignment is unimplemented, and · DC-098 I6's two gaps are closed, all three items verified. · DC-099 Audited I4 and L2 and found both · DC-100 The M1 sweep is a script that refuses to start, not a · DC-101 The brief's own · DC-102 The public status claim is corrected in all five · DC-103 The toolchain is enforced, not documented: Xcode 27 · DC-104 Corrected the M0 status claim in six documents: M0 is. Evidence on [News](News).
