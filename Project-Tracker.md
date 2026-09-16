@@ -4,10 +4,10 @@
 | --- | --- |
 | Phase | **P2 — M1** (P0 in progress; **P1's M0 gate passed**) |
 | M0 | **Gate passed** — `Qwen/Qwen3.5-2B` revision `15852e8c…`, three frozen prompts, **40,683,520 bytes of trace data identical** to the contract and every discrete decision matching the reference (`docs/m0-gate.md`) |
-| M1 | **Gate open, and the sweep has now run.** On the real model at bank sizes 2, 8 and 16 the traces are **byte-identical** (`trace_diff`: 83 tensors, 0 differing elements, 40 discrete decisions), at **1,395 MB per prefill token by an estimate now withdrawn** (the real figure is 404–807 MB, and the install's own counter reports it on the next run), **7.90 s per token (0.127 prefill tok/s)** and a hit rate of **0.0000 at every size** — structural, because the banks are rebuilt per forward. What remains: a **generation** tok/s baseline (the 0.0191 figure is historical), the **contract comparison under `D11`'s flush** (the digest moved as predicted), and `D12` — may a bank survive a token, and at what total budget |
-| Open tasks | **39** across the phases below; closed work and the dated record are on [News](News) |
+| M1 | **Gate open, and the sweep has now run.** On the real model at bank sizes 2, 8 and 16 the traces are **byte-identical** (`trace_diff`: 83 tensors, 0 differing elements, 40 discrete decisions), at **1,395 MB per prefill token by an estimate now withdrawn** (the real figure is 404–807 MB, and the install's own counter reports it on the next run), **7.90 s per token (0.127 prefill tok/s)** and a hit rate of **0.0000 at every size** — structural, because the banks are rebuilt per forward. What remains: a **generation** tok/s baseline (the 0.0191 figure is historical), the **contract comparison under `D11`'s flush** (the digest moved as predicted), and `D12` — may a bank survive a token, and at what total budget. **The read path is now measured and is not the problem**: the engine's own six-pread fetch sustains **997 MB/s** on a 3.10 GB sample with no cache effect, ~86% of the SSD's ceiling, so the ~3.5x between the summed components (~9–11 s) and the 39.5 s wall clock is elsewhere — `DC-105` |
+| Open tasks | **41** across the phases below; closed work and the dated record are on [News](News) |
 | Language standard | **Swift 6.4** on **Xcode 27** with `swift-tools-version:6.4` — the only supported toolchain, enforced by `tools/check_toolchain.py`; **Python 3.14** |
-| Tests | **105 Swift** (2 skipped — the Metal kernels need a GPU) and **174 Python**, both run on every push |
+| Tests | **108 Swift** (2 skipped — the Metal kernels need a GPU) and **174 Python**, both run on every push |
 | Farm | Four identical Mac mini M2, 8 GB each, macOS 27.0, Xcode 27, Python 3.14.7 |
 | Development link | 1 Gbit Ethernet: **0.49–0.64 ms** round trip measured; the mesh VPN path measures 1.4–1.8 ms |
 
@@ -94,6 +94,9 @@ token), 2,218 requests, **0 hits**, 13.95 GB decoded in memory, and 39.3–39.9 
 token, **0.127 prefill tok/s** — a prefill rate, not the gate's generation baseline). The digest moved
 from the pre-`D11` `b8c976c5…` to `b0d382db…` exactly as `D11` predicted. Full numbers and the one
 unexplained figure (2,218 requests against 320 selections per token) are in `docs/m1-gate.md`.
+
+| DC-105 | **Profile the M1 forward: ~3.5x of the five-token wall clock is unaccounted for.** Measured components sum to 9–11 s of the 39.5 s (expert reads 2–4 s at the measured ~1 GB/s, dense re-reads ~3 s, dequantisation ~2.9 s, matmuls ~1.5 s). The disk is not the explanation, so the next step is a profile of the forward — per-phase timing inside `forwardWithDecisions` — rather than more arithmetic about it. Arithmetic has now been wrong three times where a measurement was available | DC-034 | A per-phase profile names where the time goes, with the sum inside 10% of the wall clock | `Planned` |
+| DC-106 | **Keep the dense backbone resident across tokens, as the brief's premise says.** `forwardWithDecisions` calls `loadLayer` for every layer on **every forward**, and `InstallFile` reads everything through one `UncachedFile`, so the dense weights are re-read and re-dequantised per token: **3.08 GB of the 21.7 GB install** is not expert stacks, which is ~3 s per forward at the measured read rate. The brief replicates the backbone on every node precisely so it stays put; the expert slabs are the part that must stream | DC-034 | A second forward in the same process reads no dense payload, measured with `install_bytes_read_this_forward` | `Planned` |
 
 ## P3 — M2: 2 nodes, expert-parallel
 
