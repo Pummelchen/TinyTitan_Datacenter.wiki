@@ -6,7 +6,9 @@
 > **Status: builds and passes its tests; the engine is incomplete.** On the toolchain
 > `Package.swift` requires — Swift 6.4 / Xcode 27 — the build is clean and **105 Swift
 > tests pass** (2 skipped, 0 failures), with 163 standard-library Python tests gated in
-> CI. M0's dense path matches the reference contract bit-for-bit at fixture scale; M1
+> CI. **Xcode 27 with Swift 6.4 is the only supported toolchain**, and the Swift CI job
+> refuses any other rather than warning and skipping. M0's dense path matches the
+> reference contract bit-for-bit at fixture scale; M1
 > has run on the real 35B model with all five frozen prompts at exit 0 and two
 > byte-identical re-runs, and **its gate is still open**. There are **no releases and
 > no tags**. Where this wiki and `docs/` disagree about a measurement, `docs/` is right,
