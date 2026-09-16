@@ -5,9 +5,9 @@
 | Phase | **P2 — M1** (P0 in progress; **P1's M0 gate passed**) |
 | M0 | **Gate passed** — `Qwen/Qwen3.5-2B` revision `15852e8c…`, three frozen prompts, **40,683,520 bytes of trace data identical** to the contract and every discrete decision matching the reference (`docs/m0-gate.md`) |
 | M1 | **Gate passed, re-established 2026-09-16.** On the real 35 B model the engine's trace is **byte-identical to a freshly re-run contract** (`trace_diff`: 83 tensors, 0 differing elements, 40 discrete decisions; both digests `b8c976c5e7ba8816…`), generation is **0.108 tok/s** cached and 0.0374 uncached with **identical generated tokens**, the hit rate is **0.0000** over 2,240 requests (structural: banks are rebuilt per forward), and peak memory is **348.6 MB**. Reaching it took three measured fixes: the read path was measured and cleared (`997 MB/s`), then `D15` and `D16` removed **24 s** of per-read hashing and duplicate reads (`docs/m1-decisions.md`). What M1 leaves open is `D12` and `DC-108` |
-| Open tasks | **36** across the phases below; closed work and the dated record are on [News](News) |
+| Open tasks | **35** across the phases below; closed work and the dated record are on [News](News) |
 | Language standard | **Swift 6.4** on **Xcode 27** with `swift-tools-version:6.4` — the only supported toolchain, enforced by `tools/check_toolchain.py`; **Python 3.14** |
-| Tests | **165 Swift** (2 skipped — the Metal kernels need a GPU) and **174 Python**, both run on every push |
+| Tests | **165 Swift, 179 Python** (2 skipped — the Metal kernels need a GPU) and **174 Python**, both run on every push |
 | Farm | Four identical Mac mini M2, 8 GB each, macOS 27.0, Xcode 27, Python 3.14.7 |
 | Development link | 1 Gbit Ethernet: **0.49–0.64 ms** round trip measured; the mesh VPN path measures 1.4–1.8 ms |
 
@@ -109,7 +109,7 @@ unexplained figure (2,218 requests against 320 selections per token) are in `doc
 | --- | --- | --- | --- | --- |
 
 
-| DC-041 | **All-reduce over the chosen transport: fp32, fixed order, one reduction per MoE layer.** Implemented **in the engine** (`D23`): a `Qwen3_5Forward` with a `ShardExecution` runs one node, and a two-node run over **real TCP sockets** produces a trace byte-identical to the single-node one — tensors by bit pattern and the router's top-k exactly — on both nodes. What remains is the same run as two **processes** rather than two threads, which is the step between this and M2's gate | DC-005 | Two processes, each with its own install and address space, are bit-identical to the single-node baseline | `In progress` |
+
 
 
 
@@ -117,7 +117,8 @@ unexplained figure (2,218 requests against 320 selections per token) are in `doc
 
 
 | DC-044 | Bit-identity gate harness: byte comparison against the M1 baseline plus exact top-k index sets | DC-006, DC-040 | A deliberately flipped top-k index fails the gate | `Planned` |
-| DC-045 | **Gate M2** (the project's real gate): 2 nodes bit-identical to the M1 baseline | DC-044 | Bit-identical output and index sets, recorded | `Planned` |
+| DC-045 | **Gate M2** (the project's real gate): 2 nodes bit-identical to the M1 baseline. The whole machinery is in place and demonstrated at fixture scale as **two processes** over TCP — plan, bring-up, one all-reduce per layer, and `trace_diff` reporting IDENTICAL on both nodes (`D24`, `tools/run_m2_gate.py`). What is missing is two **machines** and the real model, which this 8 GB host cannot hold at two nodes | DC-041 | The same harness, pointed at the real install on the cluster, prints M2 GATE PASSED with the M1 baseline as the reference | `In progress` |
+
 
 
 ## P4 — M3: 4 nodes
