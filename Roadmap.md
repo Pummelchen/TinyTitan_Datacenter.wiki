@@ -16,8 +16,9 @@ demonstrated (four machines, one bit-identical trace) and its throughput gate ne
 > **348.6 MB**. **M2's gate passes across two machines**: the real 35 B model over a
 > 256-expert plan produced **the same digest as the single-node baseline**
 > (`b0d382dbabf36df0…`), 83 tensors and 40 discrete decisions checked on both nodes. What
-> these leave open is `D12` — a design question about the expert banks — and the tok/s measurements
-> themselves, which need a quiet farm. `DC-108` (a Python contract that reads an install) and `DC-109`
+> these leave open is the tok/s measurements themselves, which need a quiet farm. `D12`, the design
+> question about the expert banks, was decided by measurement (`D31`: sized from a budget, one slot,
+> because the hit rate is 0 at every size). `DC-108` (a Python contract that reads an install) and `DC-109`
 > (a sharded generation CLI) are both closed: the install now verifies from Python, structure, tiling,
 > policy and every payload digest, and a two-machine cached generation produced the reference's tokens
 > and digest. The gates below are the definition of done this project holds
