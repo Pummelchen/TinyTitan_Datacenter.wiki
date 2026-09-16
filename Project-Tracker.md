@@ -5,10 +5,10 @@
 | Phase | **P2 — M1** (P0 in progress; **P1's M0 gate passed**) |
 | M0 | **Gate passed** — `Qwen/Qwen3.5-2B` revision `15852e8c…`, three frozen prompts, **40,683,520 bytes of trace data identical** to the contract and every discrete decision matching the reference (`docs/m0-gate.md`) |
 | M1 | **Gate passed, re-established 2026-09-16.** On the real 35 B model the engine's trace is **byte-identical to a freshly re-run contract** (`trace_diff`: 83 tensors, 0 differing elements, 40 discrete decisions; both digests `b8c976c5e7ba8816…`), generation is **0.108 tok/s** cached and 0.0374 uncached with **identical generated tokens**, the hit rate is **0.0000** over 2,240 requests (structural: banks are rebuilt per forward), and peak memory is **348.6 MB**. Reaching it took three measured fixes: the read path was measured and cleared (`997 MB/s`), then `D15` and `D16` removed **24 s** of per-read hashing and duplicate reads (`docs/m1-decisions.md`). What M1 leaves open is `D12` and `DC-108` |
-| M2 | **Gate passed on the real 35 B model, across two machines.** A 256-expert plan over two contiguous halves, one node on `node3` and one on the development host, every trace checked by `trace_diff`: **83 tensors, 0 differing elements, 40 discrete decisions, matching digests `b0d382dbabf36df0…`** — the same digest as the single-node M1 baseline. It took the reduction contract (`D17`), the wire protocol (`D18`), the failure semantics (`D19`), the shard plan as data (`D20`), bring-up (`D21`), a socket that binds (`D22`) and a forward that shards (`D23`–`D26`). M2 leaves open a sharded generation CLI (`DC-109`) so tok/s can be measured across nodes |
+| M2 | **Gate passed on the real 35 B model, across two machines.** A 256-expert plan over two contiguous halves, one node on `node3` and one on the development host, every trace checked by `trace_diff`: **83 tensors, 0 differing elements, 40 discrete decisions, matching digests `b0d382dbabf36df0…`** — the same digest as the single-node M1 baseline. It took the reduction contract (`D17`), the wire protocol (`D18`), the failure semantics (`D19`), the shard plan as data (`D20`), bring-up (`D21`), a socket that binds (`D22`) and a forward that shards (`D23`–`D26`). and a sharded generation CLI (`D28`) now produces the same tokens and digest across two machines |
 | Open tasks | **35** across the phases below; closed work and the dated record are on [News](News) |
 | Language standard | **Swift 6.4** on **Xcode 27** with `swift-tools-version:6.4` — the only supported toolchain, enforced by `tools/check_toolchain.py`; **Python 3.14** |
-| Tests | **165 Swift, 179 Python** (2 skipped — the Metal kernels need a GPU) and **174 Python**, both run on every push |
+| Tests | **167 Swift, 179 Python** (2 skipped — the Metal kernels need a GPU) and **174 Python**, both run on every push |
 | Farm | Four identical Mac mini M2, 8 GB each, macOS 27.0, Xcode 27, Python 3.14.7 |
 | Development link | 1 Gbit Ethernet: **0.49–0.64 ms** round trip measured; the mesh VPN path measures 1.4–1.8 ms |
 
@@ -105,7 +105,7 @@ unexplained figure (2,218 requests against 320 selections per token) are in `doc
 
 | DC-108 | **No Python contract reads an install, so the M1 install path has no full-model bit-exactness check.** `ordered_qwen36_trace.py` accepts only a checkpoint and the ordered reference has no int4 reader, so the byte-identical gate claim is about the checkpoint path; the install path is covered by op-level golden tests, integrity digests and bit-identical re-runs, which is weaker than a contract. Until this exists, every install-path number carries that caveat | DC-034 | The engine's install trace is compared against a Python reference reading the same install, byte for byte, with the discrete decisions checked exactly | `Planned` |
 
-| DC-109 | **Shard `datacenter-generate`.** The forward shards and M2's gate passed on the real model, but the generation CLI opens a model with no shard context, so nothing can *measure* tok/s across nodes. M3's gate is a throughput claim, so this is on its critical path as well as M2's letter about generated text | DC-045 | `datacenter-generate --plan … --peer …` produces the same tokens as the single-node run and reports its own tok/s | `Planned` |
+
 
 ## P3 — M2: 2 nodes, expert-parallel
 
@@ -133,7 +133,8 @@ unexplained figure (2,218 requests against 320 selections per token) are in `doc
 
 | DC-051 | Per-token synchronisation budget: all-reduce latency per MoE layer against expert-read time | DC-045 | The measured budget explains the achieved scaling | `Planned` |
 | DC-052 | Per-node cache and prefetch tuning at four nodes | DC-050 | Cache budget and prefetch depth are recorded per node | `Planned` |
-| DC-053 | **Gate M3**: ≥3x the frozen M1 tok/s on the same prompt set. The **functional half is demonstrated** (`D27`): all four machines in a full mesh run one forward over an 8-expert fixture plan and every trace is identical to the single-node one. What the gate needs is the measurement — a sharded generation CLI (`DC-109`) and a quiet farm, since the nodes are shared with other work | DC-045 | On a quiet farm, the same prompt set runs at ≥3x the M1 rate with bit-identity intact | `In progress` |
+| DC-053 | **Gate M3**: ≥3x the frozen M1 tok/s on the same prompt set. The **functional half is demonstrated** (`D27`: four machines in a full mesh, one bit-identical trace) and the **instrument now exists** (`D28`: `datacenter-generate` shards, and a two-machine cached generation produced the reference's tokens and digest). What the gate needs is the measurement, on a quiet farm, since the nodes are shared with other work | DC-045 | On a quiet farm, the same prompt set runs at ≥3x the M1 rate with bit-identity intact | `In progress` |
+
 
 
 
