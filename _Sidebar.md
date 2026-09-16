@@ -3,6 +3,7 @@
 **Project**
 
 - [Home](Home)
+- [News](News)
 - [Roadmap](Roadmap)
 - [Project Tracker](Project-Tracker)
 

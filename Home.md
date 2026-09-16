@@ -22,6 +22,23 @@ Thunderbolt. Expert weights are streamed from SSD, the model is split across the
 and the cluster is optimised for **one user at a time** rather than for serving
 throughput.
 
+## Recent news
+
+- **M0 is complete.** Its gate passed on `Qwen/Qwen3.5-2B`: three frozen prompts,
+  **40,683,520 bytes of trace data identical** to the contract, and every discrete decision
+  matching the reference implementation.
+- **The toolchain is enforced, with no exceptions.** Xcode 27 with Swift 6.4 is the only
+  supported pairing; CI **fails** on a runner that cannot provide it rather than warning and
+  skipping — and writing that check found a `tail -1` bug that had made the old one skip on
+  *every* runner it ever saw, including a correct one.
+- **I6 provenance is closed.** Every install now records a sha256 per source weight file and
+  a commit or `null`, with tests the previous behaviour cannot satisfy.
+- **M1's remaining figures are historical.** The recorded `0.0191 tok/s` and the `0.0000`
+  cache-hit rate both predate later bit-identical changes and the slot-bank fix; one
+  authorised sweep replaces them.
+
+Everything else, dated and with its evidence: **[News](News)**.
+
 ## The thesis
 
 Splitting *layers* across machines does not help: with one sequence in flight only one
@@ -44,6 +61,7 @@ from more compute.**
 
 | Goal | Page |
 | --- | --- |
+| Read what has closed, what it cost and what it taught | [News](News) |
 | See the plan, its phases and its gates | [Roadmap](Roadmap) |
 | See what is planned, in progress, or blocked | [Project Tracker](Project-Tracker) |
 | Read the technical design and its invariants | [Architecture](Architecture) |
