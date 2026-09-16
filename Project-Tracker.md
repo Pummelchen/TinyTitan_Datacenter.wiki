@@ -94,6 +94,7 @@ unexplained figure (2,218 requests against 320 selections per token) are in `doc
 
 
 | DC-107 | **The next performance targets: `attn.core` 3.86 s, the expert unpack 3.45 s, the reads 2.99 s.** After `D15` and `D16` removed 24 s of hashing and duplicate reads, these are what a 14.97 s five-token forward is made of — none of them I/O, and the reads and unpack are at their measured limits (~1 GB/s and ~1,012 M values/s). The attention core is the largest single compute phase and the first target | DC-105 | Each is either faster with the same digest, or documented as at its limit with the measurement that says so | `Planned` |
+| DC-111 | **Re-establish M1's gate against the current install.** Re-checked 2026-09-17: today's engine trace differs from the contract by **40 discrete decisions and 1 float**, so the recorded pass belongs to the artifacts of 16 September 01:5x. The contract is unchanged (the reference's only change was a two-line headroom guard) and reads the checkpoint, so the drift is on the engine's install path — the install was rebuilt at 04:50 and the dequantiser changed with `D34`. First step, and the discriminator: run the engine and the reference **on the checkpoint** and separate install-path drift from checkpoint-path drift | — | `trace_diff` reports `IDENTICAL` on today's artifacts, or the divergence is explained and the claim corrected to match | `Open` |
 
 
 
