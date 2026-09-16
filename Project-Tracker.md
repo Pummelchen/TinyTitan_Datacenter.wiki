@@ -8,7 +8,7 @@
 | M2 | **Gate passed on the real 35 B model, across two machines.** A 256-expert plan over two contiguous halves, one node on `node3` and one on the development host, every trace checked by `trace_diff`: **83 tensors, 0 differing elements, 40 discrete decisions, matching digests `b0d382dbabf36df0…`** — the same digest as the single-node M1 baseline. It took the reduction contract (`D17`), the wire protocol (`D18`), the failure semantics (`D19`), the shard plan as data (`D20`), bring-up (`D21`), a socket that binds (`D22`) and a forward that shards (`D23`–`D26`). and a sharded generation CLI (`D28`) now produces the same tokens and digest across two machines |
 | Open tasks | **35** across the phases below; closed work and the dated record are on [News](News) |
 | Language standard | **Swift 6.4** on **Xcode 27** with `swift-tools-version:6.4` — the only supported toolchain, enforced by `tools/check_toolchain.py`; **Python 3.14** |
-| Tests | **186 Swift, 276 Python**, both run on every push — and **nothing is skipped**: the Metal kernel tests run on the node's GPU since `D34` |
+| Tests | **186 Swift, 288 Python**, both run on every push — and **nothing is skipped**: the Metal kernel tests run on the node's GPU since `D34` |
 | Farm | Four identical Mac mini M2, 8 GB each, macOS 27.0, Xcode 27, Python 3.14.7 |
 | Development link | 1 Gbit Ethernet: **0.49–0.64 ms** round trip measured; the mesh VPN path measures 1.4–1.8 ms |
 
@@ -53,7 +53,6 @@ and why the others were rejected.
 
 
 
-| DC-036 | A Swift gate that actually runs on a clean machine: GitHub's hosted macOS images carry Xcode 26.x (newest Swift 6.3.3) while the project standard is 6.4 on Xcode 27, so today the gate runs locally on the farm and CI reports the gap | DC-004 | `swift build && swift test` passes on a runner the project does not own | `Planned` |
 
 **DC-004 status**: CI carries the repository's own gates on every push — the Markdown link
 gate (`tools/check_markdown_links.py`: local links *and* `#anchors`, offline), the table gate
