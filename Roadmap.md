@@ -16,8 +16,11 @@ demonstrated (four machines, one bit-identical trace) and its throughput gate ne
 > **348.6 MB**. **M2's gate passes across two machines**: the real 35 B model over a
 > 256-expert plan produced **the same digest as the single-node baseline**
 > (`b0d382dbabf36df0…`), 83 tensors and 40 discrete decisions checked on both nodes. What
-> these leave open is `D12`, `DC-108` (no Python contract reads an install) and `DC-109`
-> (a sharded generation CLI, which the tok/s gates need). The gates below are the definition of done this project holds
+> these leave open is `D12` — a design question about the expert banks — and the tok/s measurements
+> themselves, which need a quiet farm. `DC-108` (a Python contract that reads an install) and `DC-109`
+> (a sharded generation CLI) are both closed: the install now verifies from Python, structure, tiling,
+> policy and every payload digest, and a two-machine cached generation produced the reference's tokens
+> and digest. The gates below are the definition of done this project holds
 > itself to, not a schedule, and a phase ends when its gate passes **with the evidence
 > recorded**, not when the code exists. Live state:
 > [Project Tracker](Project-Tracker).
