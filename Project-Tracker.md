@@ -8,7 +8,7 @@
 | M2 | **Gate passed on the real 35 B model, across two machines.** A 256-expert plan over two contiguous halves, one node on `node3` and one on the development host, every trace checked by `trace_diff`: **83 tensors, 0 differing elements, 40 discrete decisions, matching digests `b0d382dbabf36df0…`** — the same digest as the single-node M1 baseline. It took the reduction contract (`D17`), the wire protocol (`D18`), the failure semantics (`D19`), the shard plan as data (`D20`), bring-up (`D21`), a socket that binds (`D22`) and a forward that shards (`D23`–`D26`). and a sharded generation CLI (`D28`) now produces the same tokens and digest across two machines |
 | Open tasks | **35** across the phases below; closed work and the dated record are on [News](News) |
 | Language standard | **Swift 6.4** on **Xcode 27** with `swift-tools-version:6.4` — the only supported toolchain, enforced by `tools/check_toolchain.py`; **Python 3.14** |
-| Tests | **184 Swift, 200 Python**, both run on every push — and **nothing is skipped**: the Metal kernel tests run on the node's GPU since `D34` |
+| Tests | **184 Swift, 211 Python**, both run on every push — and **nothing is skipped**: the Metal kernel tests run on the node's GPU since `D34` |
 | Farm | Four identical Mac mini M2, 8 GB each, macOS 27.0, Xcode 27, Python 3.14.7 |
 | Development link | 1 Gbit Ethernet: **0.49–0.64 ms** round trip measured; the mesh VPN path measures 1.4–1.8 ms |
 
@@ -46,7 +46,6 @@ and why the others were rejected.
 
 | ID | Task | Depends on | Done when | Status |
 | --- | --- | --- | --- | --- |
-| DC-004 | CI gates: the Markdown link check and the tools suite now; a job carrying the pinned reference stack so the capture tests run instead of skipping; Swift build, lint, test and the release gate once code exists | — | A workflow runs on push and fails on a broken link, a failing tool test, or (later) a failing gate | `In progress` |
 | DC-008 | **ADR — transport: Thunderbolt bridge vs LAN vs SFP/QSFP, measured latency and bandwidth per hop.** The implementation half is done (`D22`): a listener that binds, listens and accepts, a connector with an explicit deadline, and a contribution exchange over TCP that is bit-identical to the single-node forward. What remains is the half the ADR is named for — the per-hop measurement — which needs the testbed, plus IPv6 if the farm needs it | DC-009 | The tabled latency and bandwidth come from measurements on the real links, not from the paper | `In progress` |
 
 
@@ -85,8 +84,6 @@ variable at a time (D1):
 | ID | Task | Depends on | Done when | Status |
 | --- | --- | --- | --- | --- |
 | DC-033 | Metal kernels for attention, router, MoE and head | DC-030 | The mixture kernels and the family assembly are done: the engine runs the tiny `qwen3_5_moe` checkpoint **bit-for-bit** against the contract, router decisions included. Metal remains **Landed since:** the `int4` row read decodes one expert instead of the whole stack — one expert of eight reads 1184 of 9472 bytes, measured | `In progress` |
-| DC-034 | Frozen prompt set and single-node throughput baseline | DC-033 | tok/s and the prompt set are recorded as a versioned artifact | `In progress` |
-| DC-035 | **Gate M1**: correct output and a recorded tok/s baseline | DC-034 | The baseline is frozen and named as the M2/M3 comparison target | `Planned` |
 
 
 **Closed in this phase:** DC-030 Importer for the Qwen3.6-35B-A3B · DC-031 Quantization/transcode · DC-032 SSD expert streaming with a bounded per-node expert. Evidence on [News](News).
@@ -118,7 +115,6 @@ unexplained figure (2,218 requests against 320 selections per token) are in `doc
 
 
 
-| DC-044 | Bit-identity gate harness: byte comparison against the M1 baseline plus exact top-k index sets | DC-006, DC-040 | A deliberately flipped top-k index fails the gate | `Planned` |
 
 
 
