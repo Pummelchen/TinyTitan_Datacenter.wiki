@@ -8,7 +8,7 @@
 | M2 | **Gate passed on the real 35 B model, across two machines.** A 256-expert plan over two contiguous halves, one node on `node3` and one on the development host, every trace checked by `trace_diff`: **83 tensors, 0 differing elements, 40 discrete decisions, matching digests `b0d382dbabf36df0…`** — the same digest as the single-node M1 baseline. It took the reduction contract (`D17`), the wire protocol (`D18`), the failure semantics (`D19`), the shard plan as data (`D20`), bring-up (`D21`), a socket that binds (`D22`) and a forward that shards (`D23`–`D26`). and a sharded generation CLI (`D28`) now produces the same tokens and digest across two machines |
 | Open tasks | **35** across the phases below; closed work and the dated record are on [News](News) |
 | Language standard | **Swift 6.4** on **Xcode 27** with `swift-tools-version:6.4` — the only supported toolchain, enforced by `tools/check_toolchain.py`; **Python 3.14** |
-| Tests | **167 Swift, 200 Python** (2 skipped — the Metal kernels need a GPU), both run on every push |
+| Tests | **176 Swift, 200 Python** (2 skipped — the Metal kernels need a GPU), both run on every push |
 | Farm | Four identical Mac mini M2, 8 GB each, macOS 27.0, Xcode 27, Python 3.14.7 |
 | Development link | 1 Gbit Ethernet: **0.49–0.64 ms** round trip measured; the mesh VPN path measures 1.4–1.8 ms |
 
@@ -164,7 +164,6 @@ unexplained figure (2,218 requests against 320 selections per token) are in `doc
 | --- | --- | --- | --- | --- |
 | DC-080 | Shared quantization and shard policy data files, common across model families | DC-011 | One policy file drives more than one family | `Planned` |
 | DC-081 | Observability: per-node tok/s, bytes read per token, all-reduce time, cache hit rate | DC-041 | The numbers are visible per node and per layer | `Planned` |
-| DC-083 | Security posture: raw sockets on a trusted farm network only, nothing exposed beyond the nodes, no credentials or addresses committed | — | The posture is written down and holds for the first cluster run | `Planned` |
 | DC-084 | Performance regression guard: recorded baselines re-checked, as the sister project does with golden baselines | DC-034 | A regression is detected by a check, not by noticing | `Planned` |
 | DC-085 | Synchronisation with the sister project: track its releases, report cluster-relevant defects upstream | — | A defect found here has a linked upstream issue where it belongs there | `Planned` |
 | DC-090 | **`D12`: does the contract distinguish `+0.0` from `−0.0`?** The whole of `DC-087`'s residue is that sign bit — 5 values across a 40-shape grid, zero on both sides otherwise. The GPU normalises some zero results; the CPU does not. Consistency with `D11` suggests defining it, but it changes what bit-identity means a second time | DC-087 | The tracker states a decided rule, applied on both sides and tested | `Planned` |

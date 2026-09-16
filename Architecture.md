@@ -132,3 +132,28 @@ reads that are *hidden* by work, not from reads that are merely parallel (DC-051
 There is no measured number on this page, and there is no code behind it. When a claim
 here is tested, the result belongs in the [Project Tracker](Project-Tracker) with its
 evidence — including the results that contradict the design.
+
+
+## Security posture
+
+Stated here so it is a decision rather than an assumption. `DC-083` audited it, `D30` records what the
+audit found.
+
+**What is exposed.** A node binds **one address and one port**, taken from its own cluster config, and
+connects only to peers that config names — the mesh rule is connect-to-lower, accept-from-higher, and
+nothing else listens. A node is not a listener to the world, and the addresses it uses are the private
+segment's. Model installs and the cluster config are read from the local filesystem; no part of the
+protocol fetches anything.
+
+**What the wire refuses**, before it trusts anything: a frame whose magic or version is wrong, a
+dimension or term count outside its bound, a term whose width disagrees with its own header, a token
+outside the declared range, trailing bytes, a frame longer than **64 MB** — and, from `D30`, a frame whose
+**declared geometry** disagrees with the receiver's, which is a check only the receiver can make. The
+reduction refuses a duplicate key with different bits, and refuses to sum an incomplete set of a token's
+selected experts.
+
+**What it does not do.** There is **no authentication and no encryption**: any process that can reach the
+port can speak the protocol. That is deliberate — this targets a switched, private segment, and the
+operational rule is that it runs there — but it is a boundary of the design rather than a property of it.
+Running the same protocol anywhere less trusted would need mutual authentication and a keyed transcript
+first, and this section is where that would be recorded.
