@@ -87,6 +87,14 @@ Thunderbolt ports, Homebrew and `uv`; none of them has `coremltools` installed â
 lives only in this repository's venv, because whether a node's engine needs Core ML at
 all is still Q8.
 
+### Standing operational note
+
+The nodes are **shared with other work**, so the standing rule for cluster runs in the development phase
+is **functional tests rather than benchmarks**: a bit-identity check over the fixture moves a few
+megabytes and finishes in milliseconds, while a sustained throughput run competes with whatever else the
+machine is doing. Benchmarks are taken deliberately, on a quiet farm, and the numbers say so when they
+are taken.
+
 ### Network, as measured
 
 - Each node has **two paths to the others**: a switched 1 Gbit Ethernet segment

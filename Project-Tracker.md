@@ -53,7 +53,8 @@ and why the others were rejected.
 
 
 | DC-013 | Licence and provenance review: the sister project is Apache-2.0, this repository is MIT | — | The reusable units, their licence obligations and the NOTICE requirement are recorded | `Next` |
-| DC-018 | Node provisioning: the same build of this project and the same verified model install on every node, checked against the readiness checklist before a cluster run | DC-012 | Two nodes then four nodes pass the checklist with matching version and install digests | `Planned` |
+| DC-018 | **Node provisioning: the same build of this project and the same verified model install on every node.** What exists: every node is reachable, identical (Mac14,3, macOS 27, Swift 6.4/Xcode 27, 8 GB) and runs a node binary copied from here — proven by `D25`. What does not exist: **no peer carries a model install**, so a real-model cluster run needs one staged (20 GB per node), which is a deliberate scheduling decision rather than a technical gap | DC-042 | A node check reports build hash, install receipt and toolchain agreement, and refuses a node that differs | `In progress` |
+
 | DC-036 | A Swift gate that actually runs on a clean machine: GitHub's hosted macOS images carry Xcode 26.x (newest Swift 6.3.3) while the project standard is 6.4 on Xcode 27, so today the gate runs locally on the farm and CI reports the gap | DC-004 | `swift build && swift test` passes on a runner the project does not own | `Planned` |
 
 **DC-004 status**: CI carries the repository's own gates on every push — the Markdown link
@@ -117,7 +118,8 @@ unexplained figure (2,218 requests against 320 selections per token) are in `doc
 
 
 | DC-044 | Bit-identity gate harness: byte comparison against the M1 baseline plus exact top-k index sets | DC-006, DC-040 | A deliberately flipped top-k index fails the gate | `Planned` |
-| DC-045 | **Gate M2** (the project's real gate): 2 nodes bit-identical to the M1 baseline. The whole machinery is in place and demonstrated at fixture scale as **two processes** over TCP — plan, bring-up, one all-reduce per layer, and `trace_diff` reporting IDENTICAL on both nodes (`D24`, `tools/run_m2_gate.py`). What is missing is two **machines** and the real model, which this 8 GB host cannot hold at two nodes | DC-041 | The same harness, pointed at the real install on the cluster, prints M2 GATE PASSED with the M1 baseline as the reference | `In progress` |
+| DC-045 | **Gate M2** (the project's real gate): 2 nodes bit-identical to the M1 baseline. **Passed as a functional test on two machines** (`D25`): node 1 on `node1`, node 0 on the development host, one plan, a bring-up handshake, one all-reduce per layer, and `trace_diff` reporting IDENTICAL on both against the single-node reference — on the **fixture**. The remaining step is the 35 B model, which needs its 20 GB install staged on the peer; deferred deliberately while the farm carries other work, and it becomes the real gate in the timing phase | DC-041 | The same command with `--install` pointed at a staged install prints M2 GATE PASSED against the M1 baseline | `In progress` |
+
 
 
 
