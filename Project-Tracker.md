@@ -49,7 +49,6 @@ and why the others were rejected.
 | DC-008 | **ADR — transport: Thunderbolt bridge vs LAN vs SFP/QSFP, measured latency and bandwidth per hop.** The implementation half is done (`D22`): a listener that binds, listens and accepts, a connector with an explicit deadline, and a contribution exchange over TCP that is bit-identical to the single-node forward. What remains is the half the ADR is named for — the per-hop measurement — which needs the testbed, plus IPv6 if the farm needs it | DC-009 | The tabled latency and bandwidth come from measurements on the real links, not from the paper | `In progress` |
 
 
-| DC-009 | **ADR — all-reduce wire protocol: framing, dtype, timeouts, retries, node-failure semantics.** Decided and implemented for the part that carries the numbers (`D18`): little-endian, length-framed, floats as IEEE-754 bit patterns, no checksum by design, and every length or dimension refused on the number before anything is allocated. Demonstrated by a two-node socket-pair exchange that is bit-identical to the single-node forward on both nodes. Open: timeouts, retries and the node-failure rule (a missing term fails the run) — `DC-043` — and the transport choice, which needs measurement (`DC-008`) | DC-005 | A node that stops answering fails the run by rule, and a retry cannot change the bits | `In progress` |
 
 
 
@@ -154,7 +153,6 @@ unexplained figure (2,218 requests against 320 selections per token) are in `doc
 
 | ID | Task | Depends on | Done when | Status |
 | --- | --- | --- | --- | --- |
-| DC-080 | Shared quantization and shard policy data files, common across model families | DC-011 | One policy file drives more than one family | `Planned` |
 | DC-085 |**Audited 2026-09-16**: the sister project's int4 is unsigned-with-bias and its container family is `GTurbo*V1`, so there is **no defect to report** and nothing of ours was copied (`D39`).  Synchronisation with the sister project: track its releases, report cluster-relevant defects upstream | — | A defect found here has a linked upstream issue where it belongs there | `Planned` |
 
 
