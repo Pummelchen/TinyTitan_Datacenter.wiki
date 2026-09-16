@@ -5,9 +5,9 @@
 | Phase | **P2 — M1** (P0 in progress; **P1's M0 gate passed**) |
 | M0 | **Gate passed** — `Qwen/Qwen3.5-2B` revision `15852e8c…`, three frozen prompts, **40,683,520 bytes of trace data identical** to the contract and every discrete decision matching the reference (`docs/m0-gate.md`) |
 | M1 | **Gate passed, re-established 2026-09-16.** On the real 35 B model the engine's trace is **byte-identical to a freshly re-run contract** (`trace_diff`: 83 tensors, 0 differing elements, 40 discrete decisions; both digests `b8c976c5e7ba8816…`), generation is **0.108 tok/s** cached and 0.0374 uncached with **identical generated tokens**, the hit rate is **0.0000** over 2,240 requests (structural: banks are rebuilt per forward), and peak memory is **348.6 MB**. Reaching it took three measured fixes: the read path was measured and cleared (`997 MB/s`), then `D15` and `D16` removed **24 s** of per-read hashing and duplicate reads (`docs/m1-decisions.md`). What M1 leaves open is `D12` and `DC-108` |
-| Open tasks | **37** across the phases below; closed work and the dated record are on [News](News) |
+| Open tasks | **36** across the phases below; closed work and the dated record are on [News](News) |
 | Language standard | **Swift 6.4** on **Xcode 27** with `swift-tools-version:6.4` — the only supported toolchain, enforced by `tools/check_toolchain.py`; **Python 3.14** |
-| Tests | **144 Swift** (2 skipped — the Metal kernels need a GPU) and **174 Python**, both run on every push |
+| Tests | **156 Swift** (2 skipped — the Metal kernels need a GPU) and **174 Python**, both run on every push |
 | Farm | Four identical Mac mini M2, 8 GB each, macOS 27.0, Xcode 27, Python 3.14.7 |
 | Development link | 1 Gbit Ethernet: **0.49–0.64 ms** round trip measured; the mesh VPN path measures 1.4–1.8 ms |
 
@@ -46,7 +46,8 @@ and why the others were rejected.
 | ID | Task | Depends on | Done when | Status |
 | --- | --- | --- | --- | --- |
 | DC-004 | CI gates: the Markdown link check and the tools suite now; a job carrying the pinned reference stack so the capture tests run instead of skipping; Swift build, lint, test and the release gate once code exists | — | A workflow runs on push and fails on a broken link, a failing tool test, or (later) a failing gate | `In progress` |
-| DC-008 | ADR — transport: Thunderbolt bridge vs LAN vs SFP/QSFP, measured latency and bandwidth per hop, and whether the bridge is mandatory | — | An ADR carries measurements, not assumptions | `Planned` |
+| DC-008 | **ADR — transport: Thunderbolt bridge vs LAN vs SFP/QSFP, measured latency and bandwidth per hop.** What a node must agree about before a run is now decided and tested (`D21`), and `ClusterConfig` is the data for it. What remains is the socket a real machine binds — a listener that accepts, a client that connects, and the per-hop measurement the ADR is named for. The measurement needs the testbed; the listener and connector can be built and tested on one host over TCP loopback first | DC-009 | Two processes on two hosts run bit-identically with the tabled numbers produced from measurements, not from the paper | `In progress` |
+
 | DC-009 | **ADR — all-reduce wire protocol: framing, dtype, timeouts, retries, node-failure semantics.** Decided and implemented for the part that carries the numbers (`D18`): little-endian, length-framed, floats as IEEE-754 bit patterns, no checksum by design, and every length or dimension refused on the number before anything is allocated. Demonstrated by a two-node socket-pair exchange that is bit-identical to the single-node forward on both nodes. Open: timeouts, retries and the node-failure rule (a missing term fails the run) — `DC-043` — and the transport choice, which needs measurement (`DC-008`) | DC-005 | A node that stops answering fails the run by rule, and a retry cannot change the bits | `In progress` |
 
 
@@ -111,7 +112,7 @@ unexplained figure (2,218 requests against 320 selections per token) are in `doc
 
 
 
-| DC-042 | Cluster bring-up: discovery, handshake, config and version hash agreement, fail fast | DC-009 | A mismatched node is refused before generation starts | `Planned` |
+
 
 | DC-044 | Bit-identity gate harness: byte comparison against the M1 baseline plus exact top-k index sets | DC-006, DC-040 | A deliberately flipped top-k index fails the gate | `Planned` |
 | DC-045 | **Gate M2** (the project's real gate): 2 nodes bit-identical to the M1 baseline | DC-044 | Bit-identical output and index sets, recorded | `Planned` |
