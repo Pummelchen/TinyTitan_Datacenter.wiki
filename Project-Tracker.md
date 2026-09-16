@@ -20,7 +20,7 @@ is [Architecture](Architecture), the measurements are in `docs/`, and everything
 | --- | --- |
 | Phase | **P2 — M1** (P0 in progress; **P1's M0 gate passed**) |
 | M0 | **Gate passed** — `Qwen/Qwen3.5-2B` revision `15852e8c…`, three frozen prompts, **40,683,520 bytes of trace data identical** to the contract and every discrete decision matching the reference (`docs/m0-gate.md`) |
-| M1 | **Gate open.** The engine runs the real 35 B checkpoint — all five frozen prompts exit 0, two re-runs byte-identical — but its **throughput and cache-hit figures are historical**: the recorded `0.0191 tok/s` and a `0.0000` hit rate both predate later bit-identical changes and the slot-bank fix. Closing it needs one authorised sweep (`tools/run_m1_sweep.py`) |
+| M1 | **Gate open, and the sweep has now run.** On the real model at bank sizes 2, 8 and 16 the traces are **byte-identical** (`trace_diff`: 83 tensors, 0 differing elements, 40 discrete decisions), at **1,395 MB read per prefill token**, **7.90 s per token (0.127 prefill tok/s)** and a hit rate of **0.0000 at every size** — structural, because the banks are rebuilt per forward. What remains: a **generation** tok/s baseline (the 0.0191 figure is historical), the **contract comparison under `D11`'s flush** (the digest moved as predicted), and `D12` — may a bank survive a token, and at what total budget |
 | Open tasks | **39** across the phases below; closed work and the dated record are on [News](News) |
 | Language standard | **Swift 6.4** on **Xcode 27** with `swift-tools-version:6.4` — the only supported toolchain, enforced by `tools/check_toolchain.py`; **Python 3.14** |
 | Tests | **105 Swift** (2 skipped — the Metal kernels need a GPU) and **174 Python**, both run on every push |
@@ -102,6 +102,14 @@ variable at a time (D1):
 
 
 **Closed in this phase:** DC-030 Importer for the Qwen3.6-35B-A3B · DC-031 Quantization/transcode · DC-032 SSD expert streaming with a bounded per-node expert. Evidence on [News](News).
+
+**Sweep result (2026-09-16).** `capital`'s five tokens at bank sizes 2, 8 and 16 produced three
+**byte-identical** traces — `trace_diff` reports 83 tensors, 0 differing elements and 40 discrete
+decisions — with identical expert counters at every size: **6,977,224,704 bytes from SSD** (1,395 MB per
+token), 2,218 requests, **0 hits**, 13.95 GB decoded in memory, and 39.3–39.9 s of prefill (7.90 s per
+token, **0.127 prefill tok/s** — a prefill rate, not the gate's generation baseline). The digest moved
+from the pre-`D11` `b8c976c5…` to `b0d382db…` exactly as `D11` predicted. Full numbers and the one
+unexplained figure (2,218 requests against 320 selections per token) are in `docs/m1-gate.md`.
 
 ## P3 — M2: 2 nodes, expert-parallel
 
