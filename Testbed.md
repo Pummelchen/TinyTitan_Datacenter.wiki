@@ -75,12 +75,17 @@ Measured on 2026-09-15, from this checkout's machine, over SSH to every node. **
 nodes are identical**, which is the point of the exercise: a difference in memory, macOS
 build or toolchain would have to be found now, not in the middle of an M2 gate.
 
-| Node | Model | Chip | Memory | macOS | SSD free | Swift / Xcode | Python | Docker | QEMU | Hypervisor |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| node1 | Mac14,3 | Apple M2 | 8 GB | 27.0 (26A428) | 97 GB | 6.4 / 27.0 | 3.14.7 | 29.8.0, running | present | — |
-| node2 | Mac14,3 | Apple M2 | 8 GB | 27.0 (26A428) | 81 GB | 6.4 / 27.0 | 3.14.7 | 29.8.0, running | present | VMware Fusion |
-| node3 | Mac14,3 | Apple M2 | 8 GB | 27.0 (26A428) | 107 GB | 6.4 / 27.0 | 3.14.7 | 29.8.0, running | present | — |
-| node4 | Mac14,3 | Apple M2 | 8 GB | 27.0 (26A428) | 104 GB | 6.4 / 27.0 | 3.14.7 | 29.8.0, running | present | — |
+| Node | Internal LAN | Model | Chip | Memory | macOS | Swift / Xcode | Python |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| node1 | `192.168.18.27` | Mac14,3 | Apple M2 | 8 GB | 27.0 (26A428) | 6.4 / 27.0 | 3.14.7 |
+| node2 | `192.168.18.25` | Mac14,3 | Apple M2 | 8 GB | 27.0 (26A428) | 6.4 / 27.0 | 3.14.7 |
+| node3 | `192.168.18.29` | Mac14,3 | Apple M2 | 8 GB | 27.0 (26A428) | 6.4 / 27.0 | 3.14.7 |
+| node4 | `192.168.18.26` | Mac14,3 | Apple M2 | 8 GB | 27.0 (26A428) | 6.4 / 27.0 | 3.14.7 |
+
+**Cluster runs use these internal addresses, not the node names.** The names resolve over the mesh
+VPN, which measures ~2.5x the round trip of the segment and is the slow way round the trap below; the
+addresses above are the switched Ethernet segment. An operator gave permission to record them here, so
+the next run does not have to rediscover them.
 
 Node 4 is the machine this checkout lives on. Every node carries 228 GB of SSD, two
 Thunderbolt ports, Homebrew and `uv`; none of them has `coremltools` installed — that
