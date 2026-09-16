@@ -5,9 +5,9 @@
 | Phase | **P2 — M1** (P0 in progress; **P1's M0 gate passed**) |
 | M0 | **Gate passed** — `Qwen/Qwen3.5-2B` revision `15852e8c…`, three frozen prompts, **40,683,520 bytes of trace data identical** to the contract and every discrete decision matching the reference (`docs/m0-gate.md`) |
 | M1 | **Gate passed, re-established 2026-09-16.** On the real 35 B model the engine's trace is **byte-identical to a freshly re-run contract** (`trace_diff`: 83 tensors, 0 differing elements, 40 discrete decisions; both digests `b8c976c5e7ba8816…`), generation is **0.108 tok/s** cached and 0.0374 uncached with **identical generated tokens**, the hit rate is **0.0000** over 2,240 requests (structural: banks are rebuilt per forward), and peak memory is **348.6 MB**. Reaching it took three measured fixes: the read path was measured and cleared (`997 MB/s`), then `D15` and `D16` removed **24 s** of per-read hashing and duplicate reads (`docs/m1-decisions.md`). What M1 leaves open is `D12` and `DC-108` |
-| Open tasks | **42** across the phases below; closed work and the dated record are on [News](News) |
+| Open tasks | **41** across the phases below; closed work and the dated record are on [News](News) |
 | Language standard | **Swift 6.4** on **Xcode 27** with `swift-tools-version:6.4` — the only supported toolchain, enforced by `tools/check_toolchain.py`; **Python 3.14** |
-| Tests | **110 Swift** (2 skipped — the Metal kernels need a GPU) and **174 Python**, both run on every push |
+| Tests | **114 Swift** (2 skipped — the Metal kernels need a GPU) and **174 Python**, both run on every push |
 | Farm | Four identical Mac mini M2, 8 GB each, macOS 27.0, Xcode 27, Python 3.14.7 |
 | Development link | 1 Gbit Ethernet: **0.49–0.64 ms** round trip measured; the mesh VPN path measures 1.4–1.8 ms |
 
@@ -46,7 +46,6 @@ and why the others were rejected.
 | ID | Task | Depends on | Done when | Status |
 | --- | --- | --- | --- | --- |
 | DC-004 | CI gates: the Markdown link check and the tools suite now; a job carrying the pinned reference stack so the capture tests run instead of skipping; Swift build, lint, test and the release gate once code exists | — | A workflow runs on push and fails on a broken link, a failing tool test, or (later) a failing gate | `In progress` |
-| DC-005 | ADR — deterministic reduction contract: fixed reduction order, fp32 accumulation, and the all-reduce shape | DC-009 | An ADR states the contract and the test that pins it | `Planned` |
 | DC-008 | ADR — transport: Thunderbolt bridge vs LAN vs SFP/QSFP, measured latency and bandwidth per hop, and whether the bridge is mandatory | — | An ADR carries measurements, not assumptions | `Planned` |
 | DC-009 | ADR — all-reduce wire protocol: framing, dtype, timeouts, retries, node-failure semantics | DC-008 | An ADR defines the protocol precisely enough to implement | `Planned` |
 | DC-011 | ADR — shard policy data format: per-layer expert assignment, dense replication, versioning, compatibility check | DC-010 | An ADR defines a versioned, shareable policy format | `Planned` |
@@ -105,8 +104,10 @@ unexplained figure (2,218 requests against 320 selections per token) are in `doc
 
 | ID | Task | Depends on | Done when | Status |
 | --- | --- | --- | --- | --- |
-| DC-040 | Shard planner for 1/N disjoint expert assignment with the dense backbone replicated | DC-011, DC-035 | Two nodes hold disjoint experts; the union is the full expert set | `Planned` |
-| DC-041 | All-reduce over the chosen transport: fp32, fixed order, one reduction per MoE layer | DC-005, DC-009 | Reduction completes per layer with a measured latency | `Planned` |
+| DC-040 | **Shard planner for 1/N disjoint expert assignment with the dense backbone replicated.** `D17` fixes what the planner must pin: the **ownership map** (which node holds which experts), because the reduction order is canonical and the ring order no longer affects any result | DC-005 | A plan file assigns every expert exactly once, is refused when it does not, and a run using it is bit-identical to M1 | `In progress` |
+
+| DC-041 | **All-reduce over the chosen transport: fp32, fixed order, one reduction per MoE layer.** The contract is decided and implemented (`D17`): the reduce carries per-`(token, expert)` contributions and sums them in `(token, expert)` order, which is exactly the single-node sequence, with four fixture tests holding it — including the fp32 associativity trap that makes per-node partials unusable. What remains is the transport and the real-fixture partitioned run: split the fixture's experts across two providers, reduce, and compare bit-for-bit with the single-node forward | DC-005 | The partitioned fixture forward is bit-identical to the single-node one | `In progress` |
+
 | DC-042 | Cluster bring-up: discovery, handshake, config and version hash agreement, fail fast | DC-009 | A mismatched node is refused before generation starts | `Planned` |
 | DC-043 | Node-failure and timeout semantics for a single-user run | DC-041 | A killed node produces a defined, logged outcome rather than a hang | `Planned` |
 | DC-044 | Bit-identity gate harness: byte comparison against the M1 baseline plus exact top-k index sets | DC-006, DC-040 | A deliberately flipped top-k index fails the gate | `Planned` |
