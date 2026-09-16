@@ -20,7 +20,7 @@
 | P1 | M0 | Staged: harness (M0a), Qwen3.5-2B bf16 (M0b), 4-bit (M0c) | Bit-matches reference golden traces at each stage | `Done` |
 | P2 | M1 | Qwen3.6-35B-A3B, single node, 4-bit, SSD-streamed | Correct output + recorded tok/s baseline | `Done` |
 | P3 | M2 | 2 nodes, expert-parallel | Bit-identical to M1 | `Done` |
-| P4 | M3 | 4 nodes | ≥3x the M1 tok/s | `Planned` |
+| P4 | M3 | 4 nodes | ≥3x the M1 tok/s | `In progress` |
 | P5 | M4 | DeepSeek-V4.1-Flash | Matches reference at 128K context | `Planned` |
 | P6 | M5 | Qwen3.8-Flash-Next | Same protocol as M4 | `Planned` |
 
@@ -133,7 +133,8 @@ unexplained figure (2,218 requests against 320 selections per token) are in `doc
 
 | DC-051 | Per-token synchronisation budget: all-reduce latency per MoE layer against expert-read time | DC-045 | The measured budget explains the achieved scaling | `Planned` |
 | DC-052 | Per-node cache and prefetch tuning at four nodes | DC-050 | Cache budget and prefetch depth are recorded per node | `Planned` |
-| DC-053 | **Gate M3**: ≥3x the frozen M1 tok/s on the same prompt set | DC-050, DC-052 | The bit-identity gate still passes at four nodes | `Planned` |
+| DC-053 | **Gate M3**: ≥3x the frozen M1 tok/s on the same prompt set. The **functional half is demonstrated** (`D27`): all four machines in a full mesh run one forward over an 8-expert fixture plan and every trace is identical to the single-node one. What the gate needs is the measurement — a sharded generation CLI (`DC-109`) and a quiet farm, since the nodes are shared with other work | DC-045 | On a quiet farm, the same prompt set runs at ≥3x the M1 rate with bit-identity intact | `In progress` |
+
 
 
 ## P5 — M4: DeepSeek-V4.1-Flash

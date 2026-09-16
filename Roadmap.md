@@ -7,7 +7,8 @@ to pass. Status is not tracked here — the live state of every task lives in th
 [Project Tracker](Project-Tracker). Terms are defined in the [Glossary](Glossary).
 
 > [!IMPORTANT]
-> **P1 (M0), P2 (M1) and P3 (M2) are complete and gated; P4 (M3) has not started.** M0's gate
+> **P1 (M0), P2 (M1) and P3 (M2) are complete and gated; P4 (M3) is under way** — its functional half is
+demonstrated (four machines, one bit-identical trace) and its throughput gate needs a quiet farm. M0's gate
 > passed on `Qwen/Qwen3.5-2B` — three frozen prompts, **40,683,520 bytes identical** to the
 > contract, every discrete decision matching — and M0c measured what 4-bit costs. M1's gate
 > passes on the real 35 B model: the trace is **byte-identical to the contract**
