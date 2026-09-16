@@ -8,7 +8,7 @@
 | M2 | **Gate passed on the real 35 B model, across two machines.** A 256-expert plan over two contiguous halves, one node on `node3` and one on the development host, every trace checked by `trace_diff`: **83 tensors, 0 differing elements, 40 discrete decisions, matching digests `b0d382dbabf36df0…`** — the same digest as the single-node M1 baseline. It took the reduction contract (`D17`), the wire protocol (`D18`), the failure semantics (`D19`), the shard plan as data (`D20`), bring-up (`D21`), a socket that binds (`D22`) and a forward that shards (`D23`–`D26`). and a sharded generation CLI (`D28`) now produces the same tokens and digest across two machines |
 | Open tasks | **35** across the phases below; closed work and the dated record are on [News](News) |
 | Language standard | **Swift 6.4** on **Xcode 27** with `swift-tools-version:6.4` — the only supported toolchain, enforced by `tools/check_toolchain.py`; **Python 3.14** |
-| Tests | **178 Swift, 200 Python** (2 skipped — the Metal kernels need a GPU), both run on every push |
+| Tests | **182 Swift, 200 Python** (2 skipped — the Metal kernels need a GPU), both run on every push |
 | Farm | Four identical Mac mini M2, 8 GB each, macOS 27.0, Xcode 27, Python 3.14.7 |
 | Development link | 1 Gbit Ethernet: **0.49–0.64 ms** round trip measured; the mesh VPN path measures 1.4–1.8 ms |
 
@@ -99,7 +99,6 @@ token, **0.127 prefill tok/s** — a prefill rate, not the gate's generation bas
 from the pre-`D11` `b8c976c5…` to `b0d382db…` exactly as `D11` predicted. Full numbers and the one
 unexplained figure (2,218 requests against 320 selections per token) are in `docs/m1-gate.md`.
 
-| DC-106 | **Keep the dense backbone resident across tokens, as the brief's premise says.** `forwardWithDecisions` calls `loadLayer` for every layer on **every forward** and reads through one `UncachedFile`, so a layer's dense weights are re-read and re-dequantised per token. The profile puts this at **2.95 s of a 19.8 s forward (15%)** — not the 3.5x that was guessed before `DC-105` measured it, but real: the brief replicates the backbone on every node so it stays put, and only the experts stream | DC-034 | A second forward in the same process reads no dense payload, measured with `install_bytes_read_this_forward` | `Planned` |
 
 | DC-107 | **The next performance targets: `attn.core` 3.86 s, the expert unpack 3.45 s, the reads 2.99 s.** After `D15` and `D16` removed 24 s of hashing and duplicate reads, these are what a 14.97 s five-token forward is made of — none of them I/O, and the reads and unpack are at their measured limits (~1 GB/s and ~1,012 M values/s). The attention core is the largest single compute phase and the first target | DC-105 | Each is either faster with the same digest, or documented as at its limit with the measurement that says so | `Planned` |
 
