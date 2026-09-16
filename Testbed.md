@@ -95,6 +95,12 @@ megabytes and finishes in milliseconds, while a sustained throughput run compete
 machine is doing. Benchmarks are taken deliberately, on a quiet farm, and the numbers say so when they
 are taken.
 
+For a real-model cluster run the model install has to exist on the node serving that shard. For M2's
+gate it was staged once, into a node's `Downloads` folder, because the development host already had it —
+21.7 GB over the LAN, the only data movement a two-node gate needs. A node reads only the tensors its
+shard touches, so a full install per node is more than the design requires: a repacked per-shard install
+is a later refinement, not a prerequisite.
+
 ### Network, as measured
 
 - Each node has **two paths to the others**: a switched 1 Gbit Ethernet segment

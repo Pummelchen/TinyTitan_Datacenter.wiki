@@ -5,6 +5,7 @@
 | Phase | **P2 — M1** (P0 in progress; **P1's M0 gate passed**) |
 | M0 | **Gate passed** — `Qwen/Qwen3.5-2B` revision `15852e8c…`, three frozen prompts, **40,683,520 bytes of trace data identical** to the contract and every discrete decision matching the reference (`docs/m0-gate.md`) |
 | M1 | **Gate passed, re-established 2026-09-16.** On the real 35 B model the engine's trace is **byte-identical to a freshly re-run contract** (`trace_diff`: 83 tensors, 0 differing elements, 40 discrete decisions; both digests `b8c976c5e7ba8816…`), generation is **0.108 tok/s** cached and 0.0374 uncached with **identical generated tokens**, the hit rate is **0.0000** over 2,240 requests (structural: banks are rebuilt per forward), and peak memory is **348.6 MB**. Reaching it took three measured fixes: the read path was measured and cleared (`997 MB/s`), then `D15` and `D16` removed **24 s** of per-read hashing and duplicate reads (`docs/m1-decisions.md`). What M1 leaves open is `D12` and `DC-108` |
+| M2 | **Gate passed on the real 35 B model, across two machines.** A 256-expert plan over two contiguous halves, one node on `node3` and one on the development host, every trace checked by `trace_diff`: **83 tensors, 0 differing elements, 40 discrete decisions, matching digests `b0d382dbabf36df0…`** — the same digest as the single-node M1 baseline. It took the reduction contract (`D17`), the wire protocol (`D18`), the failure semantics (`D19`), the shard plan as data (`D20`), bring-up (`D21`), a socket that binds (`D22`) and a forward that shards (`D23`–`D26`). M2 leaves open a sharded generation CLI (`DC-109`) so tok/s can be measured across nodes |
 | Open tasks | **35** across the phases below; closed work and the dated record are on [News](News) |
 | Language standard | **Swift 6.4** on **Xcode 27** with `swift-tools-version:6.4` — the only supported toolchain, enforced by `tools/check_toolchain.py`; **Python 3.14** |
 | Tests | **165 Swift, 179 Python** (2 skipped — the Metal kernels need a GPU) and **174 Python**, both run on every push |
@@ -18,7 +19,7 @@
 | P0 | Foundation | Decisions, harnesses and conventions | ADRs, harness spec and conventions written | `In progress` |
 | P1 | M0 | Staged: harness (M0a), Qwen3.5-2B bf16 (M0b), 4-bit (M0c) | Bit-matches reference golden traces at each stage | `Done` |
 | P2 | M1 | Qwen3.6-35B-A3B, single node, 4-bit, SSD-streamed | Correct output + recorded tok/s baseline | `In progress` |
-| P3 | M2 | 2 nodes, expert-parallel | Bit-identical to M1 | `Planned` |
+| P3 | M2 | 2 nodes, expert-parallel | Bit-identical to M1 | `Done` |
 | P4 | M3 | 4 nodes | ≥3x the M1 tok/s | `Planned` |
 | P5 | M4 | DeepSeek-V4.1-Flash | Matches reference at 128K context | `Planned` |
 | P6 | M5 | Qwen3.8-Flash-Next | Same protocol as M4 | `Planned` |
@@ -104,6 +105,8 @@ unexplained figure (2,218 requests against 320 selections per token) are in `doc
 
 | DC-108 | **No Python contract reads an install, so the M1 install path has no full-model bit-exactness check.** `ordered_qwen36_trace.py` accepts only a checkpoint and the ordered reference has no int4 reader, so the byte-identical gate claim is about the checkpoint path; the install path is covered by op-level golden tests, integrity digests and bit-identical re-runs, which is weaker than a contract. Until this exists, every install-path number carries that caveat | DC-034 | The engine's install trace is compared against a Python reference reading the same install, byte for byte, with the discrete decisions checked exactly | `Planned` |
 
+| DC-109 | **Shard `datacenter-generate`.** The forward shards and M2's gate passed on the real model, but the generation CLI opens a model with no shard context, so nothing can *measure* tok/s across nodes. M3's gate is a throughput claim, so this is on its critical path as well as M2's letter about generated text | DC-045 | `datacenter-generate --plan … --peer …` produces the same tokens as the single-node run and reports its own tok/s | `Planned` |
+
 ## P3 — M2: 2 nodes, expert-parallel
 
 | ID | Task | Depends on | Done when | Status |
@@ -118,7 +121,7 @@ unexplained figure (2,218 requests against 320 selections per token) are in `doc
 
 
 | DC-044 | Bit-identity gate harness: byte comparison against the M1 baseline plus exact top-k index sets | DC-006, DC-040 | A deliberately flipped top-k index fails the gate | `Planned` |
-| DC-045 | **Gate M2** (the project's real gate): 2 nodes bit-identical to the M1 baseline. **Passed as a functional test on two machines** (`D25`): node 1 on `node1`, node 0 on the development host, one plan, a bring-up handshake, one all-reduce per layer, and `trace_diff` reporting IDENTICAL on both against the single-node reference — on the **fixture**. The remaining step is the 35 B model, which needs its 20 GB install staged on the peer; deferred deliberately while the farm carries other work, and it becomes the real gate in the timing phase | DC-041 | The same command with `--install` pointed at a staged install prints M2 GATE PASSED against the M1 baseline | `In progress` |
+
 
 
 

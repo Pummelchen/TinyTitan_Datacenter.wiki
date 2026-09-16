@@ -7,14 +7,16 @@ to pass. Status is not tracked here — the live state of every task lives in th
 [Project Tracker](Project-Tracker). Terms are defined in the [Glossary](Glossary).
 
 > [!IMPORTANT]
-> **P1 (M0) and P2 (M1) are complete and gated; P3 (M2) is under way.** M0's gate passed
-> on `Qwen/Qwen3.5-2B` — three frozen prompts, **40,683,520 bytes identical** to the
-> contract, every discrete decision matching the reference implementation — and M0c
-> measured what 4-bit costs. M1's gate passes on the real 35 B model: the trace is
-> **byte-identical to the contract** (digest `b8c976c5e7ba8816…`), generation is
-> **0.108 tok/s** cached, and peak memory is **348.6 MB** — all re-established 2026-09-16
-> after `D15` and `D16`. What M1 leaves open is `D12` (may an expert bank survive a token?)
-> and `DC-108` (no Python contract reads an install). The gates below are the definition of done this project holds
+> **P1 (M0), P2 (M1) and P3 (M2) are complete and gated; P4 (M3) has not started.** M0's gate
+> passed on `Qwen/Qwen3.5-2B` — three frozen prompts, **40,683,520 bytes identical** to the
+> contract, every discrete decision matching — and M0c measured what 4-bit costs. M1's gate
+> passes on the real 35 B model: the trace is **byte-identical to the contract**
+> (digest `b8c976c5e7ba8816…`), generation is **0.108 tok/s** cached, peak memory is
+> **348.6 MB**. **M2's gate passes across two machines**: the real 35 B model over a
+> 256-expert plan produced **the same digest as the single-node baseline**
+> (`b0d382dbabf36df0…`), 83 tensors and 40 discrete decisions checked on both nodes. What
+> these leave open is `D12`, `DC-108` (no Python contract reads an install) and `DC-109`
+> (a sharded generation CLI, which the tok/s gates need). The gates below are the definition of done this project holds
 > itself to, not a schedule, and a phase ends when its gate passes **with the evidence
 > recorded**, not when the code exists. Live state:
 > [Project Tracker](Project-Tracker).
