@@ -8,7 +8,7 @@
 | M2 |**Gate passed, and re-established on 2026-09-17 against the current binaries.** A 256-expert plan over two contiguous halves, one node on a **peer machine** over TCP and one here, each reading its own install half (2.05 GB apiece), 40 reductions per node over 797 and 803 terms: `trace_diff` reports **IDENTICAL — 83 tensors, 0 differing elements, 40 discrete decisions, matching digests `b0d382dbabf36df0…`** for both nodes against the single-node reference. This matters because the engine has changed since the original run — the GPU unpack became the default and every contract matmul went through a chooser — and both are asserted bit-identical, which is exactly the sort of assertion that wants re-checking rather than trusting (`D66`). |
 | Open tasks | **35** across the phases below; closed work and the dated record are on [News](News) |
 | Language standard | **Swift 6.4** on **Xcode 27** with `swift-tools-version:6.4` — the only supported toolchain, enforced by `tools/check_toolchain.py`; **Python 3.14** |
-| Tests | **200 Swift, 369 Python**, both run on every push — and **nothing is skipped**: the Metal kernel tests run on the node's GPU since `D34` |
+| Tests | **200 Swift, 372 Python**, both run on every push — and **nothing is skipped**: the Metal kernel tests run on the node's GPU since `D34` |
 | Farm | Four identical Mac mini M2, 8 GB each, macOS 27.0, Xcode 27, Python 3.14.7 |
 | Development link | 1 Gbit Ethernet: **0.49–0.64 ms** round trip measured; the mesh VPN path measures 1.4–1.8 ms |
 
