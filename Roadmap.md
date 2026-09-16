@@ -7,8 +7,13 @@ to pass. Status is not tracked here — the live state of every task lives in th
 [Project Tracker](Project-Tracker). Terms are defined in the [Glossary](Glossary).
 
 > [!IMPORTANT]
-> Nothing on this page is built yet. The repository is in design phase: the gates below
-> are the definition of done this project holds itself to, not a schedule.
+> **P1 (M0) is met at fixture scale and P2 (M1) is under way, not done.** The dense path
+> matches the reference contract bit-for-bit on the tiny fixtures; M1 has run on the real
+> 35B model — all five frozen prompts exit 0, two re-runs byte-identical — but its gate
+> needs a current tok/s baseline and cache-hit rate, and M2 has not started. The gates
+> below are the definition of done this project holds itself to, not a schedule, and a
+> phase ends when its gate passes **with the evidence recorded**, not when the code
+> exists. Live state: [Project Tracker](Project-Tracker).
 
 ## Milestones, phases and gates
 

@@ -3,10 +3,14 @@
 # TinyTitan Datacenter Wiki
 
 > [!IMPORTANT]
-> **Status: design phase.** Nothing in this repository runs yet — there is no source
-> code, no build system and no release. This wiki records the design, the plan and the
-> task tracker. It describes intent, not shipped behaviour, and nothing on it is a
-> promise or a supported feature.
+> **Status: builds and passes its tests; the engine is incomplete.** On the toolchain
+> `Package.swift` requires — Swift 6.4 / Xcode 27 — the build is clean and **105 Swift
+> tests pass** (2 skipped, 0 failures), with 163 standard-library Python tests gated in
+> CI. M0's dense path matches the reference contract bit-for-bit at fixture scale; M1
+> has run on the real 35B model with all five frozen prompts at exit 0 and two
+> byte-identical re-runs, and **its gate is still open**. There are **no releases and
+> no tags**. Where this wiki and `docs/` disagree about a measurement, `docs/` is right,
+> and the [Project Tracker](Project-Tracker) carries the task state.
 
 TinyTitan Datacenter is a distributed inference engine for large **mixture-of-experts
 (MoE)** language models on a cluster of Mac minis and Mac Studios over LAN/SFP/QSFP and
