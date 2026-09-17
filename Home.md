@@ -6,7 +6,7 @@
 > **Status: builds and passes its tests; M0, M1 and M2 are complete and gated; M3's
 > functional half is demonstrated and its throughput gate needs a quiet farm.** On the
 > toolchain `Package.swift` requires — Swift 6.4 / Xcode 27 — the build is clean and
-> `swift test --no-parallel` runs **226 tests, 0 skipped, 0 failures**, with **410**
+> `swift test --no-parallel` runs **226 tests, 0 skipped, 0 failures**, with **425**
 > standard-library Python tests gated in CI. **Xcode 27 with Swift 6.4 is the only
 > supported toolchain**, and the Swift CI job refuses any other rather than warning and
 > skipping. **M0 is complete and its gate passed**: `Qwen/Qwen3.5-2B`, three frozen
@@ -17,7 +17,9 @@
 > a contract reading the same checkpoint (`b8c976c5e7ba8816…`) and against one reading the
 > same install (`b0d382dbabf36df0…`), every comparison 83 tensors, 0 differing elements and
 > 40 discrete decisions. **M2's gate passes across two machines** on the real 35B model.
-> **M4 and M5 have not started.** There are **no releases and no tags**. Where this wiki and
+> **M4 and M5 have not started.** **v1.0.0 is released** — arm64 binaries for macOS 26 or newer, built by
+`tools/release.py`, with `VERSION` as the single source of the version and the
+[changelog](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/CHANGELOG.md) as its announcement. Where this wiki and
 > `docs/` disagree about a measurement, `docs/` is right, and the
 > [Project Tracker](Project-Tracker) carries the task state.
 
