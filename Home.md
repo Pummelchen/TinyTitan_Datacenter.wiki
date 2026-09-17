@@ -3,18 +3,23 @@
 # TinyTitan Datacenter Wiki
 
 > [!IMPORTANT]
-> **Status: builds and passes its tests; the engine is incomplete.** On the toolchain
-> `Package.swift` requires — Swift 6.4 / Xcode 27 — the build is clean and **105 Swift
-> tests pass** (2 skipped, 0 failures), with 174 standard-library Python tests gated in
-> CI. **Xcode 27 with Swift 6.4 is the only supported toolchain**, and the Swift CI job
-> refuses any other rather than warning and skipping. **M0 is complete and its gate
-> passed**: `Qwen/Qwen3.5-2B`, three frozen prompts, **40,683,520 bytes identical** to the
-> contract with every discrete decision matching the reference
+> **Status: builds and passes its tests; M0, M1 and M2 are complete and gated; M3's
+> functional half is demonstrated and its throughput gate needs a quiet farm.** On the
+> toolchain `Package.swift` requires — Swift 6.4 / Xcode 27 — the build is clean and
+> `swift test --no-parallel` runs **200 tests, 0 skipped, 0 failures**, with **386**
+> standard-library Python tests gated in CI. **Xcode 27 with Swift 6.4 is the only
+> supported toolchain**, and the Swift CI job refuses any other rather than warning and
+> skipping. **M0 is complete and its gate passed**: `Qwen/Qwen3.5-2B`, three frozen
+> prompts, **40,683,520 bytes identical** to the contract with every discrete decision
+> matching the reference
 > ([M0 gate](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/m0-gate.md)).
-> M1 has run on the real 35B model with all five frozen prompts at exit 0 and two
-> byte-identical re-runs, and **its gate is still open**. There are **no releases and
-> no tags**. Where this wiki and `docs/` disagree about a measurement, `docs/` is right,
-> and the [Project Tracker](Project-Tracker) carries the task state.
+> **M1's gate passes in both of its forms on all five frozen prompts** — the engine against
+> a contract reading the same checkpoint (`b8c976c5e7ba8816…`) and against one reading the
+> same install (`b0d382dbabf36df0…`), every comparison 83 tensors, 0 differing elements and
+> 40 discrete decisions. **M2's gate passes across two machines** on the real 35B model.
+> **M4 and M5 have not started.** There are **no releases and no tags**. Where this wiki and
+> `docs/` disagree about a measurement, `docs/` is right, and the
+> [Project Tracker](Project-Tracker) carries the task state.
 
 TinyTitan Datacenter is a distributed inference engine for large **mixture-of-experts
 (MoE)** language models on a cluster of Mac minis and Mac Studios over LAN/SFP/QSFP and
@@ -33,9 +38,10 @@ throughput.
   *every* runner it ever saw, including a correct one.
 - **I6 provenance is closed.** Every install now records a sha256 per source weight file and
   a commit or `null`, with tests the previous behaviour cannot satisfy.
-- **M1's remaining figures are historical.** The recorded `0.0191 tok/s` and the `0.0000`
-  cache-hit rate both predate later bit-identical changes and the slot-bank fix; one
-  authorised sweep replaces them.
+- **M1's gate passes, in both of its forms.** The checkpoint pair reproduces the digest the
+  2026-09-16 run recorded (`b8c976c5e7ba8816…`) and the install pair — M1's restated claim —
+  produces `b0d382dbabf36df0…`, both on all five frozen prompts. The cluster's tok/s
+  measurement is what remains, and it needs a quiet farm.
 
 Everything else, dated and with its evidence: **[News](News)**.
 
