@@ -6,7 +6,7 @@
 > **Status: builds and passes its tests; M0, M1 and M2 are complete and gated; M3's
 > functional half is demonstrated and its throughput gate needs a quiet farm.** On the
 > toolchain `Package.swift` requires — Swift 6.4 / Xcode 27 — the build is clean and
-> `swift test --no-parallel` runs **226 tests, 0 skipped, 0 failures**, with **425**
+> `swift test --no-parallel` runs **226 tests, 0 skipped, 0 failures**, with **427**
 > standard-library Python tests gated in CI. **Xcode 27 with Swift 6.4 is the only
 > supported toolchain**, and the Swift CI job refuses any other rather than warning and
 > skipping. **M0 is complete and its gate passed**: `Qwen/Qwen3.5-2B`, three frozen
