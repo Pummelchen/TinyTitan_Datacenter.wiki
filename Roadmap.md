@@ -3,8 +3,8 @@
 # Roadmap
 
 This page is the plan: what each milestone is, what it delivers, and the **gate** it has
-to pass. Status is not tracked here — the live state of every task lives in the
-[Project Tracker](Project-Tracker). Terms are defined in the [Glossary](Glossary).
+to pass. Task-level status lives in the [Project Tracker](Project-Tracker), while the
+milestone state lives here. Terms are defined in the [Glossary](Glossary).
 
 > [!IMPORTANT]
 > **P1 (M0), P2 (M1) and P3 (M2) are complete and gated; P4 (M3) is under way** — its functional half is
@@ -25,6 +25,17 @@ demonstrated (four machines, one bit-identical trace) and its throughput gate ne
 > itself to, not a schedule, and a phase ends when its gate passes **with the evidence
 > recorded**, not when the code exists. Live state:
 > [Project Tracker](Project-Tracker).
+
+## Current state
+
+| | |
+| --- | --- |
+| Phase | **P4 — M3** (4 nodes). P0 in progress; M0, M1, M2 gates passed |
+| This node | **node4** — four identical Mac mini M2, 8 GB, macOS 27.0, Xcode 27, Python 3.14.7 |
+| Farm link | **wired, on a switch.** 1 Gbit Ethernet measured **0.49–0.64 ms** round trip; the mesh VPN path measures **1.4–1.8 ms** and is what node *names* resolve to |
+| Tests | **266 Swift, 428 Python**, nothing skipped — the Metal kernel tests run on the node's GPU since `D34` |
+| Toolchain | **Swift 6.4** on **Xcode 27**, `swift-tools-version:6.4`, enforced by `tools/check_toolchain.py` |
+| Open tasks | **27** — 17 open, 1 blocked, 9 parked, in the [Project Tracker](Project-Tracker); everything closed, and the dated record, are on [News](News) |
 
 ## Milestones, phases and gates
 

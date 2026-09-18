@@ -6,6 +6,7 @@
 - [News](News)
 - [Roadmap](Roadmap)
 - [Project Tracker](Project-Tracker)
+- [Risks and traps](Risks-and-Traps)
 
 **Design**
 
