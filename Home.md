@@ -94,7 +94,7 @@ Details, dependencies and exit evidence: [Roadmap](Roadmap) · live status:
 ## What it builds on
 
 Single-node SSD streaming already works in the sister project
-**[TinyTitan](https://github.com/Pummelchen/TinyTitan)**: a native Swift and Metal
+**TinyTitan**: a native Swift and Metal
 runtime that runs Qwen-family MoE and dense models on one Apple Silicon Mac, streaming
 routed experts from SSD, at roughly 4–6 tok/s on a 180B-class MoE. TinyTitan is the
 single-node reference this project starts from; the cluster engine is what it adds.
@@ -117,6 +117,5 @@ attention family costs real kernel work, and that is expected.
 | | |
 | --- | --- |
 | Source repository | [Pummelchen/TinyTitan_Datacenter](https://github.com/Pummelchen/TinyTitan_Datacenter) |
-| Sister project | [Pummelchen/TinyTitan](https://github.com/Pummelchen/TinyTitan) — the single-node engine |
 | Licence | MIT — see [LICENSE](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/LICENSE) |
 | Contact | André Borchert — [0xa0b1@gmail.com](mailto:0xa0b1@gmail.com) |

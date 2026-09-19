@@ -18,4 +18,4 @@
 
 - [Testbed](Testbed)
 
-[Sister project: TinyTitan](https://github.com/Pummelchen/TinyTitan)
+Sister project: TinyTitan

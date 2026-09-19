@@ -191,7 +191,7 @@ real hardware.
 ## The sister project as a dependency
 
 Single-node streaming, the install format, the repacker and the golden-baseline habit all
-come from **[TinyTitan](https://github.com/Pummelchen/TinyTitan)**. Assumptions this
+come from **TinyTitan**. Assumptions this
 project makes about that dependency:
 
 - it is installed and working on at least the developer machine before M1 starts,
