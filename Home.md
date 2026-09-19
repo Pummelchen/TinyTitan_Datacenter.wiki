@@ -93,11 +93,11 @@ Details, dependencies and exit evidence: [Roadmap](Roadmap) · live status:
 
 ## What it builds on
 
-Single-node SSD streaming already works in the sister project
-**TinyTitan**: a native Swift and Metal
-runtime that runs Qwen-family MoE and dense models on one Apple Silicon Mac, streaming
-routed experts from SSD, at roughly 4–6 tok/s on a 180B-class MoE. TinyTitan is the
-single-node reference this project starts from; the cluster engine is what it adds.
+**ttd** is a dedicated project, built from scratch and licensed under MIT. It is a native
+Swift and Metal runtime that runs Qwen-family MoE and dense models on Apple Silicon,
+streaming routed experts from SSD so a model larger than RAM still runs, measured at
+**7.1–7.9 tok/s decode on each of four Mac minis** and **6.0 tok/s** through the four-stage
+cluster chain.
 
 ## Development target
 

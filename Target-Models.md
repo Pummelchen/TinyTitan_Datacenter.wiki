@@ -92,7 +92,7 @@ M0 needs a small **dense** model, and the brief's "~1B" has no exact member in t
 line: the candidates are `Qwen/Qwen3-1.7B` and `Qwen/Qwen3-0.6B`, both `qwen3`
 (28 layers, RMSNorm + RoPE + GQA + SwiGLU, tied embeddings). `Qwen3-1.7B` is the working
 recommendation — conventional, first-class reference, and its tied head avoids the untied
-case the sister project already tripped over. It is pinned for the reference work at
+case the runtime already tripped over. It is pinned for the reference work at
 revision `70d244cc86ccca08cf5af4e1e306ecf908b1ad5e`; the choice itself is open as
 `DC-020`/`D1`.
 

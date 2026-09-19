@@ -106,7 +106,7 @@ first, because a harness that cannot fail proves nothing.
 
 ## P2 — M1: Qwen3.6-35B-A3B, single node, 4-bit, SSD-streamed
 
-**Objective.** Reproduce the single-node streaming capability of the sister project
+**Objective.** Reach the single-node streaming capability this project targets
 inside this codebase, on the model family that M2 will shard.
 
 **Deliverables**

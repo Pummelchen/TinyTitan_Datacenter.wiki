@@ -97,7 +97,7 @@ decided** (Q2, DC-010).
 
 Routed expert weights are not resident: they are read from SSD when selected, into a
 bounded per-layer cache. The cache budget is the actual working set, so it is a tuning
-parameter and a memory-safety boundary rather than a hint. The sister project already
+parameter and a memory-safety boundary rather than a hint. The runtime already
 demonstrates this pattern single-node, including overlapping cache-hit execution with
 in-flight miss reads; this project's question is what changes when misses are spread
 across N machines with one SSD each.
@@ -124,7 +124,7 @@ reads that are *hidden* by work, not from reads that are merely parallel (DC-051
 | --- | --- |
 | Language and kernels | Swift 6.4 + Metal on Xcode 27, hand-written kernels (no MLX dependency in the sister runtime) |
 | Platform | macOS on Apple Silicon only, by design |
-| Model format | the sister project's verified install format and repacker, reused where the licence allows (R5, DC-013) |
+| Model format | this project's own verified install format and repacker |
 | Cluster scale | designed for an unlimited number of nodes of the same model type, developed on four |
 
 ## What this page is not

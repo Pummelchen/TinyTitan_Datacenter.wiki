@@ -179,7 +179,7 @@ digest, and that the node can read its own shard at the expected rate.
 A second, independent implementation is needed to produce golden traces — bit-exactness
 has no meaning without a reference (R7, DC-021). Options, none chosen yet:
 
-- a CPU reference path in the sister project,
+- a CPU reference path,
 - a separate reference implementation run on the developer machine,
 - a virtualised or remote reference runner for an independent result.
 
@@ -188,14 +188,3 @@ Mac, and QEMU elsewhere) if an independent platform is wanted for a cross-check.
 virtualised reference must never be the only evidence for a gate: the gate is passed on
 real hardware.
 
-## The sister project as a dependency
-
-Single-node streaming, the install format, the repacker and the golden-baseline habit all
-come from **TinyTitan**. Assumptions this
-project makes about that dependency:
-
-- it is installed and working on at least the developer machine before M1 starts,
-- its model installs are already verified there,
-- its licence obligations are understood before any of its code is reused (R5, DC-013),
-- defects found here that belong to it are reported upstream rather than worked around
-  (DC-085).

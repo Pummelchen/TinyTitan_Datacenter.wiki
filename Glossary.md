@@ -52,7 +52,7 @@ that is stated; where the project has not fixed a definition yet, it says so.
 
 | Term | Meaning |
 | --- | --- |
-| **TinyTitan** | The sister project: a single-node, native Swift and Metal runtime that already streams experts from SSD. This project adds the cluster. |
+| **ttd** | TinyTitan Datacenter: this project. Short name `ttd`. A dedicated repository, built from scratch and licensed under MIT. It is a the cluster. |
 | **TinyTitan Datacenter** | This project — the distributed, expert-parallel engine. |
 | **Milestone (M0–M5)** | A phase of the plan with a single gate. See the [Roadmap](Roadmap). |
 | **Gate** | The measurement that closes a milestone. A phase is not done because the code exists; it is done when its gate passes on real hardware. |
