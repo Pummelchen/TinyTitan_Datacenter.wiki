@@ -18,4 +18,4 @@
 
 - [Testbed](Testbed)
 
-Sister project: TinyTitan
+Sister project: **TT** (TinyTitan, single Mac) · This project: **TTDD** (TinyTitan Datacenter)
