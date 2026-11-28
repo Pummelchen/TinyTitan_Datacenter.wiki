@@ -2,24 +2,25 @@
 
 # Roadmap
 
-> [!IMPORTANT]
-> TTDD is in **pre-redesign**. The previous M0–M5 roadmap belongs to the retired implementation and is no longer an active plan or a statement of current capability.
+TTDD is in clean-sheet design and measurement. The retired M0–M5 roadmap is historical and does not describe current capability.
 
-## Current sequence
+## Proposed sequence
 
 | Stage | Outcome | State |
 | --- | --- | --- |
-| Retirement | Preserve the former implementation as a complete, browsable reference; remove the active root package | Complete |
-| Requirements | Define the redesign's goals, non-goals, target models, hardware envelope, and measurable success criteria | Not started |
-| Architecture | Evaluate distribution and runtime approaches against those requirements; record decisions and rejected alternatives | Not started |
-| Implementation plan | Define modules, interfaces, verification gates, and migration boundaries only after architecture approval | Not started |
-| Implementation | Build the approved design as a new active project | Not started |
+| Retirement | Complete former implementation preserved under `legacy/pre-redesign/` | Complete |
+| Requirements | Four M2 8 GB nodes, Thunderbolt ring, Qwen 3.8 hybrid, 32K, 4 GiB/node footprint, 10+ tok/s target | Complete |
+| Hardware baseline | Measured topology, TCP latency/throughput, cold expert-sized SSD reads, and Metal envelope | Complete |
+| Architecture | Hybrid dense tensor/head sharding, disjoint expert SSD ownership, partitioned PLE table | Proposed |
+| Source/routing evidence | Verified SSDAI install, reference outputs, owner balance, and cache-hit curves | Blocked on conversion |
+| Loaded transport | Swift dense and expert collectives under concurrent SSD/Metal work | Open benchmark work |
+| One-layer prototype | Real GDN/QSA/HC/PLE/MoE layer with correctness, memory, and 100 ms/token schedule gate | Not authorized |
+| Full runtime | 48-layer prefill/decode, complete state, failure handling, optimization, and release qualification | Not authorized |
 
-## Naming
+Read the [design](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-11-28-distributed-engine-design.md), [implementation plan](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-11-28-implementation-plan.md), and [Project Tracker](Project-Tracker).
 
-- **TT**: TinyTitan, the single-Mac sister project.
-- **TTDD**: TinyTitan Datacenter, this repository.
+## Performance honesty
 
-## Historical plans
+The measured ring reaches about 35.2 Gb/s per isolated tested direction, but cold SSD throughput implies at least 61.6% aggregate cache hits before SSD-only work can fit 100 ms/token. No Qwen cluster throughput has been measured. Ten or more decode tok/s remains a target with explicit kill gates, not a predicted or achieved result.
 
-The former roadmap, measurements, and release records remain under [`legacy/pre-redesign/`](https://github.com/Pummelchen/TinyTitan_Datacenter/tree/main/legacy/pre-redesign). Dated [News](News) entries remain historical evidence. Neither defines current support or future commitments.
+**TT** means single-Mac TinyTitan. **TTDD** means TinyTitan Datacenter.

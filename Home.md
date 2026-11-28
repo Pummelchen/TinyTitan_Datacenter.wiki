@@ -11,7 +11,7 @@
 
 - [Retirement design](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-11-28-pre-redesign-retirement.md) records the boundary and verification method.
 - [`legacy/pre-redesign/`](https://github.com/Pummelchen/TinyTitan_Datacenter/tree/main/legacy/pre-redesign) contains the complete former implementation, tests, tools, benchmarks, and engineering documents, unchanged in their original relative layout.
-- [`docs/redesign/`](https://github.com/Pummelchen/TinyTitan_Datacenter/tree/main/docs/redesign) is the home for new design work. No replacement design has been approved yet.
+- [`docs/redesign/`](https://github.com/Pummelchen/TinyTitan_Datacenter/tree/main/docs/redesign) contains the [measured baseline](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-11-28-four-node-baseline.md), [proposed architecture](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-11-28-distributed-engine-design.md), and [implementation plan](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-11-28-implementation-plan.md). The architecture is not approved or implemented yet.
 
 The root README is maintained by the human owner and may still describe the historical engine. The repository retirement record and this wiki describe the current project state.
 

@@ -3,19 +3,29 @@
 # Architecture
 
 > [!IMPORTANT]
-> **There is no active TTDD architecture.** The previous implementation was retired on 2026-11-28. No replacement topology, runtime decomposition, model format, transport, or API has been approved.
+> TTDD has a **proposed** clean-sheet architecture, not an approved or implemented engine. The previous implementation remains reference-only under `legacy/pre-redesign/`.
 
-## Reference implementation
+## Proposed hybrid decomposition
 
-The complete former tree is preserved at [`legacy/pre-redesign/`](https://github.com/Pummelchen/TinyTitan_Datacenter/tree/main/legacy/pre-redesign). Useful historical records include:
+Every node participates in every layer. The design rejects a serial four-stage layer pipeline for single-stream throughput and avoids replicating the entire dense backbone on 8 GB nodes.
 
-- [`docs/handover-tinytitan.md`](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/legacy/pre-redesign/docs/handover-tinytitan.md): final state, measurements, open limitations, and operational traps.
-- [`docs/v4-core-design.md`](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/legacy/pre-redesign/docs/v4-core-design.md): historical runtime design and measured trade-offs.
-- [`docs/sharded-phase2-reduce.md`](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/legacy/pre-redesign/docs/sharded-phase2-reduce.md): expert-exchange reduction constraints.
-- [`sources/TinyTitanDecodeProtocol/`](https://github.com/Pummelchen/TinyTitan_Datacenter/tree/main/legacy/pre-redesign/sources/TinyTitanDecodeProtocol): historical pipeline and shard wire protocols.
+- **Dense operators:** column/head-sharded projections and row-parallel outputs, with one deterministic dense ring all-reduce per layer.
+- **Routed experts:** 128 whole experts per node per layer, local SSD records and Metal cache slots, identical replicated router decisions, and ordered slot reduction.
+- **Expert exchange:** rotating reducer and sparse ring all-gather are candidates; loaded Swift measurements choose between them.
+- **PLE:** four n-gram heads per node, a 5 KiB row all-gather, then replicated PLE projections so full-input nonlinear gating occurs before the layer body.
+- **HC:** replicate small input-mix projections to avoid invalid late collectives; shard block-output contributions.
+- **QSA:** shard 24 main query heads, pairwise KV ownership, and replicate the independent four-head indexer/selection path.
+- **State:** all GDN, QSA, HC, and PLE state is slot-keyed, demand-grown, and included in checkpoints. Initial context is 32K.
+- **Footprint:** 4 GiB physical footprint per node is a hard design gate for prefill and decode; sustained paging fails.
 
-These are inputs to future evaluation, not decisions already made for the redesign. In particular, neither the old layer pipeline nor the unfinished expert-parallel design is the approved way forward.
+The complete dependency and correctness contract is in the [architecture design](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-11-28-distributed-engine-design.md).
 
-## Sister project
+## Measured basis
 
-**TT** is the single-Mac TinyTitan project. **TTDD** is TinyTitan Datacenter. TT can provide design lessons and integration prior art; no dependency or code-sharing decision exists for the TTDD redesign.
+The 2026-11-28 [hardware baseline](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-11-28-four-node-baseline.md) confirms the node1–node2–node3–node4–node1 ring, approximately 35.2 Gb/s isolated tested-direction links, 0.23–0.31 ms median inference-sized TCP echo, and substantial M2 Metal bandwidth.
+
+Cold expert-sized SSD reads are the tighter raw limit. The aggregate four-node rate is 4.7515 GiB/s against 1.23779 GiB/token for all-miss routing. SSD service within 100 ms therefore requires at least 61.6% hits under perfect balance, before GPU and network costs. This is why routing traces and loaded one-layer measurements are early gates.
+
+## Historical references
+
+The [retired handover](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/legacy/pre-redesign/docs/handover-tinytitan.md), runtime design notes, and wire protocols can provide lessons and measurements. They are not the new implementation base. TT may provide Qwen geometry and conversion/reference evidence; no TT dependency is proposed.
