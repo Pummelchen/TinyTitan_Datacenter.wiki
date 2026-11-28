@@ -21,6 +21,6 @@ Read the [design](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/d
 
 ## Performance honesty
 
-The measured ring reaches about 35.2 Gb/s per isolated tested direction, but cold SSD throughput implies at least 61.6% aggregate cache hits before SSD-only work can fit 100 ms/token. No Qwen cluster throughput has been measured. Ten or more decode tok/s remains a target with explicit kill gates, not a predicted or achieved result.
+The measured ring reaches about 35.2 Gb/s per isolated tested direction, but cold SSD throughput implies at least 61.6% aggregate cache hits and about 67.0% on the slowest balanced node before SSD-only work can fit 100 ms/token. No Qwen cluster throughput has been measured. Ten or more decode tok/s remains a target with explicit kill gates, not a predicted or achieved result.
 
 **TT** means single-Mac TinyTitan. **TTDD** means TinyTitan Datacenter.
