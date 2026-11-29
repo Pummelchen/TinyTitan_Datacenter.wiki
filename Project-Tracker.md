@@ -28,6 +28,7 @@ Current TTDD status: **Plan V3 proposed (2026-11-29)** incorporating lossless **
 | Plan V2 empirical audit & 4-node benchmarks | Complete | [V2 Audit](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-11-29-plan-v2-audit-and-benchmarks.md): reverts `AUD-011`, loaded BI 2-hop ring (`171.8 µs`), M2 Q8 dense GEMV (`21.25 ms`), 8 GB swap probe |
 | Clean-sheet architecture (V3) | Proposed | [V3 Design](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-11-29-distributed-engine-design-v3.md) |
 | Staged implementation plan (V3) | Proposed | [V3 Plan](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-11-29-implementation-plan-v3.md) |
+| Detailed coding blueprint (V3) | Complete | [V3 Coding Blueprint](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-11-29-coding-plan-v3.md) |
 | Task 2A package foundations | Complete | [Package Format](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-11-29-package-format.md), `TTDDCore`, `TTDDPackage` (`swift test` green) |
 
 ## Retirement record
