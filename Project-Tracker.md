@@ -11,6 +11,8 @@
 
 **Target:** Qwen 3.8 Flash Next SSDAI (`4-bit` experts, `16-bit` FP16 PLE, `8-bit` rest) on 4× Mac mini M2 8 GB (`41.48 GiB/node` disk, `≤ 3.8 GiB/node` zero-swap RAM, `≥ 10.0 tok/s` single-stream decode at 32K).
 
+**Current source revision:** `main` @ `4471999a` plus subsequent benchmark commits. **Operational gate:** nodes remain in maintenance mode until the user explicitly ends it. Do not SSH or distribute packages. Local MacBook packing/verification may proceed. V3 payload records use **16 KiB alignment**, not 4096 bytes.
+
 ---
 
 ## Milestone Progress
@@ -60,7 +62,7 @@ Every task ID links directly to its exact specification, file paths, binary/kern
 | ID | Task | Target | Status | Spec & Gate |
 | --- | --- | --- | --- | --- |
 | **M3-1** | Freeze verified SSDAI source receipt (`4-bit` experts, `16-bit` PLE, `8-bit` rest), UTC SHA-256 checksums, 50-prompt TT check (`-ram 12`, 32K KV8) & `3.364 tok/s` baseline | `docs/`, `benchmark/` | **Done** (`c0580f21`) | [Details](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-11-29-coding-plan-v3.md#m3-1-freeze-verified-ssdai-source-receipt--routing-traces) |
-| **M3-2** | Deterministic V3 reshaping packer (`41.48 GiB/node`), `SSDAIReader`, UTC SHA-256 audit log, strict `PackageLoader` & 4-node distribution | `TTDDPacker` | **Components Done; Full Pack Next** (`a55f63b7`) — reader/tile/metadata/loader exist; complete full-source pack CLI, four real packages, receipts, and distribution | [Details](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-11-29-coding-plan-v3.md#m3-2-deterministic-v3-reshaping-packer--strict-loader-ttddpacker) |
+| **M3-2** | Deterministic V3 reshaping packer (`41.48 GiB/node`), `SSDAIReader`, UTC SHA-256 audit log, strict `PackageLoader` & 4-node distribution | `TTDDPacker` | **Local Pack In Progress; Distribution Blocked** — add delivered-SSDAI indexing, streaming hashes, full-source pack driver/CLI, local four-package verification; do not access nodes until maintenance ends | [Details](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-11-29-coding-plan-v3.md#m3-2-deterministic-v3-reshaping-packer--strict-loader-ttddpacker) |
 
 ### M4 — 4-Node Distributed Runtime & Phase A *(Target: ~8.2 tok/s Demand-Only)*
 
