@@ -18,7 +18,7 @@
 | Milestone | Scope | Progress | Gate |
 | --- | --- | --- | --- |
 | **M0 — Foundations** | `TTDDCore`, `TTDDPackage` (`formatVersion = 2`, `SlicedExpertLayout`) | **2 / 2 Done** | `swift test` 30/30 green (`e61371b8`) |
-| **M1 — Containment & Transport** | Symlink containment, `TTDDTransport` BI 2-hop ring, `ssd_bench` fix | **0 / 4 Ready** | 4-rank loopback bit-exact; loaded ring ≤ `18 ms` p99 |
+| **M1 — Containment & Transport** | Symlink containment, `TTDDTransport` BI 2-hop ring, `ssd_bench` fix | **4 / 4 Done** (`94123afb`) | 4-rank loopback bit-exact (37/37 green); 4-node 816 KiB NVMe `1.56–1.62 GiB/s` |
 | **M2 — Metal Kernels & Reference** | `TTDDMetal` inline Q8, fused 10-expert Q4, GDN/QSA/HC/PLE (24 GB MacBook) | **0 / 3 Ready** | Kernels match CPU oracle; 32K FP16 & KV8 parity |
 | **M3 — SSDAI Source & V3 Packer** | Verified SSDAI receipt/traces, `TTDDPacker` + strict `PackageLoader` | **0 / 2 Blocked on SSDAI** | Bit-exact 4-node round-trip; `41.48 GiB/node` |
 | **M4 — 4-Node Runtime (Phase A)** | Synchronized global cache, 4R NVMe, 1-layer gate, 48-layer 32K prefill/decode | **0 / 3 Pending M1–M3** | 4-node 32K parity, `≤ 3.8 GiB` zero-swap, `~8.2 tok/s` |
@@ -41,10 +41,10 @@ Every task ID links directly to its exact specification, file paths, binary/kern
 
 | ID | Task | Target | Status | Spec & Gate |
 | --- | --- | --- | --- | --- |
-| **M1-1** | Symlink-safe path containment under node root (`~/Downloads/TTDD`) | `TTDDPackage` | Ready | [Details](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-11-29-coding-plan-v3.md#m1-1-symlink-safe-path-containment-ttddpackage) |
-| **M1-2** | Direct-link TCP socket (`TCP_NODELAY`, 4 MiB buffers) & 32-byte `WireFrameHeader` | `TTDDTransport` | Ready | [Details](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-11-29-coding-plan-v3.md#m1-2-direct-link-tcp-socket--wire-framing-ttddtransport) |
-| **M1-3** | Uniform bidirectional 2-hop ring (`allReduceFP32`, `broadcast`, `allGather`, `globalArgmax`) | `TTDDTransport` | Ready | [Details](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-11-29-coding-plan-v3.md#m1-3-uniform-bidirectional-2-hop-ring-collectives-ttddtransport) |
-| **M1-4** | Fix `benchmark/ssd_bench.py` `F_NOCACHE` write pollution & archive `544/816 KiB` 4R baseline | `benchmark/` | Ready | [Details](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-11-29-coding-plan-v3.md#m1-4-fix-cold-nvme-benchmark-benchmarkssd_benchpy) |
+| **M1-1** | Symlink-safe path containment under node root (`~/Downloads/TTDD`) | `TTDDPackage` | **Done** (`94123afb`) | [Details](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-11-29-coding-plan-v3.md#m1-1-symlink-safe-path-containment-ttddpackage) |
+| **M1-2** | Direct-link TCP socket (`TCP_NODELAY`, 4 MiB buffers) & 32-byte `WireFrameHeader` | `TTDDTransport` | **Done** (`94123afb`) | [Details](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-11-29-coding-plan-v3.md#m1-2-direct-link-tcp-socket--wire-framing-ttddtransport) |
+| **M1-3** | Uniform bidirectional 2-hop ring (`allReduceFP32`, `broadcast`, `allGather`, `globalArgmax`) | `TTDDTransport` | **Done** (`94123afb`) | [Details](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-11-29-coding-plan-v3.md#m1-3-uniform-bidirectional-2-hop-ring-collectives-ttddtransport) |
+| **M1-4** | Fix `benchmark/ssd_bench.py` `F_NOCACHE` write pollution & archive `544/816 KiB` 4R baseline | `benchmark/` | **Done** (`94123afb`) | [Details](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-11-29-coding-plan-v3.md#m1-4-fix-cold-nvme-benchmark-benchmarkssd_benchpy) |
 
 ### M2 — Metal Kernels & Unsharded Reference *(24 GB MacBook)*
 
