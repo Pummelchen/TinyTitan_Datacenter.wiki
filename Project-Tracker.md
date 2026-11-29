@@ -1,36 +1,71 @@
-# Project Tracker
+# TTDD Plan V3 — Milestone & Task Tracker
 
-Current TTDD status: **Plan V3 proposed (2026-11-29)** incorporating lossless **4-way group-64 tensor-sliced experts** (`192/192/128/128` rotated) verified on `node1` NVMe/Metal and real Qwen 3.8 routing traces. Source-independent Task 2A (`TTDDCore`, `TTDDPackage`) is implemented; model-dependent work remains gated on the verified SSDAI source install (`4-bit` experts, `16-bit` FP16 PLE, `8-bit` rest).
+**Architecture:** [Plan V3 Design](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-11-29-distributed-engine-design-v3.md) · **Coding Blueprint:** [Plan V3 Coding Plan](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-11-29-coding-plan-v3.md) · **Benchmarks:** [V2 Audit](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-11-29-plan-v2-audit-and-benchmarks.md) · [V3 Reshaping](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-11-29-plan-v3-reshaping-benchmarks.md)
 
-**Naming:** TT = TinyTitan (single Mac); TTDD = TinyTitan Datacenter.
+**Target:** Qwen 3.8 Flash Next SSDAI (`4-bit` experts, `16-bit` FP16 PLE, `8-bit` rest) on 4× Mac mini M2 8 GB (`41.48 GiB/node` disk, `≤ 3.8 GiB/node` zero-swap RAM, `≥ 10.0 tok/s` single-stream decode at 32K).
 
-## Current tasks
+---
 
-| ID | Task | Type | Area | Size | Status | Owner | Next step |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| TTDD-001 | Define initial redesign requirements and measurable success criteria | Design | Product | M | Complete | here | Four M2 8 GB nodes, Thunderbolt ring, Qwen 3.8 SSDAI (`4/16/8`), 32K, ≤ 3.8 GiB/node zero-swap, 10+ tok/s gate |
-| TTDD-002 | Propose clean-sheet TTDD architecture (V3) | Design | Architecture | L | Proposed (V3) | here | Review [V3 design](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-11-29-distributed-engine-design-v3.md) (4-way group-64 sliced experts, uniform `10 KiB` BI 2-hop ring, fused 10-expert Metal Q4 GEMV, `41.5 GiB/node` disk) |
-| TTDD-003 | Write staged implementation and verification plan (V3) | Planning | Engineering | M | Proposed (V3) | here | Review [V3 plan](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-11-29-implementation-plan-v3.md) (Tasks 1–7) |
-| TTDD-004 | Implement Task 2A versioned manifests & deterministic ownership | Code | Package | M | Complete | here | `TTDDCore` + `TTDDPackage` + tests shipped on `main` (`c355b614`) |
-| TTDD-010 | Complete and verify the Qwen 3.8 SSDAI source install (`4-bit` experts, `16-bit` PLE, `8-bit` rest) | Model | Conversion | L | In progress externally | TT conversion | Do not interrupt active conversion; verify final SSDAI receipt and reference runner |
-| TTDD-011 | Capture routing traces and validate synchronized global slice-cache envelope | Measurement | MoE | M | Partial (TT traces done; fresh `--rest-8bit` blocked on TTDD-010) | here | TT traces proved 4-way slicing cuts straggler ratio `2.05× → 1.10×` (`~71–74 ms` SSD at 2,240 global slots); re-verify on `--rest-8bit` install |
-| TTDD-012 | Measure Swift ring collectives under concurrent SSD and Metal load | Measurement | Transport | M | Complete | here | Loaded BI 2-hop ring measured `171.8 µs` per `10 KiB` all-reduce → `~16.8 ms/tok` for V3 uniform 96× `10 KiB` schedule |
-| TTDD-016 | Benchmark lossless 4-way group-64 sliced experts (NVMe `544/816 KiB` + fused Metal Q4) | Measurement | Reshaping | M | Complete | here | [V3 Reshaping Benchmarks](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-11-29-plan-v3-reshaping-benchmarks.md): `1.62 GiB/s` 4R NVMe (98.9% peak), `70.94 GiB/s` fused 10-expert Q4 GEMV |
-| TTDD-014 | Task 2A.1: Close 5 `TTDDPackage` validation gaps + add V3 `SlicedExpertLayout` (`formatVersion = 2`) | Code | Package | S | Complete | here | Shipped on `main` (`e61371b8`); 30/30 Swift 6.4 tests green (`TTDDCoreTests` + `TTDDPackageTests`) |
-| TTDD-015 | Fix `benchmark/ssd_bench.py` UBC write pollution & record Swift 1R/2R/4R NVMe baseline | Benchmark | Storage | S | Open | here | Write test files with `F_NOCACHE` and archive symmetric cold NVMe raw JSON for `544/816/2704 KiB` across `node1`–`node4` |
-| TTDD-013 | Approve V3 architecture and authorize Task 2A.1 / 2B / Task 3–5 implementation | Decision | Architecture | S | Ready for review | owner | Review V3 design & reshaping benchmarks and authorize implementation |
+## Milestone Progress
 
-## Published design evidence
+| Milestone | Scope | Progress | Gate |
+| --- | --- | --- | --- |
+| **M0 — Foundations** | `TTDDCore`, `TTDDPackage` (`formatVersion = 2`, `SlicedExpertLayout`) | **2 / 2 Done** | `swift test` 30/30 green (`e61371b8`) |
+| **M1 — Containment & Transport** | Symlink containment, `TTDDTransport` BI 2-hop ring, `ssd_bench` fix | **0 / 4 Ready** | 4-rank loopback bit-exact; loaded ring ≤ `18 ms` p99 |
+| **M2 — Metal Kernels & Reference** | `TTDDMetal` inline Q8, fused 10-expert Q4, GDN/QSA/HC/PLE (24 GB MacBook) | **0 / 3 Ready** | Kernels match CPU oracle; 32K FP16 & KV8 parity |
+| **M3 — SSDAI Source & V3 Packer** | Verified SSDAI receipt/traces, `TTDDPacker` + strict `PackageLoader` | **0 / 2 Blocked on SSDAI** | Bit-exact 4-node round-trip; `41.48 GiB/node` |
+| **M4 — 4-Node Runtime (Phase A)** | Synchronized global cache, 4R NVMe, 1-layer gate, 48-layer 32K prefill/decode | **0 / 3 Pending M1–M3** | 4-node 32K parity, `≤ 3.8 GiB` zero-swap, `~8.2 tok/s` |
+| **M5 — CLI, Phase B & 10+ tok/s Gate** | `TTDDCLI`, predictive slice prefetch (B1), MTP-2/3 (B2), release qualification | **0 / 3 Pending M4** | **≥ 10.0 tok/s** sustained at 32K + all gates green |
 
-| Item | State | Evidence |
-| --- | --- | --- |
-| Plan V3 lossless SSDAI reshaping & benchmarks | Complete | [V3 Benchmarks](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-11-29-plan-v3-reshaping-benchmarks.md): `544/816 KiB` 4R NVMe `1.62 GiB/s`, fused 10-expert Q4 `70.94 GiB/s`, `1.10×` straggler ratio |
-| Plan V2 empirical audit & 4-node benchmarks | Complete | [V2 Audit](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-11-29-plan-v2-audit-and-benchmarks.md): reverts `AUD-011`, loaded BI 2-hop ring (`171.8 µs`), M2 Q8 dense GEMV (`21.25 ms`), 8 GB swap probe |
-| Clean-sheet architecture (V3) | Proposed | [V3 Design](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-11-29-distributed-engine-design-v3.md) |
-| Staged implementation plan (V3) | Proposed | [V3 Plan](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-11-29-implementation-plan-v3.md) |
-| Detailed coding blueprint (V3) | Complete | [V3 Coding Blueprint](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-11-29-coding-plan-v3.md) |
-| Task 2A package foundations | Complete | [Package Format](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-11-29-package-format.md), `TTDDCore`, `TTDDPackage` (`swift test` green) |
+---
 
-## Retirement record
+## Task List (Sorted by Execution Order)
 
-The former implementation remains unchanged under [`legacy/pre-redesign/`](https://github.com/Pummelchen/TinyTitan_Datacenter/tree/main/legacy/pre-redesign). Its historical measurements are evidence, not current capability. The human-owned root README still needs an owner status update; agents may not edit it.
+Every task ID links directly to its exact specification, file paths, binary/kernel contracts, and acceptance gate in the [Plan V3 Coding Blueprint](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-11-29-coding-plan-v3.md).
+
+### M0 — Core & Package Foundations
+
+| ID | Task | Target | Status | Spec & Gate |
+| --- | --- | --- | --- | --- |
+| **M0-1** | Core identity, ranks, SHA-256 digests, canonical JSON | `TTDDCore` | **Done** (`c355b614`) | [Details](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-11-29-coding-plan-v3.md#m0-1-core-identity--canonical-digest-primitives-ttddcore) |
+| **M0-2** | Plan V3 `SlicedExpertLayout` (`192/192/128/128`), `formatVersion = 2`, 5 validation fixes | `TTDDPackage` | **Done** (`e61371b8`) | [Details](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-11-29-coding-plan-v3.md#m0-2-plan-v3-package-contracts--validation-hardening-ttddpackage) |
+
+### M1 — Containment, Transport & NVMe Benchmark Fix *(Source-Independent — Ready Now)*
+
+| ID | Task | Target | Status | Spec & Gate |
+| --- | --- | --- | --- | --- |
+| **M1-1** | Symlink-safe path containment under node root (`~/Downloads/TTDD`) | `TTDDPackage` | Ready | [Details](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-11-29-coding-plan-v3.md#m1-1-symlink-safe-path-containment-ttddpackage) |
+| **M1-2** | Direct-link TCP socket (`TCP_NODELAY`, 4 MiB buffers) & 32-byte `WireFrameHeader` | `TTDDTransport` | Ready | [Details](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-11-29-coding-plan-v3.md#m1-2-direct-link-tcp-socket--wire-framing-ttddtransport) |
+| **M1-3** | Uniform bidirectional 2-hop ring (`allReduceFP32`, `broadcast`, `allGather`, `globalArgmax`) | `TTDDTransport` | Ready | [Details](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-11-29-coding-plan-v3.md#m1-3-uniform-bidirectional-2-hop-ring-collectives-ttddtransport) |
+| **M1-4** | Fix `benchmark/ssd_bench.py` `F_NOCACHE` write pollution & archive `544/816 KiB` 4R baseline | `benchmark/` | Ready | [Details](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-11-29-coding-plan-v3.md#m1-4-fix-cold-nvme-benchmark-benchmarkssd_benchpy) |
+
+### M2 — Metal Kernels & Unsharded Reference *(24 GB MacBook)*
+
+| ID | Task | Target | Status | Spec & Gate |
+| --- | --- | --- | --- | --- |
+| **M2-1** | Metal context, 16 KiB buffer pool & inline group-64 Q8 dense GEMV | `TTDDMetal` | Ready | [Details](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-11-29-coding-plan-v3.md#m2-1-metal-context--inline-group-64-q8-dense-gemv-ttddmetal) |
+| **M2-2** | Mandatory fused 10-expert sliced Q4 MoE kernels (`gate_up_swiglu` + `down_accum`) | `TTDDMetal` | Ready | [Details](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-11-29-coding-plan-v3.md#m2-2-mandatory-fused-10-expert-sliced-q4-moe-kernels-ttddmetal) |
+| **M2-3** | GDN (per-head `[128]` norm), QSA (pooled-only indexer), HC, PLE kernels & 32K parity | `TTDDMetal` | Ready *(32K parity gated on M3-1)* | [Details](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-11-29-coding-plan-v3.md#m2-3-gdn-qsa-hc-ple-kernels--unsharded-32k-parity-ttddmetal) |
+
+### M3 — Verified SSDAI Source & V3 Reshaping Packer
+
+| ID | Task | Target | Status | Spec & Gate |
+| --- | --- | --- | --- | --- |
+| **M3-1** | Freeze verified SSDAI source receipt (`4-bit` experts, `16-bit` PLE, `8-bit` rest) & 32K traces | `docs/`, `benchmark/` | Blocked on TT conversion | [Details](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-11-29-coding-plan-v3.md#m3-1-freeze-verified-ssdai-source-receipt--routing-traces) |
+| **M3-2** | Deterministic V3 reshaping packer (`41.48 GiB/node`) & strict `PackageLoader` | `TTDDPacker` | Pending M1-1, M3-1 | [Details](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-11-29-coding-plan-v3.md#m3-2-deterministic-v3-reshaping-packer--strict-loader-ttddpacker) |
+
+### M4 — 4-Node Distributed Runtime & Phase A *(Target: ~8.2 tok/s Demand-Only)*
+
+| ID | Task | Target | Status | Spec & Gate |
+| --- | --- | --- | --- | --- |
+| **M4-1** | Synchronized global expert cache (`2,035–2,345` slots), 4R `F_NOCACHE` NVMe streamer, 32K state | `TTDDRuntime` | Pending M2, M3 | [Details](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-11-29-coding-plan-v3.md#m4-1-synchronized-global-expert-cache--4-reader-nvme-streamer-ttddruntime) |
+| **M4-2** | One-layer hybrid gate (GDN + QSA + 4-way sliced MoE, 2 CBs + 2× `10 KiB` ring) | `TTDDRuntime` | Pending M4-1 | [Details](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-11-29-coding-plan-v3.md#m4-2-one-layer-hybrid-gate-gdn--qsa--4-way-sliced-moe-ttddruntime) |
+| **M4-3** | Full 48-layer Phase A runtime, chunked 32K prefill, full-state checkpoint/restore | `TTDDRuntime` | Pending M4-2 | [Details](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-11-29-coding-plan-v3.md#m4-3-full-48-layer-phase-a-runtime-32k-prefill--checkpointing-ttddruntime) |
+
+### M5 — CLI, Phase B Prefetch/MTP & 10+ tok/s Release Qualification
+
+| ID | Task | Target | Status | Spec & Gate |
+| --- | --- | --- | --- | --- |
+| **M5-1** | Unified CLI (`pack`, `bench-ring`, `bench-nvme`, `run-layer`, `run`) & timing ledgers | `TTDDCLI` | Pending M4-3 | [Details](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-11-29-coding-plan-v3.md#m5-1-unified-cli--cluster-diagnostics-ttddcli) |
+| **M5-2** | Phase B1: Cross-layer predictive SSD slice prefetch (target ≥ 35% hidden → ≥ `10.4 tok/s`) | `TTDDRuntime` | Pending M5-1 | [Details](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-11-29-coding-plan-v3.md#m5-2-phase-b1--cross-layer-predictive-ssd-prefetch-ttddruntime) |
+| **M5-3** | Phase B2: Qwen 3.8 MTP-2/3 speculative decoding & final `≥ 10.0 tok/s` release qualification | `TTDDRuntime` | Pending M5-2 | [Details](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-11-29-coding-plan-v3.md#m5-3-phase-b2--qwen-38-mtp-speculative-decoding--10-toks-gate-ttddruntime) |
