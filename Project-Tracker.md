@@ -20,9 +20,9 @@
 | **M0 — Foundations** | `TTDDCore`, `TTDDPackage` (`formatVersion = 2`, `SlicedExpertLayout`) | **2 / 2 Done** | `swift test` 30/30 green (`e61371b8`) |
 | **M1 — Containment & Transport** | Symlink containment, `TTDDTransport` BI 2-hop ring, `ssd_bench` fix | **4 / 4 Done** (`94123afb`) | 4-rank loopback bit-exact (37/37 green); 4-node 816 KiB NVMe `1.56–1.62 GiB/s` |
 | **M2 — Metal Kernels & Reference** | `TTDDMetal` inline Q8, fused 10-expert Q4, GDN/QSA/HC/PLE (24 GB MacBook) | **2.5 / 3 Core Done** (`5a0ac126`) | Inline Q8, 4-way sliced fused MoE, per-head GDN norm & HC match CPU oracle (41/41 green); 32K parity gated on M3-1 |
-| **M3 — SSDAI Source & V3 Packer** | Verified SSDAI receipt/traces, `TTDDPacker` + strict `PackageLoader` | **0 / 2 Blocked on SSDAI** | Bit-exact 4-node round-trip; `41.48 GiB/node` |
-| **M4 — 4-Node Runtime (Phase A)** | Synchronized global cache, 4R NVMe, 1-layer gate, 48-layer 32K prefill/decode | **0 / 3 Pending M1–M3** | 4-node 32K parity, `≤ 3.8 GiB` zero-swap, `~8.2 tok/s` |
-| **M5 — CLI, Phase B & 10+ tok/s Gate** | `TTDDCLI`, predictive slice prefetch (B1), MTP-2/3 (B2), release qualification | **0 / 3 Pending M4** | **≥ 10.0 tok/s** sustained at 32K + all gates green |
+| **M3 — SSDAI Source & V3 Packer** | Verified SSDAI receipt/traces, `TTDDPacker` + strict `PackageLoader` | **0.5 / 2** (`3b77f52e`) | `TilePacker` bit-exact 4-node round-trip & strict `PackageLoader` green; real pack gated on M3-1 SSDAI |
+| **M4 — 4-Node Runtime (Phase A)** | Synchronized global cache, 4R NVMe, 1-layer gate, 48-layer 32K prefill/decode | **0.5 / 3** (`3b77f52e`) | `GlobalExpertCache` (0-drift) & 4R `NVMeSliceReader` green; layer/48L runtime gated on M3-1 SSDAI |
+| **M5 — CLI, Phase B & 10+ tok/s Gate** | `TTDDCLI`, predictive slice prefetch (B1), MTP-2/3 (B2), release qualification | **0.5 / 3** (`3b77f52e`) | `ttdd` CLI (`info`, `metal-check`) green; Phase B prefetch/MTP gated on M4 |
 
 ---
 
@@ -59,13 +59,13 @@ Every task ID links directly to its exact specification, file paths, binary/kern
 | ID | Task | Target | Status | Spec & Gate |
 | --- | --- | --- | --- | --- |
 | **M3-1** | Freeze verified SSDAI source receipt (`4-bit` experts, `16-bit` PLE, `8-bit` rest) & 32K traces | `docs/`, `benchmark/` | Blocked on TT conversion | [Details](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-11-29-coding-plan-v3.md#m3-1-freeze-verified-ssdai-source-receipt--routing-traces) |
-| **M3-2** | Deterministic V3 reshaping packer (`41.48 GiB/node`) & strict `PackageLoader` | `TTDDPacker` | Pending M1-1, M3-1 | [Details](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-11-29-coding-plan-v3.md#m3-2-deterministic-v3-reshaping-packer--strict-loader-ttddpacker) |
+| **M3-2** | Deterministic V3 reshaping packer (`41.48 GiB/node`) & strict `PackageLoader` | `TTDDPacker` | Core Done (`3b77f52e`) *(real pack gated on M3-1)* | [Details](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-11-29-coding-plan-v3.md#m3-2-deterministic-v3-reshaping-packer--strict-loader-ttddpacker) |
 
 ### M4 — 4-Node Distributed Runtime & Phase A *(Target: ~8.2 tok/s Demand-Only)*
 
 | ID | Task | Target | Status | Spec & Gate |
 | --- | --- | --- | --- | --- |
-| **M4-1** | Synchronized global expert cache (`2,035–2,345` slots), 4R `F_NOCACHE` NVMe streamer, 32K state | `TTDDRuntime` | Pending M2, M3 | [Details](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-11-29-coding-plan-v3.md#m4-1-synchronized-global-expert-cache--4-reader-nvme-streamer-ttddruntime) |
+| **M4-1** | Synchronized global expert cache (`2,035–2,345` slots), 4R `F_NOCACHE` NVMe streamer, 32K state | `TTDDRuntime` | Core Done (`3b77f52e`) *(SessionState & 32K gated on M3-1)* | [Details](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-11-29-coding-plan-v3.md#m4-1-synchronized-global-expert-cache--4-reader-nvme-streamer-ttddruntime) |
 | **M4-2** | One-layer hybrid gate (GDN + QSA + 4-way sliced MoE, 2 CBs + 2× `10 KiB` ring) | `TTDDRuntime` | Pending M4-1 | [Details](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-11-29-coding-plan-v3.md#m4-2-one-layer-hybrid-gate-gdn--qsa--4-way-sliced-moe-ttddruntime) |
 | **M4-3** | Full 48-layer Phase A runtime, chunked 32K prefill, full-state checkpoint/restore | `TTDDRuntime` | Pending M4-2 | [Details](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-11-29-coding-plan-v3.md#m4-3-full-48-layer-phase-a-runtime-32k-prefill--checkpointing-ttddruntime) |
 
@@ -73,6 +73,6 @@ Every task ID links directly to its exact specification, file paths, binary/kern
 
 | ID | Task | Target | Status | Spec & Gate |
 | --- | --- | --- | --- | --- |
-| **M5-1** | Unified CLI (`pack`, `bench-ring`, `bench-nvme`, `run-layer`, `run`) & timing ledgers | `TTDDCLI` | Pending M4-3 | [Details](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-11-29-coding-plan-v3.md#m5-1-unified-cli--cluster-diagnostics-ttddcli) |
+| **M5-1** | Unified CLI (`pack`, `bench-ring`, `bench-nvme`, `run-layer`, `run`) & timing ledgers | `TTDDCLI` | Scaffold Done (`3b77f52e`) *(run/pack gated on M3-M4)* | [Details](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-11-29-coding-plan-v3.md#m5-1-unified-cli--cluster-diagnostics-ttddcli) |
 | **M5-2** | Phase B1: Cross-layer predictive SSD slice prefetch (target ≥ 35% hidden → ≥ `10.4 tok/s`) | `TTDDRuntime` | Pending M5-1 | [Details](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-11-29-coding-plan-v3.md#m5-2-phase-b1--cross-layer-predictive-ssd-prefetch-ttddruntime) |
 | **M5-3** | Phase B2: Qwen 3.8 MTP-2/3 speculative decoding & final `≥ 10.0 tok/s` release qualification | `TTDDRuntime` | Pending M5-2 | [Details](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-11-29-coding-plan-v3.md#m5-3-phase-b2--qwen-38-mtp-speculative-decoding--10-toks-gate-ttddruntime) |
