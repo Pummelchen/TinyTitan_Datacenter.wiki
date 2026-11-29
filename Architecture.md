@@ -3,31 +3,27 @@
 # Architecture
 
 > [!IMPORTANT]
-> TTDD has a **proposed V2 clean-sheet architecture (2026-11-29)**, not an approved or implemented engine. Source-independent Task 2A manifest/ownership foundations exist in `TTDDCore` and `TTDDPackage`; the previous implementation remains reference-only under `legacy/pre-redesign/`.
+> TTDD has a **proposed V3 clean-sheet architecture (2026-11-29)**, not an approved or implemented engine. Source-independent Task 2A manifest/ownership foundations exist in `TTDDCore` and `TTDDPackage`; the previous implementation remains reference-only under `legacy/pre-redesign/`.
 
-## Proposed V2 hybrid decomposition
+## Proposed V3 hybrid decomposition (Lossless SSDAI Reshaping)
 
-Every node participates in every layer. The design rejects a serial four-stage layer pipeline for single-stream throughput and avoids replicating the entire dense backbone on 8 GB nodes.
+Every node participates in every layer on the confirmed SSDAI source layout (`4-bit` group-64 routed experts, `16-bit` FP16 PLE n-gram table, `8-bit` group-64 everything else quantized, `BF16` norms/convs):
 
-- **Dense operators (48 collectives/token):** column/head-sharded projections and row-parallel outputs with **48** deterministic 10 KiB block-output collectives per token. V1's `AUD-011` (which added 36 extra GDN scalar collectives) was **reverted** after checkpoint and Metal kernel verification confirmed `linear_attn.norm.weight` is strictly per-head `BF16 [128]`.
-- **Bidirectional 2-hop compact ring collectives:** Both dense (`10 KiB`) and expert (`~25–30 KiB` owned-slots only) exchanges run simultaneously clockwise and counter-clockwise over the four direct Thunderbolt 4 links in **2 hops** (zero IP forwarding, bit-deterministic rank/slot reduction order).
-- **Routed experts & straggler elimination:** Real Qwen 3.8 trace simulation proved that single-owner per-layer synchronous barriers impose a **~2.05× straggler SSD penalty**, bounding demand-only single-owner streaming below 10 tok/s even with a clairvoyant Belady OPT cache (~6.9 tok/s). V2 adds **on-disk buddy (2-copy, 57.3 GiB) or full (4-copy, 89.0 GiB) routed-expert replication** with **deterministic per-layer load-balanced evaluator election** (using ~180 GiB free SSD per node without adding RAM) plus phased **cross-layer predictive SSD prefetch** and **Qwen 3.8 MTP speculative decoding**.
-- **PLE:** four n-gram heads per node (23.84 GiB/node), a 5 KiB bidirectional 2-hop row all-gather, then replicated PLE projections and dilated conv before layer 1's GDN body.
-- **HC & QSA:** replicate small HC input-mix projections (evaluating 4-bit HC mixers for −303 MiB RAM and −4.3 ms/tok), shard 24 QSA query heads with pairwise KV ownership, and replicate the 4-head indexer while dropping raw indexer keys once 4-token blocks are pooled (−96 MiB/node).
-- **Embedding & LM head:** stream `embed_tokens` on demand from SSD (−161 MiB/node) and shard `lm_head` across 4 nodes (`1.76 ms` measured on M2).
-- **Footprint:** tightened to **≤ 3.6–3.8 GiB/node** zero-swap physical footprint after live 8 GB macOS 27.2.1 probing showed swap triggers at 4.5 GiB of incompressible Metal buffers.
+- **4-Way Group-64 Sliced Routed & Shared Experts (`192/192/128/128` rotated):** Every routed expert (`640` intermediate channels = `10 × 64` groups) and shared expert is sliced strictly on existing group-64 boundaries across all 4 nodes (`rot = (layer + expert) % 4`) with **zero re-quantization, zero quality loss, and zero disk duplication** (`41.48 GiB/node` total disk). Because SwiGLU is element-wise, zero intermediate communication is needed between `gate`/`up` and `down`.
+- **Synchronized Global Expert Cache + 4-Reader Parallel Slice Streaming:** All 4 nodes cache `1/4` of the exact same `~2,035–2,345` global experts (`1.31–1.51 GiB/node`). Every miss is read in parallel by all 4 SSDs (`544 KiB` or `816 KiB` 16 KiB-aligned records at `1.62 GiB/s` 4R = 98.9% of full NVMe speed), cutting the real-trace per-layer straggler ratio from **`2.05×` down to `1.10×`** (`135.8 ms → ~71–74 ms` exposed SSD).
+- **Mandatory Fused 10-Expert Metal Q4 GEMV + Metal-Native Packing:** Evaluates all 10 active local slices in one Metal grid (`70.94 GiB/s`, `~4.6 ms/tok` vs `8.54 ms` whole-expert straggler) with row-interleaved `gate`+`up` and inline group-64 `weight+scale+bias` tiles.
+- **Uniform `10 KiB` Bidirectional 2-Hop Ring Protocol:** Eliminates all sparse-slot expert exchange and rotating-reducer logic. Every layer executes **two identical `10 KiB` FP32 bidirectional 2-hop all-reduces** (one for GDN/QSA block output with local per-head `[128]` GDN RMSNorm; one for fused routed+shared MoE block output), totaling **`~16.8 ms/token`** loaded across 99 tiny collectives.
+- **PLE, HC, QSA, Embedding, LM Head:** Four PLE heads/node (`5 KiB` BI 2-hop gather), replicated HC mixers (`1/HC` pre-folded), QSA 6 query heads/node + pairwise KV + pooled-only indexer (drops raw keys on finalized 4-token blocks, −96 MiB), on-demand SSD `embed_tokens` (−161 MiB), and sharded 8-bit `lm_head` (`1.76 ms`).
+- **Footprint:** **≤ 3.6–3.8 GiB/node** zero-swap physical footprint on 8 GB macOS 27.2.1.
 
-Read the complete [V2 architecture design](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-11-29-distributed-engine-design-v2.md) and [V2 empirical audit](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-11-29-plan-v2-audit-and-benchmarks.md).
+Read the complete [V3 architecture design](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-11-29-distributed-engine-design-v3.md) and [V3 reshaping benchmarks](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-11-29-plan-v3-reshaping-benchmarks.md).
 
-## V2 measured basis (2026-11-29)
+## V3 empirical basis (2026-11-29)
 
-Live measurements collected across `node1`–`node4` (all hardware-identical `Mac14,3` M2 8 GB with `APPLE SSD AP0256Z`):
-
-- **Native Swift 4-node Thunderbolt ring (loaded under concurrent SSD + Metal):** V2 full-token comm (48 dense BI + 48 compact 30 KiB expert BI + embed/PLE/argmax) measured **`18.63 ms` p50 / `19.64 ms` p99** (only +0.54 ms vs idle `18.09 ms`), cutting V1's schedule (`36.89 ms` loaded / `90.15 ms` idle) by 2×–5×.
-- **M2 Metal Q8/Q4 GEMV (`node1`):** `21.25 ms` dense + replicated + LM head (`8.87 ms` HC mixers, `6.37 ms` GDN, `2.22 ms` QSA, `1.76 ms` LM head) plus `5.12 ms` avg / `8.54 ms` straggler routed Q4 experts (~`35–39 ms` total loaded GPU including ~15% loaded memory contention and non-GEMV ops).
-- **Corrected truly cold NVMe (`F_NOCACHE` write & read):** All four drives are symmetric at **`1.50–1.52 GiB/s` (1R)** and **`1.77–1.79 GiB/s` (2R, `1.45 ms/expert`)**, correcting V1 `ssd_bench.py`'s UBC write-pollution artifact (1.02–1.75 GiB/s).
-- **Zero-SSD compute + network ceiling:** **`~54.6 ms/token` (`~18.3 tok/s`)**, leaving `~45.4 ms/token` for exposed SSD under the 100 ms/token gate.
+- **Zero-SSD compute + network ceiling:** **`~48.8 ms/token` (`~20.5 tok/s`)** (`~32 ms` loaded Metal GPU + `~16.8 ms` loaded uniform `10 KiB` BI 2-hop ring), leaving `~51.2 ms/token` for exposed SSD under the 100 ms/token gate.
+- **V3 Phase A (demand-only LRU, `1.44 GiB/node` = 2,240 global experts, `41.5 GiB` disk):** **`~120–123 ms/token` (`~8.1–8.3 tok/s`)** before any prefetch or MTP.
+- **V3 Phase B (+ ~35% predictive slice prefetch and/or Qwen 3.8 MTP-2/3 speculative decoding):** **`~74–96 ms/token` (`10.4–13.5+ tok/s`)**.
 
 ## Historical references
 
-The [V1 design](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-11-28-distributed-engine-design.md), [V1 audit](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-11-28-architecture-audit.md), and [retired handover](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/legacy/pre-redesign/docs/handover-tinytitan.md) remain preserved for history and prior art.
+The [V2 design](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-11-29-distributed-engine-design-v2.md), [V2 audit](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-11-29-plan-v2-audit-and-benchmarks.md), [V1 design](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-11-28-distributed-engine-design.md), and [retired handover](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/legacy/pre-redesign/docs/handover-tinytitan.md) remain preserved for history and prior art.
