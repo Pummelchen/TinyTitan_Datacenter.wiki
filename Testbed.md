@@ -45,8 +45,14 @@ The four nodes form a physical two-port Thunderbolt 4 ring (`node1 -- node2 -- n
 
 ---
 
-## Verified Hardware Envelopes (2026-11-29)
+## Current Full-Hardware Re-Measurement
 
-- **Loaded Swift 6.4 Bidirectional 2-Hop Ring:** `171.8 µs` p50 (`248.9 µs` p99) per `10 KiB` all-reduce under concurrent SSD + Metal load → **`~16.8 ms/token`** for V3's 99 collectives (`96 × 10 KiB` + embed/PLE/argmax).
-- **Cold `F_NOCACHE` NVMe (`APPLE SSD AP0256Z`):** Symmetric across all 4 nodes — **`1.62 GiB/s`** at 4 concurrent readers for V3 `544/816 KiB` sliced expert records (`0.55–0.73 ms` single-miss latency, 98.9% of full NVMe throughput).
-- **M2 Metal Bandwidth & GEMV:** `85.5 GiB/s` idle copy (`72.6 GiB/s` under concurrent I/O + ring load); `21.25 ms` sharded Q8 dense + HC + LM head GEMV; `70.94 GiB/s` fused 10-expert Q4 GEMV (`~4.6 ms/tok`).
+See the [current node performance report](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-11-29-current-node-performance.md) for accepted raw data, repeat spreads, and commands.
+
+- **CPU/RAM:** ~1.36 TFLOP/s SGEMM, ~16.6 GFLOP/s vDSP dot, ~75.5 GiB/s RAM copy on every node.
+- **Metal:** ~86.4 GiB/s copy; Qwen-shaped Q8/Q4 operator timings are tightly matched across nodes; empty submit/wait ~18 µs.
+- **ANE:** Qualified FP16 CoreML matrix chain at ~6.7 TOPS. Every operation reports `MLNeuralEngineComputeDevice`; zero `mactop` ANE counters are a telemetry limitation, not qualification evidence.
+- **Cold NVMe:** Prefer 2 readers — approximately 1.53–1.58 GiB/s for 544/816 KiB slices; 4 readers increase request latency without throughput benefit.
+- **Loaded ring:** Full-token V3 schedule ~15.98–16.24 ms p50 over three concurrent SSD+Metal rounds; rank 0 p99 ≤16.74 ms. Concurrent per-node SSD ~1.22 GiB/s and Metal ~74 GiB/s.
+- **Simultaneous full-duplex links:** ~20–30 Gb/s per direction across three rounds; isolated one-way 35.2 Gb/s is a separate baseline.
+- **Post-run:** ~5.2 GiB available RAM, zero swap, fans ~4000 rpm, no surviving benchmark processes.
