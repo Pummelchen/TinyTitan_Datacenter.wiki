@@ -20,7 +20,7 @@
 | **M0 — Foundations** | `TTDDCore`, `TTDDPackage` (`formatVersion = 2`, `SlicedExpertLayout`) | **2 / 2 Done** | `swift test` 30/30 green (`e61371b8`) |
 | **M1 — Containment & Transport** | Symlink containment, `TTDDTransport` BI 2-hop ring, `ssd_bench` fix | **4 / 4 Done** (`94123afb`) | 4-rank loopback bit-exact (37/37 green); 4-node 816 KiB NVMe `1.56–1.62 GiB/s` |
 | **M2 — Metal Kernels & Reference** | `TTDDMetal` inline Q8, fused 10-expert Q4, GDN/QSA/HC/PLE (24 GB MacBook) | **2.8 / 3 Done** (`a4f1c2db`) | All 12 Metal kernels match CPU oracles (48/48 tests green, 0 warnings); 32K parity gated on M3-1 |
-| **M3 — SSDAI Source & V3 Packer** | Verified SSDAI receipt/50-prompt TT check, `TTDDPacker` + UTC SHA-256 audit log | **0.8 / 2** (`a55f63b7`) | `SSDAIReader`, `V3Packer` (UTC SHA-256 audit), `TilePacker` & `PackageLoader` green; real pack gated on M3-1 |
+| **M3 — SSDAI Source & V3 Packer** | Verified SSDAI receipt/50-prompt TT check, `TTDDPacker` + UTC SHA-256 audit log | **1.5 / 2** (`c0580f21`) | **M3-1 Done** (57 files verified, 50 prompts + `3.364 tok/s` baseline); M3-2 code done, 4-node pack/distribute next |
 | **M4 — 4-Node Runtime (Phase A)** | Global cache, 4R NVMe, `SessionState`/telemetry, 1-layer gate, 48-layer 32K | **1 / 3** (`a4f1c2db`) | `GlobalExpertCache`, `NVMeSliceReader`, `SessionState` (swap/footprint) & `Checkpoint` green; layer/48L gated on M3-1 |
 | **M5 — CLI, Phase B & 10+ tok/s Gate** | `TTDDCLI`, predictive slice prefetch (B1), MTP-2/3 (B2), release qualification | **0.7 / 3** (`a4f1c2db`) | `ttdd` CLI (`info`, `metal-check`) & `PredictivePrefetcher` core done; Phase B wiring gated on M4 |
 | **M6 — Post-Release & Cluster Scaling** | Dedicated switch LAN control plane, 8-node (+4 Mac minis) scaling study | **0 / 2 Planned** (`a55f63b7`) | Post-release optimization & scaling roadmap |
@@ -59,7 +59,7 @@ Every task ID links directly to its exact specification, file paths, binary/kern
 
 | ID | Task | Target | Status | Spec & Gate |
 | --- | --- | --- | --- | --- |
-| **M3-1** | Freeze verified SSDAI source receipt (`4-bit` experts, `16-bit` PLE, `8-bit` rest), UTC SHA-256 checksums, 50-prompt TT check (`-ram 12`, 32K KV8) & 32K traces | `docs/`, `benchmark/` | **In Progress** *(clean n-gram rebuild + Teamwork verification active)* | [Details](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-11-29-coding-plan-v3.md#m3-1-freeze-verified-ssdai-source-receipt--routing-traces) |
+| **M3-1** | Freeze verified SSDAI source receipt (`4-bit` experts, `16-bit` PLE, `8-bit` rest), UTC SHA-256 checksums, 50-prompt TT check (`-ram 12`, 32K KV8) & `3.364 tok/s` baseline | `docs/`, `benchmark/` | **Done** (`c0580f21`) | [Details](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-11-29-coding-plan-v3.md#m3-1-freeze-verified-ssdai-source-receipt--routing-traces) |
 | **M3-2** | Deterministic V3 reshaping packer (`41.48 GiB/node`), `SSDAIReader`, UTC SHA-256 audit log, strict `PackageLoader` & 4-node distribution | `TTDDPacker` | **Code Done** (`a55f63b7`) *(real 4-node pack & distribute gated on M3-1)* | [Details](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-11-29-coding-plan-v3.md#m3-2-deterministic-v3-reshaping-packer--strict-loader-ttddpacker) |
 
 ### M4 — 4-Node Distributed Runtime & Phase A *(Target: ~8.2 tok/s Demand-Only)*
