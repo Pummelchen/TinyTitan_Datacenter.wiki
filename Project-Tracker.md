@@ -19,7 +19,7 @@
 | --- | --- | --- | --- |
 | **M0 — Foundations** | `TTDDCore`, `TTDDPackage` (`formatVersion = 2`, `SlicedExpertLayout`) | **2 / 2 Done** | `swift test` 30/30 green (`e61371b8`) |
 | **M1 — Containment & Transport** | Symlink containment, `TTDDTransport` BI 2-hop ring, `ssd_bench` fix | **4 / 4 Done** (`94123afb`) | 4-rank loopback bit-exact (37/37 green); 4-node 816 KiB NVMe `1.56–1.62 GiB/s` |
-| **M2 — Metal Kernels & Reference** | `TTDDMetal` inline Q8, fused 10-expert Q4, GDN/QSA/HC/PLE (24 GB MacBook) | **0 / 3 Ready** | Kernels match CPU oracle; 32K FP16 & KV8 parity |
+| **M2 — Metal Kernels & Reference** | `TTDDMetal` inline Q8, fused 10-expert Q4, GDN/QSA/HC/PLE (24 GB MacBook) | **2.5 / 3 Core Done** (`5a0ac126`) | Inline Q8, 4-way sliced fused MoE, per-head GDN norm & HC match CPU oracle (41/41 green); 32K parity gated on M3-1 |
 | **M3 — SSDAI Source & V3 Packer** | Verified SSDAI receipt/traces, `TTDDPacker` + strict `PackageLoader` | **0 / 2 Blocked on SSDAI** | Bit-exact 4-node round-trip; `41.48 GiB/node` |
 | **M4 — 4-Node Runtime (Phase A)** | Synchronized global cache, 4R NVMe, 1-layer gate, 48-layer 32K prefill/decode | **0 / 3 Pending M1–M3** | 4-node 32K parity, `≤ 3.8 GiB` zero-swap, `~8.2 tok/s` |
 | **M5 — CLI, Phase B & 10+ tok/s Gate** | `TTDDCLI`, predictive slice prefetch (B1), MTP-2/3 (B2), release qualification | **0 / 3 Pending M4** | **≥ 10.0 tok/s** sustained at 32K + all gates green |
@@ -50,9 +50,9 @@ Every task ID links directly to its exact specification, file paths, binary/kern
 
 | ID | Task | Target | Status | Spec & Gate |
 | --- | --- | --- | --- | --- |
-| **M2-1** | Metal context, 16 KiB buffer pool & inline group-64 Q8 dense GEMV | `TTDDMetal` | Ready | [Details](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-11-29-coding-plan-v3.md#m2-1-metal-context--inline-group-64-q8-dense-gemv-ttddmetal) |
-| **M2-2** | Mandatory fused 10-expert sliced Q4 MoE kernels (`gate_up_swiglu` + `down_accum`) | `TTDDMetal` | Ready | [Details](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-11-29-coding-plan-v3.md#m2-2-mandatory-fused-10-expert-sliced-q4-moe-kernels-ttddmetal) |
-| **M2-3** | GDN (per-head `[128]` norm), QSA (pooled-only indexer), HC, PLE kernels & 32K parity | `TTDDMetal` | Ready *(32K parity gated on M3-1)* | [Details](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-11-29-coding-plan-v3.md#m2-3-gdn-qsa-hc-ple-kernels--unsharded-32k-parity-ttddmetal) |
+| **M2-1** | Metal context, 16 KiB buffer pool & inline group-64 Q8 dense GEMV | `TTDDMetal` | **Done** (`5a0ac126`) | [Details](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-11-29-coding-plan-v3.md#m2-1-metal-context--inline-group-64-q8-dense-gemv-ttddmetal) |
+| **M2-2** | Mandatory fused 10-expert sliced Q4 MoE kernels (`gate_up_swiglu` + `down_accum`) | `TTDDMetal` | **Done** (`5a0ac126`) | [Details](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-11-29-coding-plan-v3.md#m2-2-mandatory-fused-10-expert-sliced-q4-moe-kernels-ttddmetal) |
+| **M2-3** | GDN (per-head `[128]` norm), QSA (pooled-only indexer), HC, PLE kernels & 32K parity | `TTDDMetal` | Core Done (`5a0ac126`) *(32K parity gated on M3-1)* | [Details](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-11-29-coding-plan-v3.md#m2-3-gdn-qsa-hc-ple-kernels--unsharded-32k-parity-ttddmetal) |
 
 ### M3 — Verified SSDAI Source & V3 Reshaping Packer
 
