@@ -20,6 +20,12 @@ All four cluster nodes are **hardware-identical**:
 | OS & Toolchain | `macOS 27.2.1`, `Apple Swift 6.4.2` |
 | Project root | `~/Downloads/TTDD` (all node-side packages, binaries, and benchmarks stay strictly under this directory) |
 
+## Current GUI-Less Operations
+
+Latest live four-node verification found every node at the login window (`console=root`), Finder/Dock absent, autologin OFF, standalone Tailscale `nodeN-1` online, manual fan target 4000 rpm, and all four current ring endpoints responding (`1111`). Wi-Fi `en1` remains the internet/default route; Thunderbolt has no default route. No `ttdd` workload was running.
+
+Before every distributed run, SSH to all four (allowing the SSH ring hook to run), then repeat the full ring/fan/Tailscale/Wi-Fi/memory/process checks. Pause rather than run a degraded three-node workload. Operator recovery runbooks with private addresses remain local and gitignored; do not run `guiboot` unless GUI restoration is explicitly requested.
+
 ## Development & Reference Host
 
 - **MacBook (24 GB RAM):** Used for development, SSDAI conversion/packing, and **Task 3 unsharded FP16/KV8 reference parity** (which requires `~5.97 GiB` before expert slots and does not fit swap-free on an 8 GB node).

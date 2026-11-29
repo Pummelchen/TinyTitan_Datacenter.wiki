@@ -3,7 +3,7 @@
 # Architecture
 
 > [!IMPORTANT]
-> TTDD has a **proposed V3 clean-sheet architecture (2026-11-29)**, not an approved or implemented engine. Source-independent Task 2A manifest/ownership foundations exist in `TTDDCore` and `TTDDPackage`; the previous implementation remains reference-only under `legacy/pre-redesign/`.
+> TTDD has a **proposed V3 clean-sheet architecture** with implementation in progress. The verified source and TT reference baseline exist. Core/package/transport/Metal/packer/runtime components have synthetic coverage, but TTDD 32K reference parity, real package distribution, and the distributed 48-layer runner are not complete. The previous implementation remains reference-only under `legacy/pre-redesign/`.
 
 ## Proposed V3 hybrid decomposition (Lossless SSDAI Reshaping)
 

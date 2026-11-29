@@ -3,7 +3,7 @@
 # TinyTitan Datacenter Wiki
 
 > [!IMPORTANT]
-> **Status: Plan V3 proposed (2026-11-29).** The former implementation was retired on 2026-11-28 and is preserved under `legacy/pre-redesign/` as reference material only. Source-independent Task 2A manifest/ownership foundations (`TTDDCore`, `TTDDPackage`) are implemented; the V3 distributed architecture remains unapproved and no model runner exists yet.
+> **Status: Plan V3 implementation in progress.** The former implementation is reference-only under `legacy/pre-redesign/`. The verified Qwen SSDAI source and TT M3 baseline are complete. Core/package/transport/Metal/packer/runtime foundations exist with synthetic tests; TTDD 32K reference parity, real package distribution, and the distributed 48-layer runner remain open. V3 performance figures are projections, not cluster results.
 
 **TTDD** means **TinyTitan Datacenter**, this distributed-computing project. **TT** means **TinyTitan**, the separate single-Mac sister project. Use these names and abbreviations for all new work.
 
@@ -16,7 +16,7 @@
   - [Detailed coding blueprint (V3)](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-11-29-coding-plan-v3.md) — step-by-step Swift 6.4 targets, binary layouts, 32-byte wire header, Metal shaders, and milestone gates.
   - [Plan V2 empirical audit and four-node benchmarks](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-11-29-plan-v2-audit-and-benchmarks.md) — foundational 4-node ring, Metal Q8 dense GEMV, symmetric NVMe, and 8 GB swap measurements carried forward into V3.
   - [Package format foundations](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-11-29-package-format.md) (Task 2A)
-- [`Sources/`](https://github.com/Pummelchen/TinyTitan_Datacenter/tree/main/Sources) contains `TTDDCore` and `TTDDPackage` (Swift 6.4, macOS 26, `-warnings-as-errors`).
+- [`Sources/`](https://github.com/Pummelchen/TinyTitan_Datacenter/tree/main/Sources) contains `TTDDCore`, `TTDDPackage`, `TTDDTransport`, `TTDDMetal`, `TTDDPacker`, `TTDDRuntime`, and `TTDDCLI` (Swift 6.4, macOS 26, warnings as errors). These are foundations/components, not a completed distributed model runner.
 - [`legacy/pre-redesign/`](https://github.com/Pummelchen/TinyTitan_Datacenter/tree/main/legacy/pre-redesign) contains the retired former implementation, unchanged in its original relative layout.
 
 The root README is maintained by the human owner and may still describe the historical engine. The repository redesign documents and this wiki describe the current project state.

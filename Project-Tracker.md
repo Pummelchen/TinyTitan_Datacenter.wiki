@@ -19,9 +19,9 @@
 | --- | --- | --- | --- |
 | **M0 — Foundations** | `TTDDCore`, `TTDDPackage` (`formatVersion = 2`, `SlicedExpertLayout`) | **2 / 2 Done** | `swift test` 30/30 green (`e61371b8`) |
 | **M1 — Containment & Transport** | Symlink containment, `TTDDTransport` BI 2-hop ring, `ssd_bench` fix | **4 / 4 Done** (`94123afb`) | 4-rank loopback bit-exact (37/37 green); 4-node 816 KiB NVMe `1.56–1.62 GiB/s` |
-| **M2 — Metal Kernels & Reference** | `TTDDMetal` inline Q8, fused 10-expert Q4, GDN/QSA/HC/PLE (24 GB MacBook) | **2.8 / 3 Done** (`a4f1c2db`) | All 12 Metal kernels match CPU oracles (48/48 tests green, 0 warnings); 32K parity gated on M3-1 |
-| **M3 — SSDAI Source & V3 Packer** | Verified SSDAI receipt/50-prompt TT check, `TTDDPacker` + UTC SHA-256 audit log | **1.5 / 2** (`c0580f21`) | **M3-1 Done** (57 files verified, 50 prompts + `3.364 tok/s` baseline); M3-2 code done, 4-node pack/distribute next |
-| **M4 — 4-Node Runtime (Phase A)** | Global cache, 4R NVMe, `SessionState`/telemetry, 1-layer gate, 48-layer 32K | **1 / 3** (`a4f1c2db`) | `GlobalExpertCache`, `NVMeSliceReader`, `SessionState` (swap/footprint) & `Checkpoint` green; layer/48L gated on M3-1 |
+| **M2 — Metal Kernels & Reference** | `TTDDMetal` inline Q8, fused 10-expert Q4, GDN/QSA/HC/PLE (24 GB MacBook) | **Kernels Done; Parity Next** (`a4f1c2db`) | All 12 Metal kernels match CPU oracles (48/48 tests green, 0 warnings); TTDD unsharded 32K parity is now ready using M3-1 |
+| **M3 — SSDAI Source & V3 Packer** | Verified SSDAI receipt/50-prompt TT check, `TTDDPacker` + UTC SHA-256 audit log | **M3-1 Done; M3-2 Full Pack Next** (`c0580f21`) | 57 files verified, 50 prompts + `3.364 tok/s` TT baseline; complete full-source pack, four real packages, and distribution |
+| **M4 — 4-Node Runtime (Phase A)** | Global cache, 4R NVMe, `SessionState`/telemetry, 1-layer gate, 48-layer 32K | **Components Present** (`a4f1c2db`) | Cache/NVMe/session/checkpoint foundations exist; demand-growth integration, zero-swap proof, real layer and 48L gates remain open |
 | **M5 — CLI, Phase B & 10+ tok/s Gate** | `TTDDCLI`, predictive slice prefetch (B1), MTP-2/3 (B2), release qualification | **0.7 / 3** (`a4f1c2db`) | `ttdd` CLI (`info`, `metal-check`) & `PredictivePrefetcher` core done; Phase B wiring gated on M4 |
 | **M6 — Post-Release & Cluster Scaling** | Dedicated switch LAN control plane, 8-node (+4 Mac minis) scaling study | **0 / 2 Planned** (`a55f63b7`) | Post-release optimization & scaling roadmap |
 
@@ -53,21 +53,21 @@ Every task ID links directly to its exact specification, file paths, binary/kern
 | --- | --- | --- | --- | --- |
 | **M2-1** | Metal context, 16 KiB buffer pool & inline group-64 Q8 dense GEMV | `TTDDMetal` | **Done** (`5a0ac126`) | [Details](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-11-29-coding-plan-v3.md#m2-1-metal-context--inline-group-64-q8-dense-gemv-ttddmetal) |
 | **M2-2** | Mandatory fused 10-expert sliced Q4 MoE kernels (`gate_up_swiglu` + `down_accum`) | `TTDDMetal` | **Done** (`5a0ac126`) | [Details](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-11-29-coding-plan-v3.md#m2-2-mandatory-fused-10-expert-sliced-q4-moe-kernels-ttddmetal) |
-| **M2-3** | GDN (`conv`, `delta`, per-head `[128]` norm), QSA (`rope+kv8`, `indexer`, `sparse_attn`), HC, PLE kernels & 32K parity | `TTDDMetal` | **Kernels Done** (`a4f1c2db`) *(32K parity gated on M3-1)* | [Details](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-11-29-coding-plan-v3.md#m2-3-gdn-qsa-hc-ple-kernels--unsharded-32k-parity-ttddmetal) |
+| **M2-3** | GDN (`conv`, `delta`, per-head `[128]` norm), QSA (`rope+kv8`, `indexer`, `sparse_attn`), HC, PLE kernels & 32K parity | `TTDDMetal` | **Kernels Done** (`a4f1c2db`); **TTDD 32K parity Next** — M3-1 source is ready | [Details](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-11-29-coding-plan-v3.md#m2-3-gdn-qsa-hc-ple-kernels--unsharded-32k-parity-ttddmetal) |
 
 ### M3 — Verified SSDAI Source & V3 Reshaping Packer
 
 | ID | Task | Target | Status | Spec & Gate |
 | --- | --- | --- | --- | --- |
 | **M3-1** | Freeze verified SSDAI source receipt (`4-bit` experts, `16-bit` PLE, `8-bit` rest), UTC SHA-256 checksums, 50-prompt TT check (`-ram 12`, 32K KV8) & `3.364 tok/s` baseline | `docs/`, `benchmark/` | **Done** (`c0580f21`) | [Details](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-11-29-coding-plan-v3.md#m3-1-freeze-verified-ssdai-source-receipt--routing-traces) |
-| **M3-2** | Deterministic V3 reshaping packer (`41.48 GiB/node`), `SSDAIReader`, UTC SHA-256 audit log, strict `PackageLoader` & 4-node distribution | `TTDDPacker` | **Code Done** (`a55f63b7`) *(real 4-node pack & distribute gated on M3-1)* | [Details](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-11-29-coding-plan-v3.md#m3-2-deterministic-v3-reshaping-packer--strict-loader-ttddpacker) |
+| **M3-2** | Deterministic V3 reshaping packer (`41.48 GiB/node`), `SSDAIReader`, UTC SHA-256 audit log, strict `PackageLoader` & 4-node distribution | `TTDDPacker` | **Components Done; Full Pack Next** (`a55f63b7`) — reader/tile/metadata/loader exist; complete full-source pack CLI, four real packages, receipts, and distribution | [Details](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-11-29-coding-plan-v3.md#m3-2-deterministic-v3-reshaping-packer--strict-loader-ttddpacker) |
 
 ### M4 — 4-Node Distributed Runtime & Phase A *(Target: ~8.2 tok/s Demand-Only)*
 
 | ID | Task | Target | Status | Spec & Gate |
 | --- | --- | --- | --- | --- |
-| **M4-1** | Synchronized global expert cache (`2,035–2,345` slots), 4R `F_NOCACHE` NVMe streamer, 32K `SessionState`, `Checkpoint` & swap/footprint telemetry | `TTDDRuntime` | **Done** (`a4f1c2db`) | [Details](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-11-29-coding-plan-v3.md#m4-1-synchronized-global-expert-cache--4-reader-nvme-streamer-ttddruntime) |
-| **M4-2** | One-layer hybrid gate (GDN + QSA + 4-way sliced MoE, 2 CBs + 2× `10 KiB` ring) | `TTDDRuntime` | Pending M3-1 | [Details](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-11-29-coding-plan-v3.md#m4-2-one-layer-hybrid-gate-gdn--qsa--4-way-sliced-moe-ttddruntime) |
+| **M4-1** | Synchronized global expert cache (`2,035–2,345` slots), 4R `F_NOCACHE` NVMe streamer, 32K `SessionState`, `Checkpoint` & swap/footprint telemetry | `TTDDRuntime` | **Components Present** (`a4f1c2db`); demand-growth/checkpoint integration and real zero-swap gate pending | [Details](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-11-29-coding-plan-v3.md#m4-1-synchronized-global-expert-cache--4-reader-nvme-streamer-ttddruntime) |
+| **M4-2** | One-layer hybrid gate (GDN + QSA + 4-way sliced MoE, 2 CBs + 2× `10 KiB` ring) | `TTDDRuntime` | Pending M2-3 parity + M3-2 real packages | [Details](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-11-29-coding-plan-v3.md#m4-2-one-layer-hybrid-gate-gdn--qsa--4-way-sliced-moe-ttddruntime) |
 | **M4-3** | Full 48-layer Phase A runtime, chunked 32K prefill, full-state checkpoint/restore | `TTDDRuntime` | Pending M4-2 | [Details](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-11-29-coding-plan-v3.md#m4-3-full-48-layer-phase-a-runtime-32k-prefill--checkpointing-ttddruntime) |
 
 ### M5 — CLI, Phase B Prefetch/MTP & 10+ tok/s Release Qualification
