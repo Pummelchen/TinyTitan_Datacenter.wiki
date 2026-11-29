@@ -22,7 +22,7 @@ Read the complete [V3 architecture design](https://github.com/Pummelchen/TinyTit
 
 - **Zero-SSD compute + network ceiling:** **`~48.8 ms/token` (`~20.5 tok/s`)** (`~32 ms` loaded Metal GPU + `~16.8 ms` loaded uniform `10 KiB` BI 2-hop ring), leaving `~51.2 ms/token` for exposed SSD under the 100 ms/token gate.
 - **V3 Phase A (demand-only LRU, `1.44 GiB/node` = 2,240 global experts, `41.5 GiB` disk):** **`~120–123 ms/token` (`~8.1–8.3 tok/s`)** before any prefetch or MTP.
-- **V3 Phase B (+ ~35% predictive slice prefetch and/or Qwen 3.8 MTP-2/3 speculative decoding):** **`~74–96 ms/token` (`10.4–13.5+ tok/s`)**.
+- **V3 Phase B (+ ~35% predictive slice prefetch):** **`~96 ms/token` (`10.4 tok/s`) projected**. A separate 31-tensor BF16 MTP artifact is available, but conversion, repacking, execution, and speed qualification remain open.
 
 ## Historical references
 
