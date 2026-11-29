@@ -76,3 +76,10 @@ Every task ID links directly to its exact specification, file paths, binary/kern
 | **M5-1** | Unified CLI (`pack`, `bench-ring`, `bench-nvme`, `run-layer`, `run`) & timing ledgers | `TTDDCLI` | Scaffold Done (`3b77f52e`) *(run/pack gated on M3-M4)* | [Details](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-11-29-coding-plan-v3.md#m5-1-unified-cli--cluster-diagnostics-ttddcli) |
 | **M5-2** | Phase B1: Cross-layer predictive SSD slice prefetch (target ≥ 35% hidden → ≥ `10.4 tok/s`) | `TTDDRuntime` | Pending M5-1 | [Details](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-11-29-coding-plan-v3.md#m5-2-phase-b1--cross-layer-predictive-ssd-prefetch-ttddruntime) |
 | **M5-3** | Phase B2: Qwen 3.8 MTP-2/3 speculative decoding & final `≥ 10.0 tok/s` release qualification | `TTDDRuntime` | Pending M5-2 | [Details](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-11-29-coding-plan-v3.md#m5-3-phase-b2--qwen-38-mtp-speculative-decoding--10-toks-gate-ttddruntime) |
+
+### M6 — Post-Release & Cluster Scaling
+
+| ID | Task | Target | Status | Spec & Gate |
+| --- | --- | --- | --- | --- |
+| **M6-1** | Dedicated switch LAN control plane: connect all 4 Mac mini LAN ports to a switch and offload admin/SSH/telemetry traffic off the TB4 ring | Infra / `TTDDTransport` | Planned (Post-Release) | [Details](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-11-29-coding-plan-v3.md#m6-1-dedicated-switch-lan-control-plane-offload-admin-traffic-from-tb4-ring) |
+| **M6-2** | 8-node cluster scaling investigation: model & benchmark speed, RAM/NVMe, and collective benefits of adding 4 more Mac minis | `docs/redesign/`, `benchmark/` | Planned (Post-Release) | [Details](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-11-29-coding-plan-v3.md#m6-2-8-node-cluster-scaling-investigation-4-mac-minis) |
