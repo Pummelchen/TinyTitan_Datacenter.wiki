@@ -1,60 +1,20 @@
 <img src="https://raw.githubusercontent.com/Pummelchen/TinyTitan_Datacenter/main/TinyTitanDatacenter.png" alt="TinyTitan Datacenter" height="34">
 
-# Glossary
+# Glossary (Plan V3)
 
-Terms as they are used on these pages. Where a term means something project-specific,
-that is stated; where the project has not fixed a definition yet, it says so.
-
-## Model terms
-
-| Term | Meaning |
+| Term | Definition |
 | --- | --- |
-| **MoE** (mixture of experts) | A model whose feed-forward layers are split into many experts, of which a few are selected per token. Only the selected ones are computed — and, in this project, only those are read from disk. |
-| **Routed expert** | One of the many feed-forward experts a router can choose. Streamed from SSD rather than kept resident. |
-| **Shared expert** | An expert every token uses. It is always needed, so it stays resident with the dense backbone. |
-| **Top-k routing** | The router picks the k highest-scoring experts per token per layer. The *set of indices* it picks is a discrete decision, not a numeric value — see invariant 2 on the [Architecture](Architecture) page. |
-| **Dense backbone** | Everything that is not a routed expert: attention, the router, the shared expert and the head. Replicated on every node under expert parallelism. |
-| **Dense model** | A model with no routed experts at all. M0 uses one deliberately, so the harness can be proven without routing in the way. |
-| **Sparse / compressed attention** | Attention variants that attend to a selected subset of positions or blocks instead of the whole context. The selection is discrete and must match the reference exactly. |
-| **Constant-size recurrent state** | A state that does not grow with context length, used by newer hybrid attention designs. |
-| **MTP** (multi-token prediction) | A speculative decoding scheme that drafts several tokens ahead for the main model to verify. |
-| **N-gram lookup table** | A large precomputed table used by some models to shortcut predictable spans. It is big, and how it is shared across nodes is an open question. |
-| **FP4 / FP8 / bf16** | Weight and activation number formats. Frontier MoE models ship experts in FP4 or FP8 natively; bf16 is the format M0 works in. |
-| **Quantization** | Packing weights into fewer bits. This project prefers the vendor's own quantized weights over re-quantizing. |
-| **Transcoding** | Converting a quantized representation into the runtime's layout **without** dequantizing and re-quantizing. Invariant 4. |
-| **KV cache** | The stored keys and values of previous tokens. It grows with context and competes for the same memory as the expert cache. |
-
-## Distributed terms
-
-| Term | Meaning |
-| --- | --- |
-| **Expert parallelism** | Sharding by expert: every node holds a disjoint 1/N slice of the routed experts and all nodes work on the same token. This project's core choice. |
-| **Pipeline parallelism** | Sharding by layer: each node owns a contiguous block of layers. Rejected here, because with one sequence in flight only one node is busy per token. |
-| **All-reduce** | Combining every node's partial MoE output into the result all nodes agree on. One per MoE layer, roughly 4 KB of payload, so latency dominates bandwidth. |
-| **Reduction order** | The order in which partial sums are combined. Floating-point addition is not associative, so the order must be fixed for results to be reproducible at all. |
-| **Bit-identical** | Byte-for-byte equal output. The M2 gate: two nodes must produce exactly what one node produced. |
-| **Discrete decision** | A choice from a set — a top-k index set, a sparse-attention block selection — as opposed to a numeric tensor. Checked for exact equality, separately from numeric tolerances. |
-| **Golden trace** | A recorded reference run: per-layer tensors, logits and discrete index sets, captured so a runtime's output can be diffed against it byte for byte. |
-| **Cold start** | First token of a run, before any expert is cached. |
-
-## Runtime terms
-
-| Term | Meaning |
-| --- | --- |
-| **IR** (intermediate representation) | The declarative model description the runtime runs. It dispatches on tensor *role*, not tensor name, so architecture-specific knowledge lives only in importers. |
-| **Importer** | The per-family module that maps a checkpoint's tensor names onto IR roles. Intended to be a pure mapping, roughly 500–800 lines. |
-| **Transform pass** | An architecture-agnostic rewrite over the IR: fusing, repacking, expert reordering, quantization, sharding. |
-| **Shard policy** | The data that says which node owns which experts, how the dense backbone is replicated, and which policy version is in use. |
-| **Bounded expert cache** | The fixed memory budget an expert must fit in. Cache misses are SSD reads; the budget, not the page cache, is the working set. |
-| **SSD streaming** | Reading expert weights from local storage at the moment they are selected, instead of holding the model in memory. |
-
-## Project terms
-
-| Term | Meaning |
-| --- | --- |
-| **ttd** | TinyTitan Datacenter: this project. Short name `ttd`. A dedicated repository, built from scratch and licensed under MIT. It is a the cluster. |
-| **TinyTitan Datacenter** | This project — the distributed, expert-parallel engine. |
-| **Milestone (M0–M5)** | A phase of the plan with a single gate. See the [Roadmap](Roadmap). |
-| **Gate** | The measurement that closes a milestone. A phase is not done because the code exists; it is done when its gate passes on real hardware. |
-| **`DC-nnn`** | A stable task identifier in the [Project Tracker](Project-Tracker). Never reused, never renumbered. |
-| **ADR** | Architecture decision record: the choice, the alternatives and why they were rejected. |
+| **TT** | **TinyTitan** — the separate single-Mac sister project. |
+| **TTDD** | **TinyTitan Datacenter** — this four-node distributed inference project. |
+| **SSDAI** | The verified on-disk model format produced by TT's converter (`4-bit` routed experts, `16-bit` FP16 PLE table, `8-bit` rest, `BF16` norms/convs). |
+| **4-Way Group-64 Sliced Experts** | Plan V3's lossless reshape splitting each expert's `640` intermediate channels (`10 × 64` quantization groups) as `192/192/128/128` across ranks `0..3`, rotated by `(layer + expert) % 4` (`layer % 4` for shared experts). Zero re-quantization, `544`/`816 KiB` 16 KiB-aligned records, `1.10×` straggler ratio. |
+| **Inline Group-64 Tile** | Plan V3's Metal-native weight packing placing packed weights, `BF16` scale, and `BF16` bias contiguously per 64-weight group (`36 B` for Q4, `68 B` for Q8). |
+| **Bidirectional 2-Hop Ring** | Plan V3's uniform collective over the 4-node Thunderbolt ring: Hop 1 sends full-duplex to `next` and `prev`; Hop 2 forwards `prev → next` to reach opposite rank `(r + 2) % 4`. Uses direct physical links only (no IP forwarding) and fixed rank reduction `((p0+p1)+(p2+p3))`. |
+| **Synchronized Global Expert Cache** | Identical deterministic LRU/S3-FIFO cache (`~2,035–2,345` global experts = `1.31–1.51 GiB/node`) maintained independently on all 4 nodes from the replicated router with zero cache-coherence traffic. |
+| **Per-Layer Straggler Penalty** | The ratio $\sum_l \max_r \text{bytes}_{l,r} / \sum_l \text{avg}_r \text{bytes}_{l,r}$ caused by per-layer synchronous barriers (`2.05×` for whole-expert ownership; reduced to `1.10×` by 4-way slicing). |
+| **GDN** | **Gated DeltaNet** — linear-attention recurrence used in 36 of Qwen 3.8's 48 layers (`16` K-heads, `48` V-heads, `DK = DV = 128`, strictly per-head `[128]` RMSNorm). |
+| **QSA** | **Query-Sparse Attention** — full attention with a 4-head block indexer (`budget = 2048`, `ratio = 4`) used in 12 of 48 layers (`24` Q-heads, `2` pairwise KV heads). |
+| **HC** | **Hyper-Connections** — 4-stream wide residual (`4 × 2560 = 10240`) with two explicit read/write transitions per layer (`attn_hc`, `mlp_hc`) plus a final collapse mixer. |
+| **PLE** | **Per-Layer Embedding (n-gram)** — layer-1 lookup of 16 prime-sized FP16 n-gram heads (`5,120 B/tok` gathered) followed by replicated projections and dilated conv. |
+| **MTP** | **Multi-Token Prediction** — Qwen 3.8's built-in `mtp.*` draft head used in Plan V3 Phase B2 for lossless speculative decoding (`K = 2..3`). |
+| **`F_NOCACHE`** | macOS `fcntl` flag bypassing the Unified Buffer Cache (UBC); mandatory on **both write and read** for cold NVMe benchmarks and streaming. |
