@@ -11,7 +11,7 @@
 
 **Target:** Qwen 3.8 Flash Next SSDAI (`4-bit` experts, `16-bit` FP16 PLE, `8-bit` rest) on 4× Mac mini M2 8 GB (`41.48 GiB/node` disk, `≤ 3.8 GiB/node` zero-swap RAM, `≥ 10.0 tok/s` single-stream decode at 32K).
 
-**Current source revision:** `main` @ `9dd8cb07`. **Operational gate:** maintenance mode is over. Node access and contained distribution are permitted after live ring/fan/Tailscale/Wi-Fi/memory/process readiness checks. All node files remain under `~/Downloads/TTDD`. V3 payload records use **16 KiB alignment**, not 4096 bytes. The 2026-11-30 live check confirmed all four nodes GUI-less, ring `1111`, default route on `en1`, and zero swap.
+**Current source revision:** `main` @ `d4695221`. **Operational gate:** maintenance mode is over. Node access and contained distribution are permitted after live ring/fan/Tailscale/Wi-Fi/memory/process readiness checks. All node files remain under `~/Downloads/TTDD`. V3 payload records use **16 KiB alignment**, not 4096 bytes. The 2026-11-30 live check confirmed all four nodes GUI-less, ring `1111`, default route on `en1`, and zero swap.
 
 ---
 
@@ -55,7 +55,7 @@ Every task ID links directly to its exact specification, file paths, binary/kern
 | --- | --- | --- | --- | --- |
 | **M2-1** | Metal context, 16 KiB buffer pool & inline group-64 Q8 dense GEMV | `TTDDMetal` | **Done** (`5a0ac126`) | [Details](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-11-29-coding-plan-v3.md#m2-1-metal-context--inline-group-64-q8-dense-gemv-ttddmetal) |
 | **M2-2** | Mandatory fused 10-expert sliced Q4 MoE kernels (`gate_up_swiglu` + `down_accum`) | `TTDDMetal` | **Done** (`5a0ac126`) | [Details](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-11-29-coding-plan-v3.md#m2-2-mandatory-fused-10-expert-sliced-q4-moe-kernels-ttddmetal) |
-| **M2-3** | GDN/QSA/HC/PLE kernels & 32K parity | `MetalBackend` | **In Progress — Real Model Gate** (`9dd8cb07`): composed operators and fixed-FP16 unsharded reference are implemented with scoped tests. Complete verified source staging, capture same-source TT traces, run real FP16 parity, then qualify KV8 separately | [Details](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-11-29-coding-plan-v3.md#m2-3-gdn-qsa-hc-ple-kernels--unsharded-32k-parity-ttddmetal) |
+| **M2-3** | GDN/QSA/HC/PLE kernels & 32K parity | `MetalBackend` | **In Progress — Real Model Gate** (`9dd8cb07`): composed operators and fixed-FP16 unsharded reference are implemented with scoped tests. Capture same-source TT traces and run the fixed-FP16 reference on the 24 GB MacBook (Plan V3 TRAP 5); coding/node tests stay on the minis. Establish common raw-token captures and tolerances, prove real FP16 parity, then qualify KV8 separately | [Details](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-11-29-coding-plan-v3.md#m2-3-gdn-qsa-hc-ple-kernels--unsharded-32k-parity-ttddmetal) |
 
 ### M3 — Verified SSDAI Source & V3 Reshaping Packer
 
