@@ -74,7 +74,7 @@ Live byte snapshot, 2026-11-30. Percentages are received bytes / complete local 
 | --- | ---: | --- | ---: | --- | --- |
 | node1 | **100.00%** | Pending strict/full hash run | **Stopped — duplicate layout removed; overlay pending** | Pending | Pending |
 | node2 | **100.00%** | Receipt payload hashes passed; strict loader pending | **Stopped — duplicate layout removed; overlay pending** | Pending | Pending |
-| node3 | **67.51%** | Pending | **Overlay Not Started** | Pending | Pending |
+| node3 | **69.35%** | Pending | **Overlay Not Started** | Pending | Pending |
 | node4 | **100.00%** | Receipt payload hashes passed; strict loader pending | **Stopped — duplicate layout removed; overlay pending** | Pending | Pending |
 
 ### M4 — 4-Node Distributed Runtime & Phase A
