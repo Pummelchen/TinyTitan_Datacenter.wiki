@@ -72,10 +72,10 @@ Live byte snapshot, 2026-11-30. Percentages are received bytes / complete local 
 
 | Node | Base Transfer | Base SHA-256 | MTP Transfer | MTP SHA-256 | Functional Gate |
 | --- | ---: | --- | ---: | --- | --- |
-| node1 | **100.00%** | Pending strict/full hash run | **46.72%** | Pending | Pending |
-| node2 | **100.00%** | Receipt payload hashes passed; strict loader pending | **15.61%** | Pending | Pending |
-| node3 | **64.40%** | Pending | **0.00% — Not Started** | Pending | Pending |
-| node4 | **100.00%** | Receipt payload hashes passed; strict loader pending | **32.91%** | Pending | Pending |
+| node1 | **100.00%** | Pending strict/full hash run | **47.42%** | Pending | Pending |
+| node2 | **100.00%** | Receipt payload hashes passed; strict loader pending | **15.79%** | Pending | Pending |
+| node3 | **64.58%** | Pending | **0.00% — Not Started** | Pending | Pending |
+| node4 | **100.00%** | Receipt payload hashes passed; strict loader pending | **33.35%** | Pending | Pending |
 
 ### M4 — 4-Node Distributed Runtime & Phase A
 
