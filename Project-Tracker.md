@@ -26,7 +26,7 @@
 | **M2 — Metal Kernels & Reference** | `MetalBackend` inline Q8, fused 10-expert Q4, GDN/QSA/HC/PLE | **90%** | All 12 composed operators and fixed-FP16 unsharded reference have scoped tests; real SSDAI/TT parity and separate KV8 qualification remain open |
 | **M3 — SSDAI Source & V3 Packer** | Verified SSDAI receipt/50-prompt TT check, `Packer`, distribution and node verification | **80%** | Local base/BF16 MTP packs passed. Node2/node4 base receipt hashes match; node1 base is full-size but unverified; node3 base is incomplete. Strict loader, MTP distribution, and functional gates remain |
 | **M4 — 4-Node Runtime (Phase A)** | Global cache, NVMe, `SessionState`, 1-layer gate, 48-layer 32K | **65%** | Runner and transactional restore fixes are integrated on local `main`; full serial tests are running. Fresh review, real layer/48L parity, recovery, and zero-swap gates remain open |
-| **M5 — CLI, OpenAI API, Phase B & 10+ tok/s Gate** | `CLI`, runtime/service wiring, predictive prefetch, MTP, release qualification | **35%** | Packing/info/Metal checks and prefetch/MTP primitives exist; verify/run/serve commands, real wiring, endpoint qualification, and sustained throughput remain |
+| **M5 — CLI, OpenAI API, ANE Prefill, Phase B & 10+ tok/s Gate** | `CLI`, runtime/service wiring, ANE prefill, predictive prefetch, MTP, release qualification | **28%** | Packing/info/Metal checks and prefetch/MTP primitives exist; verify/run/serve commands, ANE prefill, real wiring, endpoint qualification, and sustained throughput remain |
 | **M6 — Post-Release & Cluster Scaling** | Dedicated switch LAN control plane, 8-node scaling study | **0% — Planned** | Starts after release qualification |
 
 ---
@@ -74,13 +74,14 @@ Every task ID links to its specification and acceptance gate in the [Plan V3 Cod
 | **M4-2** | One-layer GDN/QSA hybrid gate with sliced MoE and ring collectives | `Runtime` | **55%** | **Implemented; Real Gate Pending:** requires approved runner, verified packages, and real M2-3 references | [Details](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-11-29-coding-plan-v3.md#m4-2-one-layer-hybrid-gate-gdn--qsa--4-way-sliced-moe-runtime) |
 | **M4-3** | Full 48-layer Phase A, chunked 32K prefill, checkpoint/restore | `Runtime` | **55%** | **Implemented; Not Approved:** local integration/full suite in progress; real 48L parity, recovery, timing, and zero-swap evidence remain | [Details](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-11-29-coding-plan-v3.md#m4-3-full-48-layer-phase-a-runtime-32k-prefill--checkpointing-runtime) |
 
-### M5 — CLI, OpenAI API, Phase B & 10+ tok/s Qualification
+### M5 — CLI, OpenAI API, ANE Prefill, Phase B & 10+ tok/s Qualification
 
 | ID | Task | Target | Progress | Status | Spec & Gate |
 | --- | --- | --- | --- | --- | --- |
 | **M5-1** | Unified `verify`/`pack`/`bench`/`run` CLI, M2 deployment, timing ledgers, and OpenAI-compatible endpoint | `CLI` | **30%** | **In Progress:** `info`, `metal-check`, reference, and packing exist; strict verify, real run/serve commands, M2 release artifacts, and endpoint validation remain | [Details](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-11-29-coding-plan-v3.md#m5-1-unified-cli--cluster-diagnostics-cli) |
 | **M5-2** | Phase B1 cross-layer predictive SSD prefetch | `Runtime` | **40%** | **Core Implemented:** real wiring, output invariance, memory gate, and paired loaded benchmarks remain | [Details](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-11-29-coding-plan-v3.md#m5-2-phase-b1--cross-layer-predictive-ssd-prefetch-runtime) |
 | **M5-3** | Phase B2 BF16 MTP and final ≥10 tok/s qualification | `Runtime` | **40%** | **Source/Primitives Present:** verified BF16 clone/packages and K=1 transaction primitives exist; node distribution, real draft execution, K=2–3, lossless acceptance, and sustained 32K qualification remain. `phaseB2Ready=false` | [Report](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-11-30-mtp-integration-report.md) |
+| **M5-4** | Required ANE distributed prefill for all GDN/QSA/HC/PLE and streamed-MoE stages | `Runtime` | **0%** | **Required, Not Implemented:** fixed-shape ANE graph partitions, bounded 32K chunks, exact discrete/FP16 parity, proven ANE assignment on every graph, and ≤3.8 GiB zero-swap loaded measurements remain. Metal prefill does not satisfy this gate | [Details](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-11-29-coding-plan-v3.md#m5-4-ane-distributed-prefill-required) |
 
 ### M6 — Post-Release & Cluster Scaling
 
