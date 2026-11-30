@@ -11,7 +11,7 @@ TTDD is in clean-sheet **Plan V3** design and empirical verification. The retire
 | Retirement | Complete former implementation preserved under `legacy/pre-redesign/` | Complete |
 | V1/V2 Audits & Loaded Benchmarks | Reverted `AUD-011`, measured loaded BI 2-hop ring, M2 Q8/Q4 GEMV, symmetric NVMe, and 8 GB zero-swap limit | Complete |
 | **V3 Lossless Reshaping Benchmarks** | Validated 4-way group-64 sliced experts (`192/192/128/128`): `1.62 GiB/s` 4R NVMe, `70.94 GiB/s` fused 10-expert Q4, `1.10×` straggler ratio, uniform `10 KiB` ring (`~48.8 ms` zero-SSD ceiling) | **Complete** |
-| **Task 2A / 2A.1 Foundations** | `TTDDCore` & `TTDDPackage` + close 5 validation gaps & add V3 `SlicedExpertLayout` (`formatVersion = 2`) | Complete (`e61371b8`) |
+| **Task 2A / 2A.1 Foundations** | `Core` & `Package` + close 5 validation gaps & add V3 `SlicedExpertLayout` (`formatVersion = 2`) | Complete (`e61371b8`) |
 | **Task 1: Source & Routing Evidence** | Verified SSDAI (`4-bit` experts, `16-bit` PLE, `8-bit` rest), fixed `ssd_bench`, fresh global slice-cache traces | Complete (`c0580f21`) |
 | **M2/M3-2: Reference & Packaging** | Metal kernel oracles done; **four real V3 packages locally verified**. TTDD unsharded 32K parity is next. Node distribution remains blocked by maintenance mode | **M3-2 local complete; M2-3 next** |
 | **M1/M4/M5 foundations** | BI 2-hop transport, cache/NVMe/session/prefetch components, and small CLI exist with synthetic tests | Implemented; integration gates open |
