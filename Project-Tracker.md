@@ -11,7 +11,7 @@
 
 **Target:** Qwen 3.8 Flash Next SSDAI (`4-bit` experts, `16-bit` FP16 PLE, `8-bit` rest) on 4× Mac mini M2 8 GB (`41.48 GiB/node` disk, `≤ 3.8 GiB/node` zero-swap RAM, `≥ 10.0 tok/s` single-stream decode at 32K).
 
-**Current source revision:** `main` @ `4861213b`. **Operational gate:** nodes remain in maintenance mode until the user explicitly ends it. Do not SSH or distribute packages. Local MacBook packing/verification may proceed. V3 payload records use **16 KiB alignment**, not 4096 bytes.
+**Current source revision:** `main` @ `1580e6ed`. **Operational gate:** nodes remain in maintenance mode until the user explicitly ends it. Do not SSH or distribute packages. Local MacBook packing/verification may proceed. V3 payload records use **16 KiB alignment**, not 4096 bytes.
 
 ---
 
@@ -78,7 +78,7 @@ Every task ID links directly to its exact specification, file paths, binary/kern
 | --- | --- | --- | --- | --- |
 | **M5-1** | Unified CLI (`pack`, `bench-ring`, `bench-nvme`, `run-layer`, `run`) & timing ledgers | `TTDDCLI` | Scaffold Done (`3b77f52e`) *(run/pack gated on M3-M4)* | [Details](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-11-29-coding-plan-v3.md#m5-1-unified-cli--cluster-diagnostics-ttddcli) |
 | **M5-2** | Phase B1: Cross-layer predictive SSD slice prefetch (target ≥ 35% hidden → ≥ `10.4 tok/s`) | `TTDDRuntime` | Core Done (`a4f1c2db`) *(wiring & bench gated on M4-3)* | [Details](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-11-29-coding-plan-v3.md#m5-2-phase-b1--cross-layer-predictive-ssd-prefetch-ttddruntime) |
-| **M5-3** | Phase B2: Qwen 3.8 MTP-2/3 speculative decoding & final `≥ 10.0 tok/s` release qualification | `TTDDRuntime` | **Source Located; Converter/Execution Open** — separate 31-tensor BF16 `models/qwen3.8-flash-next_mtp/` artifact hashed; create verified SSDAI clone, repack, then implement K=1 before K=2–3. Existing Phase A packages remain absent; no speed claim | [Details](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-11-29-coding-plan-v3.md#m5-3-phase-b2--qwen-38-mtp-speculative-decoding--10-toks-gate-ttddruntime) |
+| **M5-3** | Phase B2: Qwen 3.8 MTP speculative decoding & final release qualification | `TTDDRuntime` | **Source Integrated & Packed; Execution Open** — verified 1,110-tensor BF16 clone and four `present_packed` packages (46.5655–46.5658 GiB/node) complete. Implement official draft state/dataflow at K=1 before K=2–3. `phaseB2Ready=false`; no speed claim | [Report](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-11-30-mtp-integration-report.md) |
 
 ### M6 — Post-Release & Cluster Scaling
 

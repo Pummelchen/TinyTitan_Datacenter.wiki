@@ -16,7 +16,7 @@ TTDD Plan V3 targets a single flagship model family for its first release: **Qwe
 | PLE n-gram table (`ngram_table.bin`) | **16-bit FP16** | — | `16` prime-sized heads, `320,001,446 × 160` = `95.37 GiB` total |
 | Dense backbone (`GDN`, `QSA`, `HC`, `PLE proj`, `indexer`, `router`, `shared_expert`, `embed_tokens`, `lm_head`) | **8-bit affine** | 64 | Copied directly with zero re-quantization in V3 baseline |
 | Norms, `conv1d`, `A_log`, `dt_bias` | **BF16** | — | `linear_attn.norm.weight` verified `BF16 [128]` (per V-head) |
-| MTP draft head (`mtp.*`) | BF16 in separate artifact | 31 | `models/qwen3.8-flash-next_mtp/mtp.safetensors` is present and SHA-256 recorded. Base SSDAI/existing packages do not reference it; converter, repack, and execution remain open |
+| MTP draft head (`mtp.*`) | BF16, preserved | 31 | Verified 1,110-tensor clone and four `present_packed` packages are complete. Original MTP/base hashes unchanged; execution and `phaseB2Ready=false` remain open |
 
 ### Verified Architecture Geometry
 
