@@ -26,7 +26,7 @@
 | **M2 — Metal Kernels & Reference** | `MetalBackend` inline Q8, fused 10-expert Q4, GDN/QSA/HC/PLE | **88%** | All 12 composed operators and fixed-FP16 unsharded reference have scoped tests; real SSDAI/TT parity and separate KV8 qualification remain open |
 | **M3 — SSDAI Source & V3 Packer** | Verified SSDAI receipt/50-prompt TT check, `Packer`, distribution and node verification | **80%** | Local base/BF16 MTP packs passed. Node2/node4 base receipt hashes match; node1 base is full-size but unverified; node3 base is incomplete. Strict loader, MTP distribution, and functional gates remain |
 | **M4 — 4-Node Runtime (Phase A)** | Global cache, NVMe, `SessionState`, 1-layer gate, 48-layer 32K | **55%** | Full serial tests passed (228, 4 skipped), but independent review found missing per-token embeddings, unbounded prefill/checkpoint memory, absent production composition, and distributed recovery gaps. Blocking fix round is active |
-| **M5 — CLI, OpenAI API, ANE Prefill, Phase B & 10+ tok/s Gate** | `CLI`, runtime/service wiring, ANE prefill, predictive prefetch, MTP, release qualification | **31%** | Packing/info/Metal checks and prefetch/MTP primitives exist; verify/run/serve commands, ANE prefill, real wiring, endpoint qualification, and sustained throughput remain |
+| **M5 — CLI, OpenAI API, ANE Prefill, Phase B & 10+ tok/s Gate** | `CLI`, runtime/service wiring, ANE prefill, predictive prefetch, MTP, release qualification | **30%** | Packing/info/Metal checks and prefetch/MTP primitives exist; verify/run/serve commands, ANE prefill, real wiring, endpoint qualification, and sustained throughput remain |
 | **M6 — Post-Release & Cluster Scaling** | Dedicated switch LAN control plane, 8-node scaling study | **0% — Planned** | Starts after release qualification |
 
 ---
@@ -72,10 +72,10 @@ Live byte snapshot, 2026-11-30. Percentages are received bytes / complete local 
 
 | Node | Base Transfer | Base SHA-256 | MTP Transfer | MTP SHA-256 | Functional Gate |
 | --- | ---: | --- | ---: | --- | --- |
-| node1 | **100.00%** | Pending strict/full hash run | **47.42%** | Pending | Pending |
-| node2 | **100.00%** | Receipt payload hashes passed; strict loader pending | **15.79%** | Pending | Pending |
-| node3 | **64.58%** | Pending | **0.00% — Not Started** | Pending | Pending |
-| node4 | **100.00%** | Receipt payload hashes passed; strict loader pending | **33.35%** | Pending | Pending |
+| node1 | **100.00%** | Pending strict/full hash run | **Stopped — duplicate layout removed; overlay pending** | Pending | Pending |
+| node2 | **100.00%** | Receipt payload hashes passed; strict loader pending | **Stopped — duplicate layout removed; overlay pending** | Pending | Pending |
+| node3 | **64.58%** | Pending | **Overlay Not Started** | Pending | Pending |
+| node4 | **100.00%** | Receipt payload hashes passed; strict loader pending | **Stopped — duplicate layout removed; overlay pending** | Pending | Pending |
 
 ### M4 — 4-Node Distributed Runtime & Phase A
 
@@ -91,7 +91,7 @@ Live byte snapshot, 2026-11-30. Percentages are received bytes / complete local 
 | --- | --- | --- | --- | --- | --- |
 | **M5-1** | Unified `verify`/`pack`/`bench`/`run` CLI, M2 deployment, timing ledgers, and OpenAI-compatible endpoint | `CLI` | **45%** | **In Progress:** M2 release builder is reviewed/published (`0be1dfd6`), with verified arm64/Swift/C flags and SHA-256 receipt. Strict verify, final integrated rebuild/deployment, real run/serve commands, and endpoint validation remain | [Details](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-11-29-coding-plan-v3.md#m5-1-unified-cli--cluster-diagnostics-cli) |
 | **M5-2** | Phase B1 cross-layer predictive SSD prefetch | `Runtime` | **40%** | **Core Implemented:** real wiring, output invariance, memory gate, and paired loaded benchmarks remain | [Details](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-11-29-coding-plan-v3.md#m5-2-phase-b1--cross-layer-predictive-ssd-prefetch-runtime) |
-| **M5-3** | Phase B2 BF16 MTP and final ≥10 tok/s qualification | `Runtime` | **40%** | **Source/Primitives Present:** verified BF16 clone/packages and K=1 transaction primitives exist; node distribution, real draft execution, K=2–3, lossless acceptance, and sustained 32K qualification remain. `phaseB2Ready=false` | [Report](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-11-30-mtp-integration-report.md) |
+| **M5-3** | Phase B2 BF16 MTP and final ≥10 tok/s qualification | `Runtime` | **35%** | **Overlay Redesign In Progress:** original MTP is 5.214 GB total and must not be deployed as another full model per node. Base-bound BF16 MTP-only overlays are being built/tested; real draft execution, K=2–3, lossless acceptance, and sustained 32K qualification remain. `phaseB2Ready=false` | [Report](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-11-30-mtp-integration-report.md) |
 | **M5-4** | Required ANE distributed prefill for all GDN/QSA/HC/PLE and streamed-MoE stages | `Runtime` | **0%** | **Required, Not Implemented:** fixed-shape ANE graph partitions, bounded 32K chunks, exact discrete/FP16 parity, proven ANE assignment on every graph, and ≤3.8 GiB zero-swap loaded measurements remain. Metal prefill does not satisfy this gate | [Details](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-11-29-coding-plan-v3.md#m5-4-ane-distributed-prefill-required) |
 
 ### M6 — Post-Release & Cluster Scaling
