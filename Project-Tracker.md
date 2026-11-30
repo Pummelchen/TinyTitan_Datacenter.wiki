@@ -55,7 +55,7 @@ Every task ID links directly to its exact specification, file paths, binary/kern
 | --- | --- | --- | --- | --- |
 | **M2-1** | Metal context, 16 KiB buffer pool & inline group-64 Q8 dense GEMV | `TTDDMetal` | **Done** (`5a0ac126`) | [Details](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-11-29-coding-plan-v3.md#m2-1-metal-context--inline-group-64-q8-dense-gemv-ttddmetal) |
 | **M2-2** | Mandatory fused 10-expert sliced Q4 MoE kernels (`gate_up_swiglu` + `down_accum`) | `TTDDMetal` | **Done** (`5a0ac126`) | [Details](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-11-29-coding-plan-v3.md#m2-2-mandatory-fused-10-expert-sliced-q4-moe-kernels-ttddmetal) |
-| **M2-3** | GDN (`conv`, `delta`, per-head `[128]` norm), QSA (`rope+kv8`, `indexer`, `sparse_attn`), HC, PLE kernels & 32K parity | `TTDDMetal` | **Kernels Done** (`a4f1c2db`); **TTDD 32K parity Next** — M3-1 source is ready | [Details](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-11-29-coding-plan-v3.md#m2-3-gdn-qsa-hc-ple-kernels--unsharded-32k-parity-ttddmetal) |
+| **M2-3** | GDN/QSA/HC/PLE kernels & 32K parity | `TTDDMetal` | **In Progress — Semantic Correction Required** (`a4f1c2db`): existing oracles were incomplete. Correct QSA RoPE/indexer/KV8 and PLE; fix per-head QSA q/gate package interleave; capture same-source TT traces; then build unsharded FP16 runner and separate KV8 qualification | [Details](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-11-29-coding-plan-v3.md#m2-3-gdn-qsa-hc-ple-kernels--unsharded-32k-parity-ttddmetal) |
 
 ### M3 — Verified SSDAI Source & V3 Reshaping Packer
 
