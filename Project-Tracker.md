@@ -66,6 +66,17 @@ Every task ID links to its specification and acceptance gate in the [Plan V3 Cod
 | **M3-1** | Freeze verified SSDAI receipt, TT 50-prompt check, and `3.364 tok/s` M3 reference baseline | `docs/`, `benchmark/` | **100%** | **Done** (`c0580f21`) | [Details](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-11-29-coding-plan-v3.md#m3-1-freeze-verified-ssdai-source-receipt--routing-traces) |
 | **M3-2** | Deterministic packer, strict loader, base/MTP distribution, and functional node verification | `Packer` | **60%** | **In Progress:** local packs passed; node2/node4 base hashes match, node1 base awaits hashes, node3 base is incomplete, MTP distribution is partial. Add `ttdd verify`; then prove all manifests, hashes, coverage, and real functional execution. Local packed outputs/original MTP may be deleted only after every node passes | [Details](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-11-29-coding-plan-v3.md#m3-2-deterministic-v3-reshaping-packer--strict-loader-packer) |
 
+#### M3-2 Per-Node Weight Package Sync
+
+Live byte snapshot, 2026-11-30. Percentages are received bytes / complete local package bytes; **100% transfer does not imply hash or functional approval**.
+
+| Node | Base Transfer | Base SHA-256 | MTP Transfer | MTP SHA-256 | Functional Gate |
+| --- | ---: | --- | ---: | --- | --- |
+| node1 | **100.00%** | Pending strict/full hash run | **16.40%** | Pending | Pending |
+| node2 | **100.00%** | Receipt payload hashes passed; strict loader pending | **5.33%** | Pending | Pending |
+| node3 | **53.44%** | Pending | **0.00% — Not Started** | Pending | Pending |
+| node4 | **100.00%** | Receipt payload hashes passed; strict loader pending | **10.10%** | Pending | Pending |
+
 ### M4 — 4-Node Distributed Runtime & Phase A
 
 | ID | Task | Target | Progress | Status | Spec & Gate |
