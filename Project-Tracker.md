@@ -74,7 +74,7 @@ Live byte snapshot, 2026-11-30. Percentages are received bytes / complete local 
 | --- | ---: | --- | ---: | --- | --- |
 | node1 | **100.00%** | Pending strict/full hash run | **0.00% — local overlay verified; deployment pending** | Pending | Pending |
 | node2 | **100.00%** | Receipt payload hashes passed; strict loader pending | **0.00% — local overlay verified; deployment pending** | Pending | Pending |
-| node3 | **73.75%** | Pending | **0.00% — local overlay verified; deployment pending** | Pending | Pending |
+| node3 | **78.86%** | Pending | **0.00% — local overlay verified; deployment pending** | Pending | Pending |
 | node4 | **100.00%** | Receipt payload hashes passed; strict loader pending | **0.00% — local overlay verified; deployment pending** | Pending | Pending |
 
 ### M4 — 4-Node Distributed Runtime & Phase A
@@ -126,7 +126,7 @@ These percentages describe individual evidence gates; they are **not averaged** 
 | M3-2.b — Base-bound BF16 MTP overlay format and pack/verify commands | 90% | Finish full suite and independent review |
 | M3-2.c — Real four-node MTP overlay artifacts | 100% | Four overlays generated; each 5,214,447,349 B with exact 31-tensor BF16 equality |
 | M3-2.d — Strict verification CLI | 100% | Approved/published at `80250670` |
-| M3-2.e — Base distribution | 93.44% | Live byte progress; node3 remains incomplete |
+| M3-2.e — Base distribution | 94.72% | Live byte progress; node3 remains incomplete |
 | M3-2.f — Per-node full hash and strict cluster verification | 50% | Node2/node4 base receipt hashes passed; run M2 binary strict verification on all four |
 | M3-2.g — MTP overlay deployment and node verification | 0% | Upload four small overlays; verify base binding, coverage, hashes, and manifests |
 | M3-2.h — Real functional package/execution checks | 0% | Load/read real payloads and pass the real layer/runtime gates |
