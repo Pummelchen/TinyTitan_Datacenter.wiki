@@ -157,7 +157,7 @@ These percentages describe individual evidence gates; they are **not averaged** 
 | M4-3.b — Bounded prefill results and checkpoints | 100% | Resource regressions and capacity-scale budget checks passed locally |
 | M4-3.c — Production embedding/PLE/final-HC/LM-head/global-argmax composition | 90% | Finish integration and review; focused production tests passed 5/5 |
 | M4-3.d — Coordinated abort, cluster barrier, and same-checkpoint recovery | 90% | Complete transport/runner integration and failure-injection review |
-| M4-3.e — Full serial suite and scoped independent re-review | 75% | Obtain terminal full-suite result and resolve every Critical/Important finding |
+| M4-3.e — Full serial suite and scoped independent re-review | 60% | Latest full run: 243 tests, 4 skipped, 1 failure. Fix continuation-prefill position mismatch (actual 1, expected 4), rerun all tests, then complete scoped review |
 | M4-3.f — Real 48-layer 32K prefill/decode parity and recovery | 0% | Match reference and restore every state component on all four nodes |
 | M4-3.g — Real zero-swap Phase A timing ledger | 0% | Measure sustained post-warmup decode and per-node GPU/SSD/comm/memory counters |
 
