@@ -11,7 +11,7 @@
 
 **Target:** Qwen 3.8 Flash Next SSDAI (`4-bit` experts, `16-bit` FP16 PLE, `8-bit` rest) on 4× Mac mini M2 8 GB (`41.48 GiB/node` base disk, `≤ 3.8 GiB/node` zero-swap RAM, `≥ 10.0 tok/s` single-stream decode at 32K).
 
-**Current published source revision:** `main` @ `98eb9843`, including the complete four-node weight-integrity report. All implementation uses `main`; no feature branches or worktrees. Source code, builds, and tests live only in MacBook local project folders. Nodes contain only weights, M2 release binaries, benchmark scripts, and runtime/config files under `~/Downloads/TTDD`. V3 payload records use **16 KiB alignment**, not 4096 bytes. The 2026-12-01 live check confirmed Wi-Fi node access with default route on `en1`.
+**Current published source revision:** `main` @ `e1e3ba00`, including the fail-closed TB4 discovery specification. Automatic-validation source is implemented and undergoing its final full suite. All implementation uses `main`; no feature branches or worktrees. Source code, builds, and tests live only in MacBook local project folders. Nodes contain only weights, M2 release binaries, benchmark scripts, and runtime/config files under `~/Downloads/TTDD`. V3 payload records use **16 KiB alignment**, not 4096 bytes. The 2026-12-01 live check confirmed Wi-Fi node access with default route on `en1`.
 
 **Execution mode:** single-agent work. No agents or recurring timers run. The user explicitly prioritized completing and corruption-checking all weight packages; only the transfer server/upload/verification jobs may run in the background during this task. Earlier full-runtime suites were interrupted and remain unclaimed.
 
@@ -51,7 +51,7 @@ Start at the first incomplete step. Do not start a dependent step while its pred
 | Milestone | Scope | Progress | Gate |
 | --- | --- | --- | --- |
 | **M0 — Foundations** | `Core`, `Package` (`formatVersion = 2`, `SlicedExpertLayout`) | **100% — 2 / 2 Done** | `swift test` 30/30 green (`e61371b8`) |
-| **M1 — Containment & Transport** | Symlink containment, `Transport` BI 2-hop ring, `ssd_bench` fix | **100% — 4 / 4 Done** (`94123afb`) | 4-rank loopback bit-exact (37/37 green); measured NVMe and loaded-ring reports published |
+| **M1 — Containment & Transport** | Symlink containment, `Transport` BI 2-hop ring, `ssd_bench` fix, fail-closed TB4 discovery | **95% — Original 4 / 4 Done; TB4 Hardening In Review** (`94123afb`) | 4-rank loopback bit-exact (37/37 green); measured NVMe and loaded-ring reports published |
 | **M2 — Metal Kernels & Reference** | `MetalBackend` inline Q8, fused 10-expert Q4, GDN/QSA/HC/PLE | **88%** | All 12 composed operators and fixed-FP16 unsharded reference have scoped tests; real SSDAI/TT parity and separate KV8 qualification remain open |
 | **M3 — SSDAI Source & V3 Packer** | Verified SSDAI receipt/50-prompt TT check, `Packer`, distribution and node verification | **93%** | Local base packs and BF16 MTP overlays passed strict/tensor checks. Node1/2/4 match all eight base-file source hashes; node3 base is incomplete. Node-side strict verification, overlay deployment, and functional gates remain |
 | **M4 — 4-Node Runtime (Phase A)** | Global cache, NVMe, `SessionState`, 1-layer gate, 48-layer 32K | **55%** | Production composition, bounded checkpoints, token semantics, and coordinated recovery are implemented locally. A full run found one continuation-position failure; its focused fix passed at `e4021d42`; the full suite after TB4 integration is currently running. No real model gate has run |
@@ -79,6 +79,7 @@ Every task ID links to its specification and acceptance gate in the [Plan V3 Cod
 | **M1-2** | Direct-link TCP socket and 32-byte `WireFrameHeader` | `Transport` | **100%** | **Done** (`94123afb`) | [Details](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-11-29-coding-plan-v3.md#m1-2-direct-link-tcp-socket--wire-framing-transport) |
 | **M1-3** | Uniform bidirectional 2-hop ring collectives | `Transport` | **100%** | **Done** (`94123afb`) | [Details](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-11-29-coding-plan-v3.md#m1-3-uniform-bidirectional-2-hop-ring-collectives-transport) |
 | **M1-4** | Fix cold SSD benchmark; archive full node performance evidence | `benchmark/` | **100%** | **Done** — 2R SSD preferred, qualified ANE ~6.7 TOPS, loaded ring ~16 ms | [Current report](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-11-29-current-node-performance.md) |
+| **M1-5** | Fail-closed Thunderbolt interface, MTU, route, topology, and peer-rank validation | `Transport` | **90%** | **Implemented; Final Full Suite Running:** 14 transport + 1 CLI tests green; live `tb4-check` passed on all four ranks. Publish only after full-suite green and final audit | [Details](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-12-01-tb4-discovery.md) |
 
 ### M2 — Metal Kernels & Unsharded Reference
 
