@@ -283,15 +283,19 @@ M6-1 and M6-2 remain at 0% until release qualification completes. Their physical
     2. **GPU batching (`583 ms/tok` → `~32 ms/tok`):** `DistributedBackend` currently submits ~720 synchronous `MTLCommandBuffer`s/token instead of Plan V3's 2 CBs/layer (`96`/token).
     3. **NVMe overlap (`742 ms/tok` cold → `~70 ms/tok` warm + prefetched):** Overlap `NVMeSliceReader` misses with `CB2a` cached hits + Phase B1 cross-layer predictive prefetch.
     4. **MTP-2/3 speculative decoding:** Required to amortize `96 × 1.45 ms ≈ 139 ms/tok` TB4Net ring latency across 2–3 tokens to exceed `≥ 10.0 tok/s`.
-- **Real 4-Node 48-Layer Correctness Fix & GPU CB Fusion (`f59af3eb`..`84bf6264`):**
+- **Real 4-Node 48-Layer Correctness Fix, GPU CB Fusion & Phase B1/B2 (`f59af3eb`..`b79cd035`):**
   - **GDN Correctness Fixed (`f59af3eb`):** Fixed 3× out-of-bounds GPU read in `gdn_delta_decode` (4 key heads vs 12 value heads) via `repeat_interleave` expansion in `DistributedBackendAttention.performGDN`. Real 4-node 48-layer run on prompt `[100]` now produces the exact reference prefix **`[3709, 5513, 4961, ...]`** and stops cleanly at EOS `248044` with zero `nonFiniteOutput(gdn)` errors.
-  - **GPU Command-Buffer Fusion (`61d65a4c`, `0d99dd7b`, `c6cb0276`, `84bf6264`):**
-    - Fused `gdn.delta + gdn.norm + gdn.out_proj` (3→1 CB), `qsa.score + select + attn + o_proj` (4→1 CB), `hcRead` (3→1 CB), `hcWrite` (2→1 CB), `sharedPartial` (2→1 CB), `attnHCWrite + mlpHCRead + router` (3→1 CB), and `routedQ4 + shared` (2→1 CB), plus preallocated HC/shared scratch `MTLBuffer`s.
-    - Eliminated **588 synchronous `MTLCommandBuffer` round-trips per token** (`1,008 → 336` CBs/token), cutting GPU time from `583 ms/tok` down to **`175–285 ms/tok`** (peaking at **`1.634 tok/s`** warm decode on 19-token run, `3.30 GiB/node` physical footprint).
-  - **Remaining Path to `≥ 10.0 tok/s`:**
-    1. Collapse remaining per-layer GPU CBs (`336 → 96` CBs/token) to reach `~50 ms/tok` GPU.
-    2. Wire Phase B1 cross-layer predictive NVMe prefetch (`PredictivePrefetcher`) and `F_NOCACHE` overlap to cut NVMe stall (`~190 ms/tok → ~30 ms/tok`).
-    3. Wire Phase B2 MTP-2/3 speculative decoding (`MTPBF16Adapter`, `MTPDraftPrimitives`, `MTPK1Transaction`) with the 4 deployed 5.214 GB MTP overlays to amortize `96 × 1.45 ms ≈ 139 ms/tok` TB4Net ring collectives across 2–3 tokens.
+  - **GPU Command-Buffer Fusion (`61d65a4c`, `0d99dd7b`, `c6cb0276`, `84bf6264`, `3e73ea5b`):**
+    - Fused `gdn.delta + gdn.norm + gdn.out_proj`, `qsa.score + select + attn + o_proj`, `hcRead`, `hcWrite`, `sharedPartial`, `attnHCWrite + mlpHCRead + router`, `routedQ4 + shared`, and collapsed all 36 GDN layers into **1 single CB each** (`gdn_prep_qk_decay_beta` + `qkRepeat` + cached `conv1d`/`A_log`/`dt_bias` + preallocated scratch buffers).
+    - Cut GPU time from `583 ms/tok` down to **`198 ms/tok`**, reaching **`668 ms/tok` (`1.50 tok/s` single-token, `1.253 tok/s` average over 16 tokens)** at **`3.61 GiB/node`** (`--cache-capacity 2048`).
+    - Exact 1-token breakdown at step 11: `gdnQsa=188.5ms`, `allReduce=159.3ms` (near 139 ms TB4Net ring floor), `nvme=122.3ms`, `hcRouter=94.9ms`, `moe=46.8ms`, `mlpWrite=22.3ms`, `ple=12.3ms`, `lmHead=7.3ms`, `embed=2.7ms`.
+  - **Phase B1 Predictive NVMe Prefetch (`d0ad19ce`):** Added 16 KiB-aligned `PrefetchStagingPool` (6 slots) and wired asynchronous `F_NOCACHE` cross-layer prefetching for `layer + 1` experts, cutting NVMe stall **41%** (`192 ms/tok → 114 ms/tok`).
+  - **Phase B2 Batched Multi-Token Executor (`b79cd035`):** Added `DistributedBatchExecutor` to execute up to 12 tokens per 48-layer pass using single batched `allReduceFP32` collectives (128 KiB frame capacity) for MTP-K verification and batched prefill.
+  - **Remaining Tasks to Reach `≥ 10.0 decode tok/s` + ANE Prefill:**
+    1. **Remaining GPU CB collapse (`336 → 96` CBs/token):** Fuse `attnHCRead + gdn.fused` into 1 CB, collapse 12 QSA layers into 1 CB each, and fuse `mlpHCWrite` into the next layer's attention CB.
+    2. **Phase B2 MTP-2/3 Speculative Decoding:** Load the 4 deployed 5.214 GB MTP overlays (`~/Downloads/TTDD/models/qwen3.8-flash-next-v3-mtp1-overlay/node{1..4}/`), wire `MTPBF16Adapter` + `MTPDraftPrimitives` + `MTPK1Transaction` into a `K=2..3` draft head, and verify `K+1` tokens in 1 batched pass via `DistributedBatchExecutor` with lossless rejection sampling and `SessionState` rollback.
+    3. **M5-4 ANE Prefill (ported from TinyTitan 6.x):** Port `ANEPrefillAttention*.swift` and Core ML / ANE prefill sidecar from sister repo `TinyTitan` (`Sources/Engines/Qwen38FlashNext/Runtime/Prefill/`) into TTDD's distributed prefill path.
+    4. **Final Qualification Gate:** Sustain `≥ 10.0 decode tok/s` at 32K context, `≤ 3.8 GiB/node` physical footprint, `0` swap, and verified correctness across all 4 nodes.
 - **Larger Open Items Tracked:**
   - **Four-manifest startup validation:** `ProductionRuntime.validateLocalManifestCoverage` validates only the local rank's manifest; remote authoritative extents and declared replicas still require a four-manifest exchange/validation at startup.
   - **Real 1-layer GDN parity blocker:** Re-generate the corrected TT reference capture (removed from MacBook and absent on nodes) to run `ttdd run-layer` on the physical 4-node TB4Net ring.
