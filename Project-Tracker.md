@@ -267,3 +267,16 @@ These percentages describe individual evidence gates; they are **not averaged** 
 ### M6 — Post-Release Tasks
 
 M6-1 and M6-2 remain at 0% until release qualification completes. Their physical installation, measurement, analysis, and go/no-go report gates are all mandatory and currently unstarted.
+
+---
+
+### Code Audit Findings (2026-12-01, `7ec2621e`..`ee80ded1`)
+
+- **Landed & Verified on `node2` (`26/26` tests passing, 0 warnings):**
+  - Added `BoundedStateJournal` with canonical SHA-256 `checkpointID` and `perTokenRollbackCheckpoint: Bool` policy (backward-compatible `Codable`) to eliminate per-token full-state rollback serialization on hot decode (`7ec2621e`).
+  - Wired full 48-layer `ttdd run` CLI (`RunModelCommand.swift`, `main.swift`, `ProductionRuntime.swift`) with symlink-contained `--output`, parent directory creation, and `observeRoutedActivations: false` (`7ec2621e`, `ee80ded1`).
+  - Hardened `DistributedProductionRunner.embedding` against out-of-range tokens / non-divisible vocabularies (removed `Rank(rawValue:)!` force-unwrap) and hardened `DistributedRunnerTransport` (`broadcastFP32`, `allReduceFP32`) against empty-payload `baseAddress!` traps (`ee80ded1`).
+- **Larger Open Items Tracked:**
+  - **Four-manifest startup validation:** `ProductionRuntime.validateLocalManifestCoverage` validates only the local rank's manifest; remote authoritative extents and declared replicas still require a four-manifest exchange/validation at startup.
+  - **Real 1-layer GDN parity blocker:** Re-generate the corrected TT reference capture (removed from MacBook and absent on nodes) to run `ttdd run-layer` on the physical 4-node TB4Net ring.
+  - **Layer-37/38 continuous residual drift:** Resolve the remaining 3/10,240 values exceeding the frozen FP16 parity budget without widening tolerances.
