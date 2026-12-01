@@ -11,9 +11,9 @@
 
 **Target:** Qwen 3.8 Flash Next SSDAI (`4-bit` experts, `16-bit` FP16 PLE, `8-bit` rest) on 4× Mac mini M2 8 GB (`41.48 GiB/node` base disk, `≤ 3.8 GiB/node` zero-swap RAM, `≥ 10.0 tok/s` single-stream decode at 32K).
 
-**Current published source revision:** `main` @ `80250670`; local `main` also contains unpublished runner test commit `e4021d42`. All implementation uses `main`; no feature branches or worktrees. Source code, builds, and tests live only in MacBook local project folders. Nodes contain only weights, M2 release binaries, benchmark scripts, and runtime/config files under `~/Downloads/TTDD`. V3 payload records use **16 KiB alignment**, not 4096 bytes. The 2026-12-01 live check confirmed Wi-Fi node access with default route on `en1`.
+**Current published source revision:** `main` @ `853c4076`, including runner corrections and MTP-overlay pack/verify support. All implementation uses `main`; no feature branches or worktrees. Source code, builds, and tests live only in MacBook local project folders. Nodes contain only weights, M2 release binaries, benchmark scripts, and runtime/config files under `~/Downloads/TTDD`. V3 payload records use **16 KiB alignment**, not 4096 bytes. The 2026-12-01 live check confirmed Wi-Fi node access with default route on `en1`.
 
-**Execution mode:** foreground-only, one task at a time in this session. All background agents/processes and recurring timers are stopped. Partial model transfers are preserved and resumable, but no transfer currently runs.
+**Execution mode:** single-agent work. No agents or recurring timers run. The user explicitly prioritized completing and corruption-checking all weight packages; only the transfer server/upload/verification jobs may run in the background during this task. Earlier full-runtime suites were interrupted and remain unclaimed.
 
 **Percentage method:** percentages estimate completed implementation and acceptance gates, not elapsed time. Transferred bytes, synthetic tests, or local packing alone never establish real model correctness or throughput. A task reaches **100%** only when its complete gate is green.
 
