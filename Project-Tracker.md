@@ -11,7 +11,7 @@
 
 **Target:** Qwen 3.8 Flash Next SSDAI (`4-bit` experts, `16-bit` FP16 PLE, `8-bit` rest) on 4× Mac mini M2 8 GB (`41.48 GiB/node` base disk, `≤ 3.8 GiB/node` zero-swap RAM, `≥ 10.0 tok/s` single-stream decode at 32K).
 
-**Current published source revision:** `main` @ `81585766`, including the normalized FP16 comparator, strict TT capture adapter, TTDD normalized capture sidecar, bounded per-position logits, greedy reference decode, `ttdd compare` CLI, native TB4Net source import, and the common ring frame-channel contract. The complete suite on the published TB4Net/parity tree passed 334 tests, 4 skipped, 0 failures, 0 warnings. All implementation uses `main`; no feature branches or worktrees. Source code and builds live only in MacBook local project folders, but test/inference/capture/benchmark binaries execute only on nodes. Nodes contain only weights, native binaries/test bundles, benchmark scripts, and runtime/config files under `~/Downloads/TTDD`. V3 payload records use **16 KiB alignment**, not 4096 bytes.
+**Current published source revision:** `main` @ `f79a9456`, including the normalized FP16 comparator, strict TT capture adapter, TTDD normalized capture sidecar, bounded per-position logits, greedy reference decode, `ttdd compare` CLI, native TB4Net source import, and the common ring frame-channel contract. The complete suite on the published TB4Net/parity tree passed 334 tests, 4 skipped, 0 failures, 0 warnings. All implementation uses `main`; no feature branches or worktrees. Source code and builds live only in MacBook local project folders, but test/inference/capture/benchmark binaries execute only on nodes. Nodes contain only weights, native binaries/test bundles, benchmark scripts, and runtime/config files under `~/Downloads/TTDD`. V3 payload records use **16 KiB alignment**, not 4096 bytes.
 
 **Execution mode:** work stays on `main`. The main session coordinates at most two user-authorized agents on disjoint file sets; each may run one bounded background task. No recurring timers run. All base and BF16 overlay transfers are complete and source-hash verified; current work is TB4Net node qualification. Real FP16 raw-projection diagnostics are paused because the previous MacBook execution path is no longer permitted; a node-compatible reference method is required.
 
@@ -184,7 +184,7 @@ These percentages describe individual evidence gates; they are **not averaged** 
 | --- | --- | --- |
 | M4-1.a — Synchronized expert cache and NVMe/session foundations | 100% | Preserve existing tested contracts |
 | M4-1.b — Bounded nonduplicated checkpoint representation | 95% | Finish integration; capacity-scale synthetic checkpoint measured 11,959,198 B |
-| M4-1.c — Transactional restore, malformed-state, identity, and cache-domain validation | 85% | Resolve remaining RED/compile issues and review cross-component invariants |
+| M4-1.c — Transactional restore, malformed-state, identity, and cache-domain validation | 95% | Node Runtime rollback/retry and state tests pass; capture-only path portability was corrected and all 23 affected cases pass. Cross-component real-model invariants remain |
 | M4-1.d — Real 32K footprint and zero-swap measurement | 0% | Demonstrate ≤3.8 GiB/node and zero swap under the real workload |
 
 ### M4-2 — Real One-Layer Hybrid Gate
@@ -203,7 +203,7 @@ These percentages describe individual evidence gates; they are **not averaged** 
 | M4-3.b — Bounded prefill results and checkpoints | 100% | Resource regressions and capacity-scale budget checks passed locally |
 | M4-3.c — Production embedding/PLE/final-HC/LM-head/global-argmax composition | 90% | Finish integration and review; focused production tests passed 5/5 |
 | M4-3.d — Coordinated abort, cluster barrier, and same-checkpoint recovery | 90% | Complete transport/runner integration and failure-injection review |
-| M4-3.e — Full serial suite and scoped independent re-review | 60% | Complete: continuation correction and TB4 integration passed the final full suite (268 tests/4 skipped/0 failures/0 warnings); final diff review found no remaining blocker |
+| M4-3.e — Full serial suite and scoped independent re-review | 90% | TB4Net/parity tree passed 334 tests/4 skipped locally before the node-only rule. On nodes, all 173 Runtime cases have passing evidence after portable capture reruns; Core/Metal/Package/Packer/Transport and current TB4Net focused bundles pass. No single latest full-suite invocation yet |
 | M4-3.f — Real 48-layer 32K prefill/decode parity and recovery | 0% | Match reference and restore every state component on all four nodes |
 | M4-3.g — Real zero-swap Phase A timing ledger | 0% | Measure sustained post-warmup decode and per-node GPU/SSD/comm/memory counters |
 
