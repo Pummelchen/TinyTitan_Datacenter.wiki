@@ -1,5 +1,7 @@
 # TTDD Plan V3 — Milestone & Task Tracker
 
+**2026-12-02 reference capture update** — `main` [4d59287e](https://github.com/Pummelchen/TinyTitan_Datacenter/commit/4d59287e) adds `ttdd reference --capture-stream` and tensor-bearing TT/JSONL comparison. FP32 lost precision on 12 of the 16 PLE row IDs for the frozen input token 100. New captures retain exact UInt32 decisions at every position. Node3 passed 39 capture and option tests and a CLI JSON/JSONL comparison. The repeated real 32K parity and separate KV8 gates remain open.
+
 ## Quick Orientation (Start Here)
 
 | Document | Purpose |
@@ -168,9 +170,9 @@ These percentages describe individual evidence gates; they are **not averaged** 
 | M2-3.b — Correct unsharded token semantics and bounded transactional prefill | 90% | Integrate embedding fix and prove the full runner suite remains green |
 | M2-3.c — TT capture instrumentation and fail-closed manifests | 95% | Capture fixes passed re-review; identity-file byte accounting is a deferred minor |
 | M2-3.d — Common raw-ID comparator, probe positions, and predeclared tolerances | 100% | Published at `6fbaadfa`: strict TT adapter, normalized TTDD capture/decode, bounded probe logits, exact discrete decisions, and 292-test/4-skipped full suite |
-| M2-3.e — Real same-source FP16 prefill/decode parity | 30% | One-token smoke matches IDs `3709,5513`; TT supplies corrected row-aligned prefill probes and raw FP32 gate/up artifacts. Raw FP32 router selection and gate/up comparison wiring are published and covered by the full 334-test suite. New local capture execution is prohibited; design a permitted node-only reference method, resolve layer-37/38 drift, finish bounded 32K streaming, then repeat twice through 32K |
+| M2-3.e — Real same-source FP16 prefill/decode parity | 30% | Bounded per-position generation, tensor-bearing TT stream comparison and exact integer PLE row capture are published at `4d59287e` and passed 39 focused node3 tests. Repeat real TT and TTDD captures on permitted hardware, resolve continuous drift through layers 37–38, and qualify through 32K. |
 | M2-3.f — Separate TTDD KV8 qualification | 0% | Prove affine KV8 reconstruction, parity, tokens, memory, and no near-tie exceptions |
-| M2-3.g — Corrected reference capture availability on permitted hardware | 0% | Restore the corrected TT capture with contiguous entries and required tensors, or produce it through an authorized node-only method. Current MacBook/local capture directory is gone; no node copy exists |
+| M2-3.g — Corrected reference capture availability on permitted hardware | 0% | The pinned TT loader requires one 5,259,326,720-byte Metal buffer for the verified SSDAI. The M2 node limit is 4 GiB. Restore the corrected capture or validate a tensor-window TT loader and same-source I/O on a node. |
 
 ### M3-2 — Package Distribution and Verification
 
