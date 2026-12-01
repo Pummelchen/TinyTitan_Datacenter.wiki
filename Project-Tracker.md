@@ -283,6 +283,15 @@ M6-1 and M6-2 remain at 0% until release qualification completes. Their physical
     2. **GPU batching (`583 ms/tok` → `~32 ms/tok`):** `DistributedBackend` currently submits ~720 synchronous `MTLCommandBuffer`s/token instead of Plan V3's 2 CBs/layer (`96`/token).
     3. **NVMe overlap (`742 ms/tok` cold → `~70 ms/tok` warm + prefetched):** Overlap `NVMeSliceReader` misses with `CB2a` cached hits + Phase B1 cross-layer predictive prefetch.
     4. **MTP-2/3 speculative decoding:** Required to amortize `96 × 1.45 ms ≈ 139 ms/tok` TB4Net ring latency across 2–3 tokens to exceed `≥ 10.0 tok/s`.
+- **Real 4-Node 48-Layer Correctness Fix & GPU CB Fusion (`f59af3eb`..`84bf6264`):**
+  - **GDN Correctness Fixed (`f59af3eb`):** Fixed 3× out-of-bounds GPU read in `gdn_delta_decode` (4 key heads vs 12 value heads) via `repeat_interleave` expansion in `DistributedBackendAttention.performGDN`. Real 4-node 48-layer run on prompt `[100]` now produces the exact reference prefix **`[3709, 5513, 4961, ...]`** and stops cleanly at EOS `248044` with zero `nonFiniteOutput(gdn)` errors.
+  - **GPU Command-Buffer Fusion (`61d65a4c`, `0d99dd7b`, `c6cb0276`, `84bf6264`):**
+    - Fused `gdn.delta + gdn.norm + gdn.out_proj` (3→1 CB), `qsa.score + select + attn + o_proj` (4→1 CB), `hcRead` (3→1 CB), `hcWrite` (2→1 CB), `sharedPartial` (2→1 CB), `attnHCWrite + mlpHCRead + router` (3→1 CB), and `routedQ4 + shared` (2→1 CB), plus preallocated HC/shared scratch `MTLBuffer`s.
+    - Eliminated **588 synchronous `MTLCommandBuffer` round-trips per token** (`1,008 → 336` CBs/token), cutting GPU time from `583 ms/tok` down to **`175–285 ms/tok`** (peaking at **`1.634 tok/s`** warm decode on 19-token run, `3.30 GiB/node` physical footprint).
+  - **Remaining Path to `≥ 10.0 tok/s`:**
+    1. Collapse remaining per-layer GPU CBs (`336 → 96` CBs/token) to reach `~50 ms/tok` GPU.
+    2. Wire Phase B1 cross-layer predictive NVMe prefetch (`PredictivePrefetcher`) and `F_NOCACHE` overlap to cut NVMe stall (`~190 ms/tok → ~30 ms/tok`).
+    3. Wire Phase B2 MTP-2/3 speculative decoding (`MTPBF16Adapter`, `MTPDraftPrimitives`, `MTPK1Transaction`) with the 4 deployed 5.214 GB MTP overlays to amortize `96 × 1.45 ms ≈ 139 ms/tok` TB4Net ring collectives across 2–3 tokens.
 - **Larger Open Items Tracked:**
   - **Four-manifest startup validation:** `ProductionRuntime.validateLocalManifestCoverage` validates only the local rank's manifest; remote authoritative extents and declared replicas still require a four-manifest exchange/validation at startup.
   - **Real 1-layer GDN parity blocker:** Re-generate the corrected TT reference capture (removed from MacBook and absent on nodes) to run `ttdd run-layer` on the physical 4-node TB4Net ring.
