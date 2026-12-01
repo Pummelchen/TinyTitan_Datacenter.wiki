@@ -14,7 +14,7 @@ Every node participates in every layer on the confirmed SSDAI source layout (`4-
 - **Mandatory Fused 10-Expert Metal Q4 GEMV + Metal-Native Packing:** Evaluates all 10 active local slices in one Metal grid (`70.94 GiB/s`, `~4.6 ms/tok` vs `8.54 ms` whole-expert straggler) with row-interleaved `gate`+`up` and inline group-64 `weight+scale+bias` tiles.
 - **Uniform `10 KiB` Bidirectional 2-Hop Ring Protocol:** Eliminates all sparse-slot expert exchange and rotating-reducer logic. Every layer executes **two identical `10 KiB` FP32 bidirectional 2-hop all-reduces** (one for GDN/QSA block output with local per-head `[128]` GDN RMSNorm; one for fused routed+shared MoE block output), totaling **`~16.8 ms/token`** loaded across 99 tiny collectives.
 - **PLE, HC, QSA, Embedding, LM Head:** Four PLE heads/node (`5 KiB` BI 2-hop gather), replicated HC mixers (`1/HC` pre-folded), QSA 6 query heads/node + pairwise KV + pooled-only indexer (drops raw keys on finalized 4-token blocks, −96 MiB), on-demand SSD `embed_tokens` (−161 MiB), and sharded 8-bit `lm_head` (`1.76 ms`).
-- **Footprint:** **≤ 4.0 GiB/node** zero-swap physical footprint on 8 GB macOS 27.2.1.
+- **Footprint:** **≤ 4.0 GB/node** zero-swap physical footprint on 8 GB macOS 27.2.1.
 
 Read the complete [V3 architecture design](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-11-29-distributed-engine-design-v3.md) and [V3 reshaping benchmarks](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-11-29-plan-v3-reshaping-benchmarks.md).
 
