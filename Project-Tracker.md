@@ -11,19 +11,19 @@
 
 **Target:** Qwen 3.8 Flash Next SSDAI (`4-bit` experts, `16-bit` FP16 PLE, `8-bit` rest) on 4× Mac mini M2 8 GB (`41.48 GiB/node` base disk, `≤ 3.8 GiB/node` zero-swap RAM, `≥ 10.0 tok/s` single-stream decode at 32K).
 
-**Current published source revision:** `main` @ `2b89199b`, including the normalized FP16 comparator, strict TT capture adapter, TTDD normalized capture sidecar, bounded per-position logits, greedy reference decode, and `ttdd compare` CLI. Final suite: 298 tests, 4 skipped, 0 failures, 0 warnings. All implementation uses `main`; no feature branches or worktrees. Source code, builds, and tests live only in MacBook local project folders. Nodes contain only weights, M2 release binaries, benchmark scripts, and runtime/config files under `~/Downloads/TTDD`. V3 payload records use **16 KiB alignment**, not 4096 bytes. The 2026-12-01 live check confirmed Wi-Fi node access with default route on `en1`.
+**Current published source revision:** `main` @ `60d305c0`, including the normalized FP16 comparator, strict TT capture adapter, TTDD normalized capture sidecar, bounded per-position logits, greedy reference decode, `ttdd compare` CLI, native TB4Net source import, and the common ring frame-channel contract. The last complete suite passed 306 tests, 4 skipped, 0 failures, 0 warnings at `102ccb31`; current uncommitted parity and channel work has not yet passed another full suite. All implementation uses `main`; no feature branches or worktrees. Source code, builds, and tests live only in MacBook local project folders. Nodes contain only weights, M2 release binaries, benchmark scripts, and runtime/config files under `~/Downloads/TTDD`. V3 payload records use **16 KiB alignment**, not 4096 bytes.
 
-**Execution mode:** work stays on `main`. The main session may use one background task; two explicitly user-authorized, non-overlapping read-only audit agents may each use one. No recurring timers run. All base and BF16 overlay transfers are complete and source-hash verified; current work is the real FP16 reference/parity path.
+**Execution mode:** work stays on `main`. The main session coordinates at most two user-authorized agents on disjoint file sets; each may run one bounded background task. No recurring timers run. All base and BF16 overlay transfers are complete and source-hash verified; current work is TB4Net integration plus real FP16 reference/parity diagnostics.
 
-**External transport input:** the user is developing a UDP-based, no-data-loss transport because TCP was observed to be bandwidth-limited. The user must provide the published measurements/results before TTDD can evaluate or integrate it. No UDP implementation, correctness evidence, or bandwidth claim exists in TTDD yet; current fail-closed TB4/TCP transport remains unchanged.
+**TB4Net transport decision:** TB4Net is TTDD's sole intended production transport. Its complete source snapshot, MIT license, upstream revision, 18-file SHA-256 inventory, native targets, and shared frame-channel contract are published at `858e2596` and `60d305c0`. The vendored TB4Net core must remain unchanged. The in-memory bidirectional message adapter, fail-closed production wiring, four-node qualification, and legacy TCP removal are in progress; no distributed model run or TB4Net performance claim exists yet.
 
 **Percentage method:** percentages estimate completed implementation and acceptance gates, not elapsed time. Transferred bytes, synthetic tests, or local packing alone never establish real model correctness or throughput. A task reaches **100%** only when its complete gate is green.
 
 ---
 
-## Next Execution Sequence — Foreground Only
+## Next Execution Sequence
 
-Start at the first incomplete step. Do not start a dependent step while its predecessor is red, unreviewed, or unverified. No background agents, cron jobs, or parallel upload writers.
+Start at the first incomplete step. Do not start a dependent step while its predecessor is red, unreviewed, or unverified. Only the explicitly parallel FP16-diagnostics and TB4Net-adapter work may overlap; they own disjoint files. No cron jobs or parallel upload writers.
 
 | Order | Task / sub-tasks in required order | Current state | Completion evidence before continuing |
 | ---: | --- | --- | --- |
@@ -35,16 +35,17 @@ Start at the first incomplete step. Do not start a dependent step while its pred
 | **6** | **Deploy and verify MTP overlays:** copy each 5.214 GB overlay to its rank, then verify base binding, coverage, hashes, and all four overlay manifests | Complete: every overlay is deployed and all four source-file hashes match on every node | Every node reports its correct overlay and common base identity; no base payload is duplicated |
 | **7** | **Run functional package checks:** open real payloads, read representative dense/PLE/routed/overlay ranges, and exercise package-backed backend initialization | Only transfer/hash evidence exists | All required tensors/payloads load and real functional smoke checks pass on every node |
 | **8** | **Implement the FP16 comparator:** common raw IDs, probe positions, bounded per-position records/digests, predeclared tolerances, and fail-closed schema checks | Comparator, strict TT capture adapter, normalized TTDD sidecar, bounded per-position logits, and greedy decode loop are implemented | Comparator synthetic RED/GREEN tests and full suites pass |
-| **9** | **Capture and compare real FP16 references:** run TT and TTDD twice on the 24 GB MacBook with identical raw IDs; fix root causes rather than widening tolerances | One-token real smoke captures match generated IDs `3709,5513` after GDN/Q8 corrections; layers 37/38 still exceed continuous budgets. TT `545b80ca` fixes the layer-3/final-layer probe drain, and the fresh full-common-surface comparison reaches layer 37 without diagnostic omissions | Deterministic repeated captures; exact routes/QSA/PLE/tokens and continuous budgets pass through 32K |
-| **10** | **Qualify KV8 separately:** prove affine group-64 reconstruction, output/token equivalence, and memory savings against TTDD FP16 | Not started | No discrete/token divergence; reconstruction and memory budgets pass |
-| **11** | **Run the real distributed one-layer gate:** GDN + QSA with sliced MoE, two ring reductions, and loaded timing | Implementation exists; no real layer run | Parity passes and slowest-node p50/p95/p99 ledgers are published |
-| **12** | **Run the full 48-layer Phase A gate:** 32K prefill/decode, checkpoint/restore, coordinated abort/recovery, zero swap, and sustained timing | No real 48-layer run exists | Correct outputs/recovery on four nodes, ≤3.8 GiB/node, zero swap, and measured decode tok/s |
-| **13** | **Expose the OpenAI-compatible service:** implement readiness-gated model/chat/completions/streaming/error behavior on the cluster endpoint | Not started | Endpoint integration suite and real client requests pass without starting a degraded cluster |
-| **14** | **Implement required ANE prefill:** graph partition design, Core ML artifacts/runtime, proven ANE placement, parity, determinism, and loaded 32K memory/latency | Required but not implemented | Every prefill graph is proven on ANE; no fallback; all correctness/memory gates pass |
-| **15** | **Optimize Phase A/B:** wire predictive prefetch, prove output invariance, then real MTP K=1 before K=2–3; require lossless acceptance | Prefetch core and MTP primitives exist; no real execution | Sustained ≥10 tok/s at 32K with correctness and zero-swap gates green in the same configuration |
-| **16** | **Approach physical limits with controlled experiments:** profile hotspots, then paired release benchmarks for memory/layout/concurrency/GPU/ANE and experimental compiler profiles | M2 policy exists; no optimization result yet | Retain only reproducible end-to-end wins above the noise floor; publish per-round deltas and tradeoffs |
-| **17** | **Perform authorized cleanup:** delete obsolete local packed outputs and original MTP only after every node passes all required gates | Cleanup is deliberately blocked | Verified four-node base+overlay installation is self-sufficient; report freed space and retained reference sources |
-| **18** | **Post-release M6:** LAN control-plane offload and 8-node scaling investigation | Planned | Measured reports and go/no-go decisions |
+| **9** | **Complete the TB4Net adapter and replace legacy TCP:** real in-memory bidirectional messages, loss/reordering/duplicate recovery, timeout/abort, fail-closed TB4 wiring, then delete old TCP | Source import and shared contract are published; message-channel implementation is active | Focused and full suites green; no silent route/backend fallback; legacy TCP removed; four-node correctness and performance report |
+| **10** | **Capture and compare real FP16 references:** run TT and TTDD twice on the 24 GB MacBook with identical raw IDs; fix root causes rather than widening tolerances | Generated IDs `3709,5513` match; layers 37/38 exceed continuous budgets. Raw FP32 gate/up comparison wiring is implemented and focused tests pass; full suite and real comparison remain | Deterministic repeated captures; exact routes/QSA/PLE/tokens and continuous budgets pass through 32K |
+| **11** | **Qualify KV8 separately:** prove affine group-64 reconstruction, output/token equivalence, and memory savings against TTDD FP16 | Not started | No discrete/token divergence; reconstruction and memory budgets pass |
+| **12** | **Run the real distributed one-layer gate:** GDN + QSA with sliced MoE, two TB4Net ring reductions, and loaded timing | Implementation exists; no real layer run | Parity passes and slowest-node p50/p95/p99 ledgers are published |
+| **13** | **Run the full 48-layer Phase A gate:** 32K prefill/decode, checkpoint/restore, coordinated abort/recovery, zero swap, and sustained timing | No real 48-layer run exists | Correct outputs/recovery on four nodes, ≤3.8 GiB/node, zero swap, and measured decode tok/s |
+| **14** | **Expose the OpenAI-compatible service:** implement readiness-gated model/chat/completions/streaming/error behavior on the cluster endpoint | Not started | Endpoint integration suite and real client requests pass without starting a degraded cluster |
+| **15** | **Implement required ANE prefill:** graph partition design, Core ML artifacts/runtime, proven ANE placement, parity, determinism, and loaded 32K memory/latency | Required but not implemented | Every prefill graph is proven on ANE; no fallback; all correctness/memory gates pass |
+| **16** | **Optimize Phase A/B:** wire predictive prefetch, prove output invariance, then real MTP K=1 before K=2–3; require lossless acceptance | Prefetch core and MTP primitives exist; no real execution | Sustained ≥10 tok/s at 32K with correctness and zero-swap gates green in the same configuration |
+| **17** | **Approach physical limits with controlled experiments:** profile hotspots, then paired release benchmarks for memory/layout/concurrency/GPU/ANE and experimental compiler profiles | M2 policy exists; no optimization result yet | Retain only reproducible end-to-end wins above the noise floor; publish per-round deltas and tradeoffs |
+| **18** | **Perform authorized cleanup:** delete obsolete local packed outputs and original MTP only after every node passes all required gates | Cleanup is deliberately blocked | Verified four-node base+overlay installation is self-sufficient; report freed space and retained reference sources |
+| **19** | **Post-release M6:** LAN control-plane offload and 8-node scaling investigation | Planned | Measured reports and go/no-go decisions |
 
 ---
 
@@ -53,7 +54,7 @@ Start at the first incomplete step. Do not start a dependent step while its pred
 | Milestone | Scope | Progress | Gate |
 | --- | --- | --- | --- |
 | **M0 — Foundations** | `Core`, `Package` (`formatVersion = 2`, `SlicedExpertLayout`) | **100% — 2 / 2 Done** | `swift test` 30/30 green (`e61371b8`) |
-| **M1 — Containment & Transport** | Symlink containment, `Transport` BI 2-hop ring, `ssd_bench` fix, fail-closed TB4 discovery | **100% — Complete** (`0b738f81`) | 4-rank loopback bit-exact (37/37 green); measured NVMe and loaded-ring reports published |
+| **M1 — Containment & Transport** | Symlink containment, TB4Net BI 2-hop ring, `ssd_bench` fix, fail-closed TB4 discovery | **80%** | Existing TCP loopback and discovery gates passed; TB4Net import/frame contract are green, but message adapter, production wiring, legacy TCP removal, and four-node qualification remain |
 | **M2 — Metal Kernels & Reference** | `MetalBackend` inline Q8, fused 10-expert Q4, GDN/QSA/HC/PLE | **92%** | All 12 composed operators and fixed-FP16 unsharded reference have scoped tests; real SSDAI/TT parity and separate KV8 qualification remain open |
 | **M3 — SSDAI Source & V3 Packer** | Verified SSDAI receipt/50-prompt TT check, `Packer`, distribution and node verification | **95%** | All four nodes match all eight base-file and four overlay-file source hashes; strict cluster and base-bound identities pass. Real functional execution and authorized cleanup remain |
 | **M4 — 4-Node Runtime (Phase A)** | Global cache, NVMe, `SessionState`, 1-layer gate, 48-layer 32K | **55%** | Production composition, bounded checkpoints, token semantics, and coordinated recovery are implemented locally. A full run found one continuation-position failure; the final full suite after TB4 integration passed 268 tests/4 skipped/0 failures. Real model gates remain open |
@@ -78,8 +79,10 @@ Every task ID links to its specification and acceptance gate in the [Plan V3 Cod
 | ID | Task | Target | Progress | Status | Spec & Gate |
 | --- | --- | --- | --- | --- | --- |
 | **M1-1** | Symlink-safe path containment under node root | `Package` | **100%** | **Done** (`94123afb`) | [Details](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-11-29-coding-plan-v3.md#m1-1-symlink-safe-path-containment-package) |
-| **M1-2** | Direct-link TCP socket and 32-byte `WireFrameHeader` | `Transport` | **100%** | **Done** (`94123afb`) | [Details](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-11-29-coding-plan-v3.md#m1-2-direct-link-tcp-socket--wire-framing-transport) |
-| **M1-3** | Uniform bidirectional 2-hop ring collectives | `Transport` | **100%** | **Done** (`94123afb`) | [Details](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-11-29-coding-plan-v3.md#m1-3-uniform-bidirectional-2-hop-ring-collectives-transport) |
+| **M1-2** | TB4Net direct-link message channel and 32-byte `WireFrameHeader` | `Transport`, `TB4Net` | **40%** | **In Progress:** source import and shared channel contract are green; real in-memory UDP/FEC/ARQ framing, timeout/abort, and loss/reordering tests remain | [Details](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-12-01-tb4net-import-plan.md) |
+| **M1-2a** | TB4Net source import and native build | `Vendor/`, `TB4Net`, `TB4NetC` | **100%** | **Done** (`858e2596`): 18 source hashes verified, native target builds with zero warnings | [Design](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-12-01-tb4net-import-design.md) |
+| **M1-2b** | Shared frame-channel abstraction | `Transport` | **100%** | **Done** (`60d305c0`): exact send/receive/close signatures; all transport tests pass | [Plan](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-12-01-tb4net-import-plan.md) |
+| **M1-3** | Uniform bidirectional 2-hop TB4Net ring collectives | `Transport`, `TB4Net` | **60%** | **In Progress:** existing collective semantics and frame validation pass on the abstract contract; production TB4Net composition and real ring qualification remain | [Details](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-12-01-tb4net-import-plan.md) |
 | **M1-4** | Fix cold SSD benchmark; archive full node performance evidence | `benchmark/` | **100%** | **Done** — 2R SSD preferred, qualified ANE ~6.7 TOPS, loaded ring ~16 ms | [Current report](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-11-29-current-node-performance.md) |
 | **M1-5** | Fail-closed Thunderbolt interface, MTU, route, topology, and peer-rank validation | `Transport` | **100%** | **Done** (`0b738f81`): automatic production validation and peer-rank checks; full suite 268 tests/4 skipped/0 failures/0 warnings; live `tb4-check` passed on all four ranks | [Details](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-12-01-tb4-discovery.md) |
 
@@ -137,7 +140,17 @@ Stopped-transfer snapshot, 2026-12-01. Percentages are received bytes / complete
 
 ## Gate-Level Subtask Breakdown
 
-These percentages describe individual evidence gates; they are **not averaged** into task completion. Every mandatory gate must reach 100%. M0/M1 are already complete at their specified gates; the tables below expand all remaining work.
+These percentages describe individual evidence gates; they are **not averaged** into task completion. Every mandatory gate must reach 100%. M0 is complete; M1 has reopened only for the explicitly requested TB4Net replacement.
+
+### M1-2 / M1-3 — TB4Net Production Transport
+
+| Subtask | Progress | Required to close |
+| --- | --- | --- |
+| M1-T1 — Source, license, provenance, and native build | 100% | Completed at `858e2596`; no generated binaries or core changes |
+| M1-T2 — Shared exact frame-channel contract | 100% | Completed at `60d305c0`; transport tests green |
+| M1-T3 — Bounded bidirectional in-memory message channel | 10% | Exact frame bytes under loss/reordering/duplicates; timeout/abort/close and malformed-input gates |
+| M1-T4 — Fail-closed TB4Net production wiring and legacy TCP removal | 0% | Preserve discovery/digest/sender/layer/sequence checks; remove old TCP after replacement tests pass |
+| M1-T5 — Four-node readiness, correctness, and release performance | 0% | Direct/two-hop payload hashes, clean recovery, unchanged default route, and representative collective ledgers |
 
 ### M2-3 — Reference, FP16 Parity, and KV8
 
@@ -147,7 +160,7 @@ These percentages describe individual evidence gates; they are **not averaged** 
 | M2-3.b — Correct unsharded token semantics and bounded transactional prefill | 90% | Integrate embedding fix and prove the full runner suite remains green |
 | M2-3.c — TT capture instrumentation and fail-closed manifests | 95% | Capture fixes passed re-review; identity-file byte accounting is a deferred minor |
 | M2-3.d — Common raw-ID comparator, probe positions, and predeclared tolerances | 100% | Published at `6fbaadfa`: strict TT adapter, normalized TTDD capture/decode, bounded probe logits, exact discrete decisions, and 292-test/4-skipped full suite |
-| M2-3.e — Real same-source FP16 prefill/decode parity | 25% | One-token smoke matches IDs `3709,5513`; TT `545b80ca` fixes the probe drain. TT `b416572f` now supplies row-aligned prefill probes; a four-position pair reaches layer 37 with complete coverage. Resolve continuous drift and finish bounded 32K streaming, then repeat twice through 32K |
+| M2-3.e — Real same-source FP16 prefill/decode parity | 30% | One-token smoke matches IDs `3709,5513`; TT supplies corrected row-aligned prefill probes and raw FP32 gate/up artifacts. Raw FP32 router selection and gate/up comparison wiring are implemented with focused green tests but await a full suite and real capture comparison. Resolve layer-37/38 drift, finish bounded 32K streaming, then repeat twice through 32K |
 | M2-3.f — Separate TTDD KV8 qualification | 0% | Prove affine KV8 reconstruction, parity, tokens, memory, and no near-tie exceptions |
 
 ### M3-2 — Package Distribution and Verification
