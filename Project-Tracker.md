@@ -53,7 +53,7 @@ Start at the first incomplete step. Do not start a dependent step while its pred
 | **M0 — Foundations** | `Core`, `Package` (`formatVersion = 2`, `SlicedExpertLayout`) | **100% — 2 / 2 Done** | `swift test` 30/30 green (`e61371b8`) |
 | **M1 — Containment & Transport** | Symlink containment, `Transport` BI 2-hop ring, `ssd_bench` fix | **100% — 4 / 4 Done** (`94123afb`) | 4-rank loopback bit-exact (37/37 green); measured NVMe and loaded-ring reports published |
 | **M2 — Metal Kernels & Reference** | `MetalBackend` inline Q8, fused 10-expert Q4, GDN/QSA/HC/PLE | **88%** | All 12 composed operators and fixed-FP16 unsharded reference have scoped tests; real SSDAI/TT parity and separate KV8 qualification remain open |
-| **M3 — SSDAI Source & V3 Packer** | Verified SSDAI receipt/50-prompt TT check, `Packer`, distribution and node verification | **80%** | Local base packs and BF16 MTP overlays passed strict/tensor checks. Node2/node4 base receipt hashes match; node1 base is full-size but unverified; node3 base is incomplete. Node-side strict verification, overlay deployment, and functional gates remain |
+| **M3 — SSDAI Source & V3 Packer** | Verified SSDAI receipt/50-prompt TT check, `Packer`, distribution and node verification | **80%** | Local base packs and BF16 MTP overlays passed strict/tensor checks. Node1/2/4 match all eight base-file source hashes; node3 base is incomplete. Node-side strict verification, overlay deployment, and functional gates remain |
 | **M4 — 4-Node Runtime (Phase A)** | Global cache, NVMe, `SessionState`, 1-layer gate, 48-layer 32K | **55%** | Production composition, bounded checkpoints, token semantics, and coordinated recovery are implemented locally. A full run found one continuation-position failure; its focused fix passed at `e4021d42`, but the replacement full suite was interrupted. No real model gate has run |
 | **M5 — CLI, OpenAI API, ANE Prefill, Phase B & 10+ tok/s Gate** | `CLI`, runtime/service wiring, ANE prefill, predictive prefetch, MTP, release qualification | **34%** | Packing/info/Metal checks and prefetch/MTP primitives exist; verify/run/serve commands, ANE prefill, real wiring, endpoint qualification, and sustained throughput remain |
 | **M6 — Post-Release & Cluster Scaling** | Dedicated switch LAN control plane, 8-node scaling study | **0% — Planned** | Starts after release qualification |
@@ -101,10 +101,10 @@ Stopped-transfer snapshot, 2026-12-01. Percentages are received bytes / complete
 
 | Node | Base Transfer | Base SHA-256 | MTP Transfer | MTP SHA-256 | Functional Gate |
 | --- | ---: | --- | ---: | --- | --- |
-| node1 | **100.00%** | Pending strict/full hash run | **0.00% — local overlay verified; deployment pending** | Pending | Pending |
-| node2 | **100.00%** | Receipt payload hashes passed; strict loader pending | **0.00% — local overlay verified; deployment pending** | Pending | Pending |
+| node1 | **100.00%** | All 8 files match source SHA-256; local cluster verification passed | **0.00% — local overlay verified; deployment pending** | Pending | Pending |
+| node2 | **100.00%** | All 8 files match source SHA-256; local cluster verification passed | **0.00% — local overlay verified; deployment pending** | Pending | Pending |
 | node3 | **87.15%** | Pending | **0.00% — local overlay verified; deployment pending** | Pending | Pending |
-| node4 | **100.00%** | Receipt payload hashes passed; strict loader pending | **0.00% — local overlay verified; deployment pending** | Pending | Pending |
+| node4 | **100.00%** | All 8 files match source SHA-256; local cluster verification passed | **0.00% — local overlay verified; deployment pending** | Pending | Pending |
 
 ### M4 — 4-Node Distributed Runtime & Phase A
 
@@ -156,7 +156,7 @@ These percentages describe individual evidence gates; they are **not averaged** 
 | M3-2.c — Real four-node MTP overlay artifacts | 100% | Four overlays generated; each 5,214,447,349 B with exact 31-tensor BF16 equality |
 | M3-2.d — Strict verification CLI | 100% | Approved/published at `80250670` |
 | M3-2.e — Base distribution | 96.79% | Stopped/resumable snapshot; node3 is 87.15% and remains incomplete |
-| M3-2.f — Per-node full hash and strict cluster verification | 50% | Node2/node4 base receipt hashes passed; run M2 binary strict verification on all four |
+| M3-2.f — Per-node full hash and strict cluster verification | 75% | Node1/2/4 passed all eight source SHA-256 comparisons; local strict cluster verification passed. Node3 must finish before its full comparison |
 | M3-2.g — MTP overlay deployment and node verification | 0% | Upload four small overlays; verify base binding, coverage, hashes, and manifests |
 | M3-2.h — Real functional package/execution checks | 0% | Load/read real payloads and pass the real layer/runtime gates |
 | M3-2.i — Approved MacBook cleanup | 0% | Only after every node passes all gates, delete obsolete packed outputs and original MTP as authorized |
