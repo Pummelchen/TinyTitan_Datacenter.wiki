@@ -11,7 +11,7 @@
 
 **Target:** Qwen 3.8 Flash Next SSDAI (`4-bit` experts, `16-bit` FP16 PLE, `8-bit` rest) on 4× Mac mini M2 8 GB (`41.48 GiB/node` base disk, `≤ 3.8 GiB/node` zero-swap RAM, `≥ 10.0 tok/s` single-stream decode at 32K).
 
-**Current published source revision:** `main` @ `60d305c0`, including the normalized FP16 comparator, strict TT capture adapter, TTDD normalized capture sidecar, bounded per-position logits, greedy reference decode, `ttdd compare` CLI, native TB4Net source import, and the common ring frame-channel contract. The last complete suite passed 306 tests, 4 skipped, 0 failures, 0 warnings at `102ccb31`; current uncommitted parity and channel work has not yet passed another full suite. All implementation uses `main`; no feature branches or worktrees. Source code, builds, and tests live only in MacBook local project folders. Nodes contain only weights, M2 release binaries, benchmark scripts, and runtime/config files under `~/Downloads/TTDD`. V3 payload records use **16 KiB alignment**, not 4096 bytes.
+**Current published source revision:** `main` @ `1568e874`, including the normalized FP16 comparator, strict TT capture adapter, TTDD normalized capture sidecar, bounded per-position logits, greedy reference decode, `ttdd compare` CLI, native TB4Net source import, and the common ring frame-channel contract. The last complete suite passed 306 tests, 4 skipped, 0 failures, 0 warnings at `102ccb31`; current uncommitted parity and channel work has not yet passed another full suite. All implementation uses `main`; no feature branches or worktrees. Source code, builds, and tests live only in MacBook local project folders. Nodes contain only weights, M2 release binaries, benchmark scripts, and runtime/config files under `~/Downloads/TTDD`. V3 payload records use **16 KiB alignment**, not 4096 bytes.
 
 **Execution mode:** work stays on `main`. The main session coordinates at most two user-authorized agents on disjoint file sets; each may run one bounded background task. No recurring timers run. All base and BF16 overlay transfers are complete and source-hash verified; current work is TB4Net integration plus real FP16 reference/parity diagnostics.
 
@@ -54,7 +54,7 @@ Start at the first incomplete step. Do not start a dependent step while its pred
 | Milestone | Scope | Progress | Gate |
 | --- | --- | --- | --- |
 | **M0 — Foundations** | `Core`, `Package` (`formatVersion = 2`, `SlicedExpertLayout`) | **100% — 2 / 2 Done** | `swift test` 30/30 green (`e61371b8`) |
-| **M1 — Containment & Transport** | Symlink containment, TB4Net BI 2-hop ring, `ssd_bench` fix, fail-closed TB4 discovery | **80%** | Existing TCP loopback and discovery gates passed; TB4Net import/frame contract are green, but message adapter, production wiring, legacy TCP removal, and four-node qualification remain |
+| **M1 — Containment & Transport** | Symlink containment, TB4Net BI 2-hop ring, `ssd_bench` fix, fail-closed TB4 discovery | **90%** | Existing TCP loopback and discovery gates passed; TB4Net import/frame contract are green, but message adapter, production wiring, legacy TCP removal, and four-node qualification remain |
 | **M2 — Metal Kernels & Reference** | `MetalBackend` inline Q8, fused 10-expert Q4, GDN/QSA/HC/PLE | **92%** | All 12 composed operators and fixed-FP16 unsharded reference have scoped tests; real SSDAI/TT parity and separate KV8 qualification remain open |
 | **M3 — SSDAI Source & V3 Packer** | Verified SSDAI receipt/50-prompt TT check, `Packer`, distribution and node verification | **95%** | All four nodes match all eight base-file and four overlay-file source hashes; strict cluster and base-bound identities pass. Real functional execution and authorized cleanup remain |
 | **M4 — 4-Node Runtime (Phase A)** | Global cache, NVMe, `SessionState`, 1-layer gate, 48-layer 32K | **55%** | Production composition, bounded checkpoints, token semantics, and coordinated recovery are implemented locally. A full run found one continuation-position failure; the final full suite after TB4 integration passed 268 tests/4 skipped/0 failures. Real model gates remain open |
@@ -148,8 +148,8 @@ These percentages describe individual evidence gates; they are **not averaged** 
 | --- | --- | --- |
 | M1-T1 — Source, TTDD licensing, provenance, and native build | 100% | Completed at `858e2596`; owner-directed root-license correction applied, with no generated binaries or core changes |
 | M1-T2 — Shared exact frame-channel contract | 100% | Completed at `60d305c0`; transport tests green |
-| M1-T3 — Bounded bidirectional in-memory message channel | 10% | Exact frame bytes under loss/reordering/duplicates; timeout/abort/close and malformed-input gates |
-| M1-T4 — Fail-closed TB4Net production wiring and legacy TCP removal | 0% | Preserve discovery/digest/sender/layer/sequence checks; remove old TCP after replacement tests pass |
+| M1-T3 — Bounded bidirectional in-memory message channel | 100% | Completed at `1568e874`: 11 induced-loss/identity/lifecycle tests green; three additional recovery tests and mandatory layer/hop checks are in the pending integration commit |
+| M1-T4 — Fail-closed TB4Net production wiring and legacy TCP removal | 85% | Local implementation complete: TB4Net ring, legacy TCP removal, sender/digest/layer/hop/sequence checks, recovery and bounded-close tests green; full serial suite and independent findings closure pending |
 | M1-T5 — Four-node readiness, correctness, and release performance | 0% | Direct/two-hop payload hashes, clean recovery, unchanged default route, and representative collective ledgers |
 
 ### M2-3 — Reference, FP16 Parity, and KV8
