@@ -15,7 +15,7 @@
 
 **Execution mode:** work stays on `main`. The main session coordinates at most two user-authorized agents on disjoint file sets; each may run one bounded background task. No recurring timers run. All base and BF16 overlay transfers are complete and source-hash verified; current work is TB4Net integration plus real FP16 reference/parity diagnostics.
 
-**TB4Net transport decision:** TB4Net is TTDD's sole intended production transport. Its complete source snapshot, MIT license, upstream revision, 18-file SHA-256 inventory, native targets, and shared frame-channel contract are published at `858e2596` and `60d305c0`. The vendored TB4Net core must remain unchanged. The in-memory bidirectional message adapter, fail-closed production wiring, four-node qualification, and legacy TCP removal are in progress; no distributed model run or TB4Net performance claim exists yet.
+**TB4Net transport decision:** TB4Net is TTDD's sole intended production transport. Its complete source snapshot, WebTransport source reference/revision, 17-file SHA-256 inventory, native targets, and shared frame-channel contract are published at `858e2596` and `60d305c0`. At the owner's direction, the imported code uses TTDD's root `LICENSE` and has no separate TB4Net license file. The vendored TB4Net core must remain unchanged. The in-memory bidirectional message adapter, fail-closed production wiring, four-node qualification, and legacy TCP removal are in progress; no distributed model run or TB4Net performance claim exists yet.
 
 **Percentage method:** percentages estimate completed implementation and acceptance gates, not elapsed time. Transferred bytes, synthetic tests, or local packing alone never establish real model correctness or throughput. A task reaches **100%** only when its complete gate is green.
 
@@ -80,7 +80,7 @@ Every task ID links to its specification and acceptance gate in the [Plan V3 Cod
 | --- | --- | --- | --- | --- | --- |
 | **M1-1** | Symlink-safe path containment under node root | `Package` | **100%** | **Done** (`94123afb`) | [Details](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-11-29-coding-plan-v3.md#m1-1-symlink-safe-path-containment-package) |
 | **M1-2** | TB4Net direct-link message channel and 32-byte `WireFrameHeader` | `Transport`, `TB4Net` | **40%** | **In Progress:** source import and shared channel contract are green; real in-memory UDP/FEC/ARQ framing, timeout/abort, and loss/reordering tests remain | [Details](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-12-01-tb4net-import-plan.md) |
-| **M1-2a** | TB4Net source import and native build | `Vendor/`, `TB4Net`, `TB4NetC` | **100%** | **Done** (`858e2596`): 18 source hashes verified, native target builds with zero warnings | [Design](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-12-01-tb4net-import-design.md) |
+| **M1-2a** | TB4Net source import and native build | `Vendor/`, `TB4Net`, `TB4NetC` | **100%** | **Done** (`858e2596`): source inventory and native target verified; current owner-directed copy has 17 source hashes and uses TTDD's root `LICENSE` without a separate TB4Net license file | [Design](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-12-01-tb4net-import-design.md) |
 | **M1-2b** | Shared frame-channel abstraction | `Transport` | **100%** | **Done** (`60d305c0`): exact send/receive/close signatures; all transport tests pass | [Plan](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-12-01-tb4net-import-plan.md) |
 | **M1-3** | Uniform bidirectional 2-hop TB4Net ring collectives | `Transport`, `TB4Net` | **60%** | **In Progress:** existing collective semantics and frame validation pass on the abstract contract; production TB4Net composition and real ring qualification remain | [Details](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-12-01-tb4net-import-plan.md) |
 | **M1-4** | Fix cold SSD benchmark; archive full node performance evidence | `benchmark/` | **100%** | **Done** — 2R SSD preferred, qualified ANE ~6.7 TOPS, loaded ring ~16 ms | [Current report](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-11-29-current-node-performance.md) |
@@ -146,7 +146,7 @@ These percentages describe individual evidence gates; they are **not averaged** 
 
 | Subtask | Progress | Required to close |
 | --- | --- | --- |
-| M1-T1 — Source, license, provenance, and native build | 100% | Completed at `858e2596`; no generated binaries or core changes |
+| M1-T1 — Source, TTDD licensing, provenance, and native build | 100% | Completed at `858e2596`; owner-directed root-license correction applied, with no generated binaries or core changes |
 | M1-T2 — Shared exact frame-channel contract | 100% | Completed at `60d305c0`; transport tests green |
 | M1-T3 — Bounded bidirectional in-memory message channel | 10% | Exact frame bytes under loss/reordering/duplicates; timeout/abort/close and malformed-input gates |
 | M1-T4 — Fail-closed TB4Net production wiring and legacy TCP removal | 0% | Preserve discovery/digest/sender/layer/sequence checks; remove old TCP after replacement tests pass |
