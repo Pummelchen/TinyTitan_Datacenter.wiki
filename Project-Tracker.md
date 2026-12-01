@@ -11,7 +11,7 @@
 
 **Target:** Qwen 3.8 Flash Next SSDAI (`4-bit` experts, `16-bit` FP16 PLE, `8-bit` rest) on 4× Mac mini M2 8 GB (`41.48 GiB/node` base disk, `≤ 3.8 GiB/node` zero-swap RAM, `≥ 10.0 tok/s` single-stream decode at 32K).
 
-**Current published source revision:** `main` @ `178f7913`, including the normalized FP16 comparator, strict TT capture adapter, TTDD normalized capture sidecar, bounded per-position logits, greedy reference decode, and `ttdd compare` CLI. Final suite: 298 tests, 4 skipped, 0 failures, 0 warnings. All implementation uses `main`; no feature branches or worktrees. Source code, builds, and tests live only in MacBook local project folders. Nodes contain only weights, M2 release binaries, benchmark scripts, and runtime/config files under `~/Downloads/TTDD`. V3 payload records use **16 KiB alignment**, not 4096 bytes. The 2026-12-01 live check confirmed Wi-Fi node access with default route on `en1`.
+**Current published source revision:** `main` @ `2b89199b`, including the normalized FP16 comparator, strict TT capture adapter, TTDD normalized capture sidecar, bounded per-position logits, greedy reference decode, and `ttdd compare` CLI. Final suite: 298 tests, 4 skipped, 0 failures, 0 warnings. All implementation uses `main`; no feature branches or worktrees. Source code, builds, and tests live only in MacBook local project folders. Nodes contain only weights, M2 release binaries, benchmark scripts, and runtime/config files under `~/Downloads/TTDD`. V3 payload records use **16 KiB alignment**, not 4096 bytes. The 2026-12-01 live check confirmed Wi-Fi node access with default route on `en1`.
 
 **Execution mode:** work stays on `main`. The main session may use one background task; two explicitly user-authorized, non-overlapping read-only audit agents may each use one. No recurring timers run. All base and BF16 overlay transfers are complete and source-hash verified; current work is the real FP16 reference/parity path.
 
@@ -147,7 +147,7 @@ These percentages describe individual evidence gates; they are **not averaged** 
 | M2-3.b — Correct unsharded token semantics and bounded transactional prefill | 90% | Integrate embedding fix and prove the full runner suite remains green |
 | M2-3.c — TT capture instrumentation and fail-closed manifests | 95% | Capture fixes passed re-review; identity-file byte accounting is a deferred minor |
 | M2-3.d — Common raw-ID comparator, probe positions, and predeclared tolerances | 100% | Published at `6fbaadfa`: strict TT adapter, normalized TTDD capture/decode, bounded probe logits, exact discrete decisions, and 292-test/4-skipped full suite |
-| M2-3.e — Real same-source FP16 prefill/decode parity | 25% | One-token smoke matches IDs `3709,5513`; TT `545b80ca` fixes the probe drain. Resolve layers 37/38 continuous drift, complete row-aligned prefill probes and bounded 32K streaming, then repeat twice through 32K |
+| M2-3.e — Real same-source FP16 prefill/decode parity | 25% | One-token smoke matches IDs `3709,5513`; TT `545b80ca` fixes the probe drain. TT `b416572f` now supplies row-aligned prefill probes; a four-position pair reaches layer 37 with complete coverage. Resolve continuous drift and finish bounded 32K streaming, then repeat twice through 32K |
 | M2-3.f — Separate TTDD KV8 qualification | 0% | Prove affine KV8 reconstruction, parity, tokens, memory, and no near-tie exceptions |
 
 ### M3-2 — Package Distribution and Verification
