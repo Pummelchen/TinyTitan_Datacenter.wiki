@@ -301,6 +301,6 @@ M6-1 and M6-2 remain at 0% until release qualification completes. Their physical
     3. **M5-4 ANE Prefill (ported from TinyTitan 6.x):** Port `ANEPrefillAttention*.swift` and Core ML / ANE prefill sidecar from sister repo `TinyTitan` (`Sources/Engines/Qwen38FlashNext/Runtime/Prefill/`) into TTDD's distributed prefill path.
     4. **Final Qualification Gate:** Sustain `≥ 10.0 decode tok/s` at 32K context, `≤ 4.0 GiB/node` physical footprint, `0` swap, and verified correctness across all 4 nodes.
 - **Larger Open Items Tracked:**
-  - **Four-manifest startup validation:** `ProductionRuntime.validateLocalManifestCoverage` validates only the local rank's manifest; remote authoritative extents and declared replicas still require a four-manifest exchange/validation at startup.
+  - **Four-manifest startup validation completed at `9dccbb6c`.** TTDD exchanges and validates the four rank manifests before initializing the production backend. The physical-ring candidate completed startup, and all 22 package tests passed on node1 with an explicit undeclared-replica case. [Validation and run evidence](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/9dccbb6c/docs/redesign/2026-12-02-four-node-qualification.md).
   - **Real 1-layer GDN parity blocker:** Re-generate the corrected TT reference capture (removed from MacBook and absent on nodes) to run `ttdd run-layer` on the physical 4-node TB4Net ring.
   - **Layer-37/38 continuous residual drift:** Resolve the remaining 3/10,240 values exceeding the frozen FP16 parity budget without widening tolerances.
