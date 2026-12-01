@@ -304,3 +304,9 @@ M6-1 and M6-2 remain at 0% until release qualification completes. Their physical
   - **Four-manifest startup validation completed at `9dccbb6c`.** TTDD exchanges and validates the four rank manifests before initializing the production backend. The physical-ring candidate completed startup, and all 22 package tests passed on node1 with an explicit undeclared-replica case. [Validation and run evidence](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/9dccbb6c/docs/redesign/2026-12-02-four-node-qualification.md).
   - **Real 1-layer GDN parity blocker:** Re-generate the corrected TT reference capture (removed from MacBook and absent on nodes) to run `ttdd run-layer` on the physical 4-node TB4Net ring.
   - **Layer-37/38 continuous residual drift:** Resolve the remaining 3/10,240 values exceeding the frozen FP16 parity budget without widening tolerances.
+
+### 2026-12-02 — M5-4 rank-local ANE projection
+
+Node4 qualified the real layer-3 QSA query/gate projection using its installed V3 Q8 rank package. The M2 compute plan assigned its linear operation to ANE. All 24,576 outputs passed the frozen FP16 tolerance against independent dot products from source bytes. Full and padded partial batches reproduced the same output bits. The maximum absolute difference was 0.0010911226. [Published implementation and evidence](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/b7a86f26/docs/redesign/2026-12-02-ane-prefill.md)
+
+Open M5-4 tasks include distributed prefill integration, qualification of the other rank/layer projections and other graph partitions, and real 32K parity, memory and timing across all four nodes. Node4's dynamic QSA gated attention graph assigned its matrix multiplication to CPU across four history sizes. The hardware positive control assigned all ten operations to ANE.
