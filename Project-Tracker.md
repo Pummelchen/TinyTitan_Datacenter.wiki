@@ -276,6 +276,13 @@ M6-1 and M6-2 remain at 0% until release qualification completes. Their physical
   - Added `BoundedStateJournal` with canonical SHA-256 `checkpointID` and `perTokenRollbackCheckpoint: Bool` policy (backward-compatible `Codable`) to eliminate per-token full-state rollback serialization on hot decode (`7ec2621e`).
   - Wired full 48-layer `ttdd run` CLI (`RunModelCommand.swift`, `main.swift`, `ProductionRuntime.swift`) with symlink-contained `--output`, parent directory creation, and `observeRoutedActivations: false` (`7ec2621e`, `ee80ded1`).
   - Hardened `DistributedProductionRunner.embedding` against out-of-range tokens / non-divisible vocabularies (removed `Rank(rawValue:)!` force-unwrap) and hardened `DistributedRunnerTransport` (`broadcastFP32`, `allReduceFP32`) against empty-payload `baseAddress!` traps (`ee80ded1`).
+- **First Real 4-Node 48-Layer Distributed Run (`32169c9c`..`c8ece6c3`):**
+  - `ttdd run --prompt-tokens 100 --max-tokens 4` succeeded across all 4 physical Mac minis (`node1`–`node4`) over TB4Net with identical tokens on all 4 ranks, **`2.49 GiB/node`** (`--cache-capacity 512`) / **`3.28 GiB/node`** (`--cache-capacity 1536`) peak physical footprint (well under `≤ 3.8 GiB`), and **`1.174 tok/s`** initial unbatched decode.
+  - Measured bottlenecks to reach `≥ 10.0 tok/s`:
+    1. **Correctness:** Prompt `[100]` currently produces `[73141, 6384, ...]` instead of reference `[3709, 5513, ...]` and overflows GDN around token 10 — must isolate and fix before performance qualification.
+    2. **GPU batching (`583 ms/tok` → `~32 ms/tok`):** `DistributedBackend` currently submits ~720 synchronous `MTLCommandBuffer`s/token instead of Plan V3's 2 CBs/layer (`96`/token).
+    3. **NVMe overlap (`742 ms/tok` cold → `~70 ms/tok` warm + prefetched):** Overlap `NVMeSliceReader` misses with `CB2a` cached hits + Phase B1 cross-layer predictive prefetch.
+    4. **MTP-2/3 speculative decoding:** Required to amortize `96 × 1.45 ms ≈ 139 ms/tok` TB4Net ring latency across 2–3 tokens to exceed `≥ 10.0 tok/s`.
 - **Larger Open Items Tracked:**
   - **Four-manifest startup validation:** `ProductionRuntime.validateLocalManifestCoverage` validates only the local rank's manifest; remote authoritative extents and declared replicas still require a four-manifest exchange/validation at startup.
   - **Real 1-layer GDN parity blocker:** Re-generate the corrected TT reference capture (removed from MacBook and absent on nodes) to run `ttdd run-layer` on the physical 4-node TB4Net ring.
