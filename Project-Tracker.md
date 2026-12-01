@@ -11,7 +11,7 @@
 
 **Target:** Qwen 3.8 Flash Next SSDAI (`4-bit` experts, `16-bit` FP16 PLE, `8-bit` rest) on 4× Mac mini M2 8 GB (`41.48 GiB/node` base disk, `≤ 3.8 GiB/node` zero-swap RAM, `≥ 10.0 tok/s` single-stream decode at 32K).
 
-**Current published source revision:** `main` @ `0b738f81`, including fail-closed TB4 discovery, automatic production validation, and peer-rank verification. Final suite: 268 tests, 4 skipped, 0 failures, 0 warnings. All implementation uses `main`; no feature branches or worktrees. Source code, builds, and tests live only in MacBook local project folders. Nodes contain only weights, M2 release binaries, benchmark scripts, and runtime/config files under `~/Downloads/TTDD`. V3 payload records use **16 KiB alignment**, not 4096 bytes. The 2026-12-01 live check confirmed Wi-Fi node access with default route on `en1`.
+**Current published source revision:** `main` @ `5dbc8b2b`, including TB4 discovery, complete weight-integrity evidence, transfer benchmarks, and the FP16 comparator specification. Comparator implementation is focused-green with its full suite currently running. All implementation uses `main`; no feature branches or worktrees. Source code, builds, and tests live only in MacBook local project folders. Nodes contain only weights, M2 release binaries, benchmark scripts, and runtime/config files under `~/Downloads/TTDD`. V3 payload records use **16 KiB alignment**, not 4096 bytes. The 2026-12-01 live check confirmed Wi-Fi node access with default route on `en1`.
 
 **Execution mode:** single-agent work. No agents or recurring timers run. The user explicitly prioritized completing and corruption-checking all weight packages; only the transfer server/upload/verification jobs may run in the background during this task. Earlier full-runtime suites were interrupted and remain unclaimed.
 
@@ -144,7 +144,7 @@ These percentages describe individual evidence gates; they are **not averaged** 
 | M2-3.a — Twelve composed operator implementations and synthetic oracles | 100% | Completed; future changes must rerun oracles |
 | M2-3.b — Correct unsharded token semantics and bounded transactional prefill | 90% | Integrate embedding fix and prove the full runner suite remains green |
 | M2-3.c — TT capture instrumentation and fail-closed manifests | 95% | Capture fixes passed re-review; identity-file byte accounting is a deferred minor |
-| M2-3.d — Common raw-ID comparator, probe positions, and predeclared tolerances | 20% | Implement/test comparator and bounded 32K digest protocol |
+| M2-3.d — Common raw-ID comparator, probe positions, and predeclared tolerances | 55% | Normalized Codable comparator and `ttdd compare` are implemented; 9 comparator + 2 CLI tests pass. TT file adapter, bounded 32K driver, and full-suite result remain |
 | M2-3.e — Real same-source FP16 prefill/decode parity | 0% | Run twice on the 24 GB MacBook; exact discrete decisions/tokens and continuous budgets must pass |
 | M2-3.f — Separate TTDD KV8 qualification | 0% | Prove affine KV8 reconstruction, parity, tokens, memory, and no near-tie exceptions |
 
