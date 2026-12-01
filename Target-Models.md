@@ -32,7 +32,7 @@ TTDD Plan V3 targets a single flagship model family for its first release: **Qwe
 
 - **Disk per node (`41.48 GiB`):** `15.84 GiB` 4-way sliced routed experts (`544`/`816 KiB` 16 KiB-aligned records) + `23.84 GiB` PLE table (4 heads) + `1.79 GiB` dense/embed/LM head.
 - **Resident RAM floor (`2.287 GiB`):** `1.637 GiB` weights (`embed_tokens` streamed from SSD) + `0.250 GiB` 32K state + `0.400 GiB` scratch/network/staging.
-- **Synchronized global expert cache (`1.31–1.51 GiB/node`):** `~2,035–2,345` global sliced experts cached within the **≤ 4.0 GB** zero-swap limit.
+- **Synchronized global expert cache (`1.31–1.51 GiB/node`):** `~2,035–2,345` global sliced experts cached within the **≤ 4.0 GiB** zero-swap limit.
 
 ---
 

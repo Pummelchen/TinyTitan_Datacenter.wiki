@@ -15,7 +15,7 @@ All four cluster nodes are **hardware-identical**:
 | Model | `Mac14,3` (Mac mini, Apple M2) |
 | CPU | 8 cores (4 Performance + 4 Efficiency) |
 | GPU | Apple M2 unified memory (`recommendedMaxWorkingSetSize = 5.333 GiB`, `maxBufferLength = 4.000 GiB`) |
-| RAM | `8 GiB` unified (`~1.6 GiB` wired by idle macOS; **≤ 4.0 GB** zero-swap TTDD budget) |
+| RAM | `8 GiB` unified (`~1.6 GiB` wired by idle macOS; **≤ 4.0 GiB** zero-swap TTDD budget) |
 | Storage | `APPLE SSD AP0256Z` (`251 GB` NVMe, `245.1 GB` APFS container, `180–184 GB` free, FileVault off) |
 | OS & Toolchain | `macOS 27.2.1`, `Apple Swift 6.4.2` |
 | Project root | `~/Downloads/TTDD` (all node-side packages, binaries, and benchmarks stay strictly under this directory) |

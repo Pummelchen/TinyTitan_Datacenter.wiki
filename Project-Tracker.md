@@ -4,14 +4,14 @@
 
 | Document | Purpose |
 | --- | --- |
-| **[Plan V3 — Architecture Design](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-11-29-distributed-engine-design-v3.md)** | Authoritative V3 distributed design (4-way group-64 sliced experts, uniform `10 KiB` BI 2-hop ring, ≤ 4.0 GB zero-swap) |
+| **[Plan V3 — Architecture Design](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-11-29-distributed-engine-design-v3.md)** | Authoritative V3 distributed design (4-way group-64 sliced experts, uniform `10 KiB` BI 2-hop ring, ≤ 4.0 GiB zero-swap) |
 | **[Plan V3 — Implementation Plan](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-11-29-implementation-plan-v3.md)** | High-level staged roadmap (Tasks 1–7, Phase A `~8.2 tok/s` → Phase B `≥ 10.0 tok/s`) |
 | **[Plan V3 — Detailed Coding Blueprint](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-11-29-coding-plan-v3.md)** | Exact Swift 6.4 targets, binary layouts, 32-byte wire header, Metal shaders, trap checklist & per-task acceptance gates |
 | **[V3 Reshaping Benchmarks](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-11-29-plan-v3-reshaping-benchmarks.md)** & **[V2 Empirical Audit](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-11-29-plan-v2-audit-and-benchmarks.md)** | Measured 4-node hardware evidence (NVMe `544/816 KiB`, fused Metal Q4/Q8 GEMV, loaded Swift ring, 8 GB swap probe) |
 
-**Target:** Qwen 3.8 Flash Next SSDAI (`4-bit` experts, `16-bit` FP16 PLE, `8-bit` rest) on 4× Mac mini M2 8 GB (`41.48 GiB/node` base disk, `≤ 4.0 GB/node` zero-swap RAM, `≥ 10.0 tok/s` single-stream decode at 32K).
+**Target:** Qwen 3.8 Flash Next SSDAI (`4-bit` experts, `16-bit` FP16 PLE, `8-bit` rest) on 4× Mac mini M2 8 GB (`41.48 GiB/node` base disk, `≤ 4.0 GiB/node` zero-swap RAM, `≥ 10.0 tok/s` single-stream decode at 32K).
 
-**2026-12-02 qualification budget.** Each of the four nodes may use up to 4,000,000,000 bytes of TTDD physical footprint during prefill and decode. The same 32K run must meet the correctness, zero-swap and sustained decode gates.
+**2026-12-02 qualification budget.** Each of the four nodes may use up to 4,096 MiB (4,294,967,296 bytes) of TTDD physical footprint during prefill and decode. The same 32K run must meet the correctness, zero-swap and sustained decode gates.
 
 **Historical source revision:** `main` @ `231421b7`, including the normalized FP16 comparator, strict TT capture adapter, TTDD normalized capture sidecar, bounded per-position logits, greedy reference decode, `ttdd compare` CLI, native TB4Net source import, and the common ring frame-channel contract. The complete suite on the published TB4Net/parity tree passed 334 tests, 4 skipped, 0 failures, 0 warnings. All implementation uses `main`; no feature branches or worktrees. Source code and builds live only in MacBook local project folders, but test/inference/capture/benchmark binaries execute only on nodes. Nodes contain only weights, native binaries/test bundles, benchmark scripts, and runtime/config files under `~/Downloads/TTDD`. V3 payload records use **16 KiB alignment**, not 4096 bytes.
 
@@ -42,7 +42,7 @@ Start at the first incomplete step. Do not start a dependent step while its pred
 | **11** | **Qualify KV8 separately:** prove affine group-64 reconstruction, output/token equivalence, and memory savings against TTDD FP16 | Not started | No discrete/token divergence; reconstruction and memory budgets pass |
 | **12** | **Run the real distributed one-layer gate:** GDN + QSA with sliced MoE, two TB4Net ring reductions, and loaded timing | Exact routed activation reconstruction is implemented at `231421b7` with focused node tests. Real GDN launch is blocked because the corrected TT capture was removed from the MacBook and is absent on all nodes; QSA/PLE full-surface gates remain | Parity passes and slowest-node p50/p95/p99 ledgers are published |
 | **13** | **Add the bounded raw-token full `run`:** reuse one ProductionRuntime/backend/executor, disable observation-only collectives, validate all four manifests, and preserve every abort failure | **Missing:** no full-run CLI; current prefill loops are sequential decode and each decode captures full backend state | Small four-node identical-token/stop/memory gate before 32K |
-| **14** | **Run the full 48-layer Phase A gate:** genuine prefill/decode, journaled rollback, checkpoint identity + coordinated recovery, zero swap, and sustained timing | No real 48-layer run exists; full-state copy per token and position-only checkpoint barrier must be fixed first | Correct outputs/recovery on four nodes, ≤4.0 GB/node, zero swap, and measured decode tok/s |
+| **14** | **Run the full 48-layer Phase A gate:** genuine prefill/decode, journaled rollback, checkpoint identity + coordinated recovery, zero swap, and sustained timing | No real 48-layer run exists; full-state copy per token and position-only checkpoint barrier must be fixed first | Correct outputs/recovery on four nodes, ≤4.0 GiB/node, zero swap, and measured decode tok/s |
 | **15** | **Expose the OpenAI-compatible service:** tokenizer/detokenizer, readiness, serialized scheduler, model/chat/completions/streaming/error behavior | Not started | Endpoint integration suite and real client requests pass without starting a degraded cluster |
 | **16** | **Implement required ANE prefill:** graph partition design, Core ML artifacts/runtime, proven ANE placement, parity, determinism, and loaded 32K memory/latency | Required but not implemented | Every prefill graph is proven on ANE; no fallback; all correctness/memory gates pass |
 | **17** | **Optimize Phase A/B:** wire predictive prefetch, prove output invariance, then real MTP K=1 before K=2–3; require lossless acceptance | Prefetch core and MTP primitives exist; no real execution | Sustained ≥10 tok/s at 32K with correctness and zero-swap gates green in the same configuration |
@@ -119,7 +119,7 @@ Stopped-transfer snapshot, 2026-12-01. Percentages are received bytes / complete
 
 | ID | Task | Target | Progress | Status | Spec & Gate |
 | --- | --- | --- | --- | --- | --- |
-| **M4-1** | Synchronized cache, `F_NOCACHE` NVMe, 32K state, checkpoint and memory telemetry | `Runtime` | **80%** | **Local Correction Implemented:** bounded nonduplicated checkpoints and validation fixes are present; full-scale synthetic runner checkpoint is 11,959,198 B. Complete suite/review and real ≤4.0 GB zero-swap gate remain | [Details](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-11-29-coding-plan-v3.md#m4-1-synchronized-global-expert-cache--4-reader-nvme-streamer-runtime) |
+| **M4-1** | Synchronized cache, `F_NOCACHE` NVMe, 32K state, checkpoint and memory telemetry | `Runtime` | **80%** | **Local Correction Implemented:** bounded nonduplicated checkpoints and validation fixes are present; full-scale synthetic runner checkpoint is 11,959,198 B. Complete suite/review and real ≤4.0 GiB zero-swap gate remain | [Details](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-11-29-coding-plan-v3.md#m4-1-synchronized-global-expert-cache--4-reader-nvme-streamer-runtime) |
 | **M4-2** | One-layer GDN/QSA hybrid gate with sliced MoE and ring collectives | `Runtime`, `CLI` | **70%** | Exact routed activations added at `231421b7`; 6 observation + 15 neighboring runtime + 14 standard + 22 direct tests pass on nodes 2/3. Real GDN/QSA, complete PLE/raw surfaces, and loaded timing remain | [Details](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-11-29-coding-plan-v3.md#m4-2-one-layer-hybrid-gate-gdn--qsa--4-way-sliced-moe-runtime) |
 | **M4-3** | Full 48-layer Phase A, chunked 32K prefill, checkpoint/restore | `Runtime` | **30%** | **Local Correction Implemented; Full Verification Pending:** token semantics, bounded results/checkpoints, production composition, distributed recovery, and identity validation are present. Final full suite passed 268 tests/4 skipped/0 failures; real 48L gates remain | [Details](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-11-29-coding-plan-v3.md#m4-3-full-48-layer-phase-a-runtime-32k-prefill--checkpointing-runtime) |
 
@@ -130,7 +130,7 @@ Stopped-transfer snapshot, 2026-12-01. Percentages are received bytes / complete
 | **M5-1** | Unified `verify`/`pack`/`bench`/`run` CLI, M2 deployment, timing ledgers, and OpenAI-compatible endpoint | `CLI` | **60%** | **In Progress:** reviewed M2 builder and strict `ttdd verify` are published (`80250670`), with 10/10 focused and 238-test/4-skipped full-suite evidence. Node verification, final integrated rebuild/deployment, real run/serve commands, and endpoint validation remain | [Details](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-11-29-coding-plan-v3.md#m5-1-unified-cli--cluster-diagnostics-cli) |
 | **M5-2** | Phase B1 cross-layer predictive SSD prefetch | `Runtime` | **40%** | **Core Implemented:** real wiring, output invariance, memory gate, and paired loaded benchmarks remain | [Details](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-11-29-coding-plan-v3.md#m5-2-phase-b1--cross-layer-predictive-ssd-prefetch-runtime) |
 | **M5-3** | Phase B2 BF16 MTP and final ≥10 tok/s qualification | `Runtime` | **45%** | **Local Overlays Verified; Execution Open:** four base-bound BF16 MTP-only overlays (5.214 GB/node) passed strict/tensor equality. All four overlays are deployed and hash-verified; real K=1 then K=2–3, lossless acceptance, and sustained 32K qualification remain. `phaseB2Ready=false` | [Report](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-11-30-mtp-integration-report.md) |
-| **M5-4** | Required ANE distributed prefill for all GDN/QSA/HC/PLE and streamed-MoE stages | `Runtime` | **0%** | **Required, Not Implemented:** fixed-shape ANE graph partitions, bounded 32K chunks, exact discrete/FP16 parity, proven ANE assignment on every graph, and ≤4.0 GB zero-swap loaded measurements remain. Metal prefill does not satisfy this gate | [Details](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-11-29-coding-plan-v3.md#m5-4-ane-distributed-prefill-required) |
+| **M5-4** | Required ANE distributed prefill for all GDN/QSA/HC/PLE and streamed-MoE stages | `Runtime` | **0%** | **Required, Not Implemented:** fixed-shape ANE graph partitions, bounded 32K chunks, exact discrete/FP16 parity, proven ANE assignment on every graph, and ≤4.0 GiB zero-swap loaded measurements remain. Metal prefill does not satisfy this gate | [Details](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-11-29-coding-plan-v3.md#m5-4-ane-distributed-prefill-required) |
 
 ### M6 — Post-Release & Cluster Scaling
 
@@ -189,7 +189,7 @@ These percentages describe individual evidence gates; they are **not averaged** 
 | M4-1.a — Synchronized expert cache and NVMe/session foundations | 100% | Preserve existing tested contracts |
 | M4-1.b — Bounded nonduplicated checkpoint representation | 95% | Finish integration; capacity-scale synthetic checkpoint measured 11,959,198 B |
 | M4-1.c — Transactional restore, malformed-state, identity, and cache-domain validation | 95% | Node Runtime rollback/retry and state tests pass; capture-only path portability was corrected and all 23 affected cases pass. Cross-component real-model invariants remain |
-| M4-1.d — Real 32K footprint and zero-swap measurement | 0% | Demonstrate ≤4.0 GB/node and zero swap under the real workload |
+| M4-1.d — Real 32K footprint and zero-swap measurement | 0% | Demonstrate ≤4.0 GiB/node and zero swap under the real workload |
 
 ### M4-2 — Real One-Layer Hybrid Gate
 
@@ -254,7 +254,7 @@ These percentages describe individual evidence gates; they are **not averaged** 
 | M5-3.d — Overlay distribution and four-node verification | 100% | All four overlays deployed; base binding and all 16 file hashes verified |
 | M5-3.e — Real K=1 draft execution and acceptance correctness | 0% | Validate official draft state/dataflow and rollback before speed tests |
 | M5-3.f — K=2–3 and lossless acceptance | 0% | Prove no target-output quality loss |
-| M5-3.g — Sustained ≥10 tok/s release qualification | 0% | Pass real 32K correctness, ≤4.0 GB/node, zero swap, and throughput in one configuration |
+| M5-3.g — Sustained ≥10 tok/s release qualification | 0% | Pass real 32K correctness, ≤4.0 GiB/node, zero swap, and throughput in one configuration |
 
 ### M5-4 — Required ANE Distributed Prefill
 
@@ -264,7 +264,7 @@ These percentages describe individual evidence gates; they are **not averaged** 
 | M5-4.b — Core ML generation/conversion and runtime implementation | 0% | Build on MacBook and deploy only required runtime artifacts |
 | M5-4.c — Proven ANE operation placement | 0% | Use MLComputePlan/Core ML performance evidence for every graph; fallback fails |
 | M5-4.d — Real FP16 parity, determinism, and discrete decisions | 0% | Match approved reference without widening tolerances |
-| M5-4.e — Loaded 32K ANE latency and memory qualification | 0% | Measure all four nodes at ≤4.0 GB and zero swap |
+| M5-4.e — Loaded 32K ANE latency and memory qualification | 0% | Measure all four nodes at ≤4.0 GiB and zero swap |
 
 ### M6 — Post-Release Tasks
 
@@ -297,7 +297,7 @@ M6-1 and M6-2 remain at 0% until release qualification completes. Their physical
     1. **Remaining GPU CB collapse (`336 → 96` CBs/token):** Fuse `attnHCRead + gdn.fused` into 1 CB, collapse 12 QSA layers into 1 CB each, and fuse `mlpHCWrite` into the next layer's attention CB.
     2. **Phase B2 MTP-2/3 Speculative Decoding:** Load the 4 deployed 5.214 GB MTP overlays (`~/Downloads/TTDD/models/qwen3.8-flash-next-v3-mtp1-overlay/node{1..4}/`), wire `MTPBF16Adapter` + `MTPDraftPrimitives` + `MTPK1Transaction` into a `K=2..3` draft head, and verify `K+1` tokens in 1 batched pass via `DistributedBatchExecutor` with lossless rejection sampling and `SessionState` rollback.
     3. **M5-4 ANE Prefill (ported from TinyTitan 6.x):** Port `ANEPrefillAttention*.swift` and Core ML / ANE prefill sidecar from sister repo `TinyTitan` (`Sources/Engines/Qwen38FlashNext/Runtime/Prefill/`) into TTDD's distributed prefill path.
-    4. **Final Qualification Gate:** Sustain `≥ 10.0 decode tok/s` at 32K context, `≤ 4.0 GB/node` physical footprint, `0` swap, and verified correctness across all 4 nodes.
+    4. **Final Qualification Gate:** Sustain `≥ 10.0 decode tok/s` at 32K context, `≤ 4.0 GiB/node` physical footprint, `0` swap, and verified correctness across all 4 nodes.
 - **Larger Open Items Tracked:**
   - **Four-manifest startup validation:** `ProductionRuntime.validateLocalManifestCoverage` validates only the local rank's manifest; remote authoritative extents and declared replicas still require a four-manifest exchange/validation at startup.
   - **Real 1-layer GDN parity blocker:** Re-generate the corrected TT reference capture (removed from MacBook and absent on nodes) to run `ttdd run-layer` on the physical 4-node TB4Net ring.
