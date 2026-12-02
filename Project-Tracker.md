@@ -324,3 +324,10 @@ M6-1 and M6-2 remain at 0% until release qualification completes. Their physical
 Node4 qualified the real layer-3 QSA query/gate projection using its installed V3 Q8 rank package. The M2 compute plan assigned its linear operation to ANE. All 24,576 outputs passed the frozen FP16 tolerance against independent dot products from source bytes. Full and padded partial batches reproduced the same output bits. The maximum absolute difference was 0.0010911226. [Published implementation and evidence](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/b7a86f26/docs/redesign/2026-12-02-ane-prefill.md)
 
 Open M5-4 tasks include distributed prefill integration, qualification of the other rank/layer projections and other graph partitions, and real 32K parity, memory and timing across all four nodes. Node4's dynamic QSA gated attention graph assigned its matrix multiplication to CPU across four history sizes. The hardware positive control assigned all ten operations to ANE.
+
+### 2026-12-02 Continuation (`3481733d`–`c01d9a69`)
+- [x] Fixed `MTPBF16TensorAdapter` `MTLBuffer` leak (`K=2` peak `7,944 → 4,346 MiB`, `0` swapOut) (`7d7d61af`)
+- [x] O(1) zero-replay GDN/PLE rollback on MTP mismatch (`c11eeef5`) + 1D norm & 32-slot LRU GPU expert cache (`a45d4340`, `K=1` `0.645 → 0.829 tok/s`)
+- [x] Wired `ttdd serve` OpenAI-compatible HTTP ingress (`398b65ed`, M5-1.f)
+- [x] Generalized `ANEPrefillPartition` / `ANEPrefillRegistry` for QSA/GDN/HC/MoE (`7f62f723`, M5-4)
+- [x] vDSP `hcWrite` + GPU `round_fp16_inplace` QSA fusion (`0f4095dc`, `c01d9a69`): `K=0` **`1.701 tok/s`**, bit-identical `runDigest` `cac1b95f03a3`, `3,399 MiB/node`, `0` swapOut
