@@ -1,6 +1,6 @@
 # TTDD Plan V3 — Milestone & Task Tracker
 
-- **Current source:** `main` [`a5cc8ff2`](https://github.com/Pummelchen/TinyTitan_Datacenter/commit/a5cc8ff2).
+- **Current source:** `main` [`26793dbd`](https://github.com/Pummelchen/TinyTitan_Datacenter/commit/26793dbd).
 - **Deployed node executable:** `c27ce796` at `~/Downloads/TTDD/bin/ttdd` on `node1`–`node4`.
 - **Authoritative details:** [current status](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-12-02-current-status.md).
 - **Historical changes:** [News](News).
@@ -17,9 +17,9 @@ M0–M4 are **100% complete** under their recorded Phase A gates. M5 is active. 
 | Reference parity | **5/5 exact tokens through EOS**: `[3709,5513,4961,328,248044]` |
 | KV8 | 3/3 tests; cosine >0.9999, exact tested argmax, 102 MiB/node at 32K |
 | Checkpoint/recovery | Live four-rank journal checkpoint/resume, bit-identical continuation, zero swap |
-| Integrated suite | `1016cf74`: 382 behavioral tests passed, 4 skipped, 0 behavioral failures |
+| Integrated suite | `684a3401`: 445 behavioral tests passed, 4 skipped, 0 behavioral failures; four CPU-reference classes explicitly excluded by compute policy |
 | MTP resources | K=1 qualified at 3,355.9 MiB/node, zero swap; Q4 draft latency 26.3 ms/token |
-| OpenAI service | **Qualified** at `eecb863f`: 41 focused tests plus live non-stream/SSE/chat, idle survival, failure 500/503, restart HTTP 200, zero swap |
+| OpenAI service | **Qualified** at `684a3401`: 41 focused tests plus live non-stream/SSE/chat, idle survival, failure 500/503, restart HTTP 200, zero swap |
 | ANE prefill | 13 linear stages have real ANE evidence with zero mismatches; HC attention-down (3/2560) and MLP-down (1/2560) remain unqualified; full prefill remains open |
 
 ## Specification links
@@ -40,8 +40,9 @@ Start at the first incomplete gate. Only explicitly authorized disjoint work may
 | Order | Current task | Progress | Required evidence to close |
 | ---: | --- | ---: | --- |
 | **Done** | Complete and qualify live four-rank OpenAI `/v1/completions` service | **100%** | 41 focused tests and live idle/failure/recovery gates pass with zero swap |
+| **Done** | Run the policy-compliant current-main integrated suite | **100%** | 445 behavioral passes, 4 skips, 0 behavioral failures; CPU-reference classes excluded by policy |
 | **1** | Generate/deploy/integrate all required ANE prefill partitions | **50%** | Fix two HC-down parity failures; complete packed-expert/nonlinear-state graphs, integration, and 32K gates with no fallback |
-| **2** | Reproduce the distributed transport fault and run the fresh integrated product suite | **35%** | Identify the initiating operation/errno and pass current-main behavioral tests |
+| **2** | Reproduce the distributed transport fault with captured diagnostics | **35%** | Identify the initiating operation/errno and prove recovery; current-main integrated/live suites already pass |
 | **3** | Capture and fix the BF16 MTP draft convention against TT's 86.9%-acceptance reference | **65%** | Real reduced-TT capture; first unequal field fixed; useful lossless K=1, then K=2/K=3 |
 | **4** | Reduce GPU/host overhead and overlap Metal I/O after product completion | **70%** | Paired release A/B, invariant outputs, lower sustained K=0 time without resource regressions |
 | **5** | Final release qualification | **0%** | Fresh current-main build/receipt/full suite and sustained 32K ≥20 tok/s with zero swap and ≤5,120 MiB/node |
