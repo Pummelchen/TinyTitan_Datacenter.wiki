@@ -148,6 +148,7 @@ Completed-distribution snapshot, 2026-12-01. Percentages are received bytes / co
 | --- | --- | --- | --- | --- | --- |
 | **M6-1** | Dedicated switch LAN control plane | Infra / `Transport` | **0%** | Planned post-release | [Details](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-11-29-coding-plan-v3.md#m6-1-dedicated-switch-lan-control-plane-offload-admin-traffic-from-tb4-ring) |
 | **M6-2** | 8-node cluster scaling investigation | `docs/redesign/`, `benchmark/` | **0%** | Planned post-release | [Details](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-11-29-coding-plan-v3.md#m6-2-8-node-cluster-scaling-investigation-4-mac-minis) |
+| **M6-3** | Vision input support for every supported model that exposes a vision encoder | `Runtime`, `CLI` | **0%** | Planned | Identify which supported models expose a vision encoder, then add image preprocessing/input, API plumbing, and parity tests for each capable model. |
 
 ---
 
