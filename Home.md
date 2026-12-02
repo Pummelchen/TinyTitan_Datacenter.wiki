@@ -3,7 +3,7 @@
 # TinyTitan Datacenter Wiki
 
 > [!IMPORTANT]
-> **Status: physical V3 runner exists; qualification is open.** The former implementation is reference-only. All four base packages and MTP overlays are deployed and hash-verified. TB4Net is the sole production transport, and a 48-layer `ttdd run` has executed on all four nodes. The current prompt regression diverges from the frozen TT second token, so correctness, zero-swap, and sustained 32K ≥10 tok/s remain unqualified. Read [current status](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-12-02-current-status.md).
+> **Status: frozen reference prefix restored; qualification is open.** The former implementation is reference-only. All four base packages and MTP overlays are deployed and hash-verified. TB4Net is the sole production transport. Current `main` restores frozen TT tokens `3709,5513` on every node after the GDN correction, but longer real-reference parity, zero-swap, and sustained 32K ≥10 tok/s remain unqualified. Read [current status](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-12-02-current-status.md).
 
 **TTDD** means **TinyTitan Datacenter**, this distributed-computing project. **TT** means **TinyTitan**, the separate single-Mac sister project. Use these names and abbreviations for all new work.
 
