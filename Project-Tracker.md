@@ -1,6 +1,6 @@
 # TTDD Plan V3 — Milestone & Task Tracker
 
-- **Current source:** `main` [`49e9dea7`](https://github.com/Pummelchen/TinyTitan_Datacenter/commit/49e9dea7).
+- **Current source:** `main` [`ac2113e5`](https://github.com/Pummelchen/TinyTitan_Datacenter/commit/ac2113e5).
 - **Deployed node executable:** `c27ce796` at `~/Downloads/TTDD/bin/ttdd` on `node1`–`node4`.
 - **Authoritative details:** [current status](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-12-02-current-status.md).
 - **Historical changes:** [News](News).
@@ -199,7 +199,7 @@ Every task ID retains its specification in the [V3 coding blueprint](https://git
 | M5-3.c — Local overlay generation/equality | **100%** | Four exact overlays generated |
 | M5-3.d — Four-node overlay verification | **100%** | BF16 and Q4 artifacts deployed |
 | M5-3.e — Real K=1 draft/acceptance correctness | **70%** | Real GPU execution and rollback exist; fix 0% acceptance and prove useful lossless K=1 |
-| M5-3.f — K=2–3 lossless acceptance | **25%** | Execution paths exist; qualify only after K=1 correctness and useful acceptance |
+| M5-3.f — K=2–3 lossless acceptance | **40%** | Short prompt-[100] runs preserve K=0 target output with zero swap and ≤5 GiB; acceptance remains too low and longer/generalized commit qualification is open |
 | M5-3.g — Sustained ≥20 tok/s release qualification | **0%** | 32K correctness, ≤5,120 MiB/node, zero swap, and ≥20 tok/s in one configuration |
 
 #### M5-4 — Required ANE-only prefill
