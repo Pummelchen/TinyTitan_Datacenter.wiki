@@ -1,6 +1,6 @@
 # TTDD Plan V3 — Milestone & Task Tracker
 
-- **Current source:** `main` [`26793dbd`](https://github.com/Pummelchen/TinyTitan_Datacenter/commit/26793dbd).
+- **Current source:** `main` [`d8992624`](https://github.com/Pummelchen/TinyTitan_Datacenter/commit/d8992624).
 - **Deployed node executable:** `c27ce796` at `~/Downloads/TTDD/bin/ttdd` on `node1`–`node4`.
 - **Authoritative details:** [current status](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-12-02-current-status.md).
 - **Historical changes:** [News](News).
@@ -228,7 +228,7 @@ Every task ID retains its specification in the [V3 coding blueprint](https://git
 | --- | ---: | --- |
 | Distributed transport failure localization | **35%** | `8ef54970` captures actual calling-thread I/O errors and preserves open errors; node2 passes 23/23 behavioral tests. Reproduce the K=0 initiating fault with this instrumentation before claiming performance |
 | Pinned-TT first-draft capture | **60%** | `28ede8ca` supplies the reduced converter/overlay/capture/validator; 12/12 tests and arm64 builds pass. Produce the qualified 10,240-wide target residual for prompt `[100]`/token `3709`, then capture and compare every ordered field |
-| HC-down ANE numerical parity | **85%** | Both graphs place on ANE; high+residual combined linear leaves 3/2560 and 1/2560 outliers at `a5cc8ff2`. Keep the frozen tolerance; find a numerical formulation that closes them before integration |
+| HC-down ANE numerical parity | **85%** | Both graphs place on ANE but fail 3/2560 and 1/2560 against both FP64 source and production Metal (`d8992624`). Keep the frozen tolerance; do not integrate until a formulation passes both references |
 
 ## Current optimization ledger
 
