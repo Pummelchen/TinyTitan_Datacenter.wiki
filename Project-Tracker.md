@@ -1,6 +1,6 @@
 # TTDD Plan V3 — Milestone & Task Tracker
 
-- **Current source:** `main` [`ac2113e5`](https://github.com/Pummelchen/TinyTitan_Datacenter/commit/ac2113e5).
+- **Current source:** `main` [`feee1a07`](https://github.com/Pummelchen/TinyTitan_Datacenter/commit/feee1a07).
 - **Deployed node executable:** `c27ce796` at `~/Downloads/TTDD/bin/ttdd` on `node1`–`node4`.
 - **Authoritative details:** [current status](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-12-02-current-status.md).
 - **Historical changes:** [News](News).
