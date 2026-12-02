@@ -357,3 +357,4 @@ Isolated hardware micro-benchmarks on the 4× Mac mini M2 8 GB cluster exposed a
 - [x] Fixed `DistributedProductionRunnerBackend.applyPLE` `previousTokens` leak on speculative rollback (`rewindPLEPreviousTokens`, `09ca92f3`).
 - [x] Preallocated `scratchMoEDescriptors` (`5f3f813f`, -48 `MTLBuffer` allocs/tok): `QUALIFIED: True`, `2.359 tok/s`, `nvme_s: 2.745 s`, `3,400.5 MiB/node`, `0 B` swap, bit-identical `cac1b95f03a3`.
 - [x] Wrapped `DistributedBatchExecutor.executeLayerBatch` in `autoreleasepool` (`6146d5b4`): **`K=1` peak RAM dropped -810 MiB** (`4,166 → 3,355.9 MiB`), achieving first **`QUALIFIED: True`** MTP `K=1` run (`0 B` swap).
+- [x] Wrapped `DistributedBackend.gpu` in `autoreleasepool` (`2decffde`) and synced authoritative status doc `docs/redesign/2026-12-02-current-status.md` (`902d69ea`).
