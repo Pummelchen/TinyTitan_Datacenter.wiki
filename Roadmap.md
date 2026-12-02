@@ -22,6 +22,6 @@ Read the [V3 reshaping benchmarks](https://github.com/Pummelchen/TinyTitan_Datac
 
 ## Performance honesty
 
-Live measurements establish a **`~48.8 ms/token` (~20.5 tok/s)** zero-SSD compute + network ceiling and **`~120–123 ms/token` (`~8.1–8.3 tok/s`)** demand-only Phase A projection using 4-way group-64 sliced experts on `41.48 GiB/node` disk (zero retraining, zero quality loss). Ten or more decode tok/s remains a gated Phase B target, not an achieved result. The observed two-step candidate measured 1.711 tok/s and diverged from the reference; it is not comparable to the sustained 32K target. Baseline `0d99dd7b` twice matched the frozen second token; B/HEAD results are missing.
+Live measurements establish a **`~48.8 ms/token` (~20.5 tok/s)** zero-SSD compute + network ceiling and **`~120–123 ms/token` (`~8.1–8.3 tok/s`)** demand-only Phase A projection using 4-way group-64 sliced experts on `41.48 GiB/node` disk (zero retraining, zero quality loss). Ten or more decode tok/s remains a gated Phase B target, not an achieved result. The observed two-step candidate measured 1.711 tok/s and diverged from the reference; it is not comparable to the sustained 32K target. Baseline `0d99dd7b` twice matched the frozen second token; B2 and both `beca7973` runs reproducibly diverged at token 2. The corrected GDN decay/beta build still requires its physical regression.
 
 **TT** means single-Mac TinyTitan. **TTDD** means TinyTitan Datacenter.
