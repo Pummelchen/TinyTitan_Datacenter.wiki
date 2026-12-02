@@ -220,6 +220,13 @@ Every task ID retains its specification in the [V3 coding blueprint](https://git
 | **M6-2** | Eight-node scaling investigation | **0%** | Quantitative go/no-go study |
 | **M6-3** | Vision input for capable supported models | **0%** | Identify vision encoders, then preprocessing/API/parity tests |
 
+## Active diagnostics
+
+| Diagnostic | Progress | Current evidence / next step |
+| --- | ---: | --- |
+| Distributed transport failure localization | **15%** | Current K=0 attempt produced a secondary broadcast/abort mismatch, `ioFailed(49)`, and watchdog timeouts. Identify the initiating operation before retrying or claiming performance |
+| Pinned-TT first-draft capture | **10%** | Source-only comparison is exhausted. Produce one real TT target-hidden + ordered-intermediate capture for prompt `[100]` without deleting production packages or running inference on the MacBook |
+
 ## Current optimization ledger
 
 | Area | Current evidence | Next discriminator |
