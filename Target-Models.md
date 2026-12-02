@@ -16,7 +16,7 @@ TTDD Plan V3 targets a single flagship model family for its first release: **Qwe
 | PLE n-gram table (`ngram_table.bin`) | **16-bit FP16** | — | `16` prime-sized heads, `320,001,446 × 160` = `95.37 GiB` total |
 | Dense backbone (`GDN`, `QSA`, `HC`, `PLE proj`, `indexer`, `router`, `shared_expert`, `embed_tokens`, `lm_head`) | **8-bit affine** | 64 | Copied directly with zero re-quantization in V3 baseline |
 | Norms, `conv1d`, `A_log`, `dt_bias` | **BF16** | — | `linear_attn.norm.weight` verified `BF16 [128]` (per V-head) |
-| MTP draft head (`mtp.*`) | BF16, preserved | 31 | Verified 1,110-tensor clone and four `present_packed` packages are complete. Original MTP/base hashes unchanged; execution and `phaseB2Ready=false` remain open |
+| MTP draft head (`mtp.*`) | BF16, preserved | 31 | Verified source and four base-bound BF16 overlays are deployed and hash-verified without duplicating base weights. GPU draft loading/primitives exist; real execution and `phaseB2Ready=false` remain open |
 
 ### Verified Architecture Geometry
 
@@ -32,7 +32,7 @@ TTDD Plan V3 targets a single flagship model family for its first release: **Qwe
 
 - **Disk per node (`41.48 GiB`):** `15.84 GiB` 4-way sliced routed experts (`544`/`816 KiB` 16 KiB-aligned records) + `23.84 GiB` PLE table (4 heads) + `1.79 GiB` dense/embed/LM head.
 - **Resident RAM floor (`2.287 GiB`):** `1.637 GiB` weights (`embed_tokens` streamed from SSD) + `0.250 GiB` 32K state + `0.400 GiB` scratch/network/staging.
-- **Synchronized global expert cache (`1.31–1.51 GiB/node`):** `~2,035–2,345` global sliced experts cached within the **≤ 4.0 GiB** zero-swap limit.
+- **Synchronized global expert cache (`1.31–1.51 GiB/node`):** `~2,035–2,345` global sliced experts cached within the **≤ 4,096 MiB (4,294,967,296 bytes)** zero-swap limit. Current physical token correctness and zero-swap gates are not qualified.
 
 ---
 

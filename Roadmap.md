@@ -2,7 +2,7 @@
 
 # Roadmap
 
-TTDD is in clean-sheet **Plan V3** design and empirical verification. The retired M0–M5 roadmap is historical and does not describe current capability.
+TTDD has implemented substantial **Plan V3** machinery and a physical 48-layer runner. Numerical correctness and release qualification remain open. Read [current status](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-12-02-current-status.md) before using the original milestone sequence below.
 
 ## Proposed V3 sequence
 
@@ -13,15 +13,15 @@ TTDD is in clean-sheet **Plan V3** design and empirical verification. The retire
 | **V3 Lossless Reshaping Benchmarks** | Validated 4-way group-64 sliced experts (`192/192/128/128`): `1.62 GiB/s` 4R NVMe, `70.94 GiB/s` fused 10-expert Q4, `1.10×` straggler ratio, uniform `10 KiB` ring (`~48.8 ms` zero-SSD ceiling) | **Complete** |
 | **Task 2A / 2A.1 Foundations** | `Core` & `Package` + close 5 validation gaps & add V3 `SlicedExpertLayout` (`formatVersion = 2`) | Complete (`e61371b8`) |
 | **Task 1: Source & Routing Evidence** | Verified SSDAI (`4-bit` experts, `16-bit` PLE, `8-bit` rest), fixed `ssd_bench`, fresh global slice-cache traces | Complete (`c0580f21`) |
-| **M2/M3-2: Reference & Packaging** | Metal kernel oracles done; **four real V3 packages locally verified**. TTDD unsharded 32K parity is next. Node distribution remains blocked by maintenance mode | **M3-2 local complete; M2-3 next** |
-| **M1/M4/M5 foundations** | BI 2-hop transport, cache/NVMe/session/prefetch components, and small CLI exist with synthetic tests | Implemented; integration gates open |
-| **M4-2/M4-3: V3 Phase A Runtime** | Real one-layer GDN/QSA/sliced-MoE gate, then 48-layer 32K prefill/decode (`~8.1–8.3 tok/s` projected, ≤ 4.0 GiB zero-swap) | Pending M2 parity + M3-2 packages |
-| **M5: V3 Phase B Prefetch/MTP & 10+ tok/s Gate** | Measure ~35% cross-layer predictive slice prefetch; full ≥ 10.0 tok/s correctness + zero-swap release qualification. BF16 MTP clone and four packages are complete; actual execution is open | Pending Phase A; B2 execution open |
+| **M2/M3-2: Reference & Packaging** | Metal oracles, strict packaging, four-node base/overlay distribution, and hash verification are complete. Repeated 32K parity remains open | **Distribution complete; parity open** |
+| **M1/M4/M5 foundations** | TB4Net-only BI 2-hop transport, exact physical collectives, four-manifest startup, cache/NVMe/session/prefetch, checkpoint identity, and full-run/layer CLIs exist | **Transport and startup qualified; model correctness open** |
+| **M4-2/M4-3: V3 Phase A Runtime** | A physical 48-layer run completed but produced token 1 instead of frozen TT token 5513. Real layer gates, genuine 32K windows, zero swap, and sustained speed remain open | **Correctness fails; no Phase A qualification** |
+| **M5: V3 Phase B Prefetch/MTP & 10+ tok/s Gate** | Predictive prefetch and MTP draft loading/primitives exist; one rank-local ANE QSA projection is qualified. Real MTP, complete ANE prefill, and ≥10 tok/s remain open | **Partial implementation; release gate open** |
 
 Read the [V3 reshaping benchmarks](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-11-29-plan-v3-reshaping-benchmarks.md), [V3 design](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-11-29-distributed-engine-design-v3.md), [V3 plan](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-11-29-implementation-plan-v3.md), and [Project Tracker](Project-Tracker).
 
 ## Performance honesty
 
-Live measurements establish a **`~48.8 ms/token` (~20.5 tok/s)** zero-SSD compute + network ceiling and **`~120–123 ms/token` (`~8.1–8.3 tok/s`)** demand-only Phase A projection using 4-way group-64 sliced experts on `41.48 GiB/node` disk (zero retraining, zero quality loss). Ten or more decode tok/s remains a gated Phase B target (requiring ~35% predictive slice prefetch and/or MTP-2/3), not an achieved result.
+Live measurements establish a **`~48.8 ms/token` (~20.5 tok/s)** zero-SSD compute + network ceiling and **`~120–123 ms/token` (`~8.1–8.3 tok/s`)** demand-only Phase A projection using 4-way group-64 sliced experts on `41.48 GiB/node` disk (zero retraining, zero quality loss). Ten or more decode tok/s remains a gated Phase B target, not an achieved result. The observed two-step candidate measured 1.711 tok/s and diverged from the reference; it is not comparable to the sustained 32K target. Baseline `0d99dd7b` twice matched the frozen second token; B/HEAD results are missing.
 
 **TT** means single-Mac TinyTitan. **TTDD** means TinyTitan Datacenter.

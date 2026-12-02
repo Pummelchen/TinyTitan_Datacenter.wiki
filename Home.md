@@ -3,7 +3,7 @@
 # TinyTitan Datacenter Wiki
 
 > [!IMPORTANT]
-> **Status: Plan V3 implementation in progress.** The former implementation is reference-only under `legacy/pre-redesign/`. The verified Qwen SSDAI source and TT M3 baseline are complete. Core/package/transport/Metal/packer/runtime foundations exist with synthetic tests; TTDD 32K reference parity, real package distribution, and the distributed 48-layer runner remain open. V3 performance figures are projections, not cluster results.
+> **Status: physical V3 runner exists; qualification is open.** The former implementation is reference-only. All four base packages and MTP overlays are deployed and hash-verified. TB4Net is the sole production transport, and a 48-layer `ttdd run` has executed on all four nodes. The current prompt regression diverges from the frozen TT second token, so correctness, zero-swap, and sustained 32K ≥10 tok/s remain unqualified. Read [current status](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-12-02-current-status.md).
 
 **TTDD** means **TinyTitan Datacenter**, this distributed-computing project. **TT** means **TinyTitan**, the separate single-Mac sister project. Use these names and abbreviations for all new work.
 
@@ -17,7 +17,7 @@
   - [Detailed coding blueprint (V3)](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-11-29-coding-plan-v3.md) — step-by-step Swift 6.4 targets, binary layouts, 32-byte wire header, Metal shaders, and milestone gates.
   - [Plan V2 empirical audit and four-node benchmarks](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-11-29-plan-v2-audit-and-benchmarks.md) — foundational 4-node ring, Metal Q8 dense GEMV, symmetric NVMe, and 8 GB swap measurements carried forward into V3.
   - [Package format foundations](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-11-29-package-format.md) (Task 2A)
-- [`Sources/`](https://github.com/Pummelchen/TinyTitan_Datacenter/tree/main/Sources) contains `Core`, `Package`, `Transport`, `MetalBackend`, `Packer`, `Runtime`, and `CLI` (Swift 6.4, macOS 26, warnings as errors). These are foundations/components, not a completed distributed model runner.
+- [`Sources/`](https://github.com/Pummelchen/TinyTitan_Datacenter/tree/main/Sources) contains `Core`, `Package`, `Transport`, `TB4NetC`, `TB4Net`, `MetalBackend`, `Packer`, `Runtime`, and `CLI` (Swift 6.4, macOS 26, warnings as errors). The physical runner exists but has not passed token correctness or sustained-release gates.
 - [`legacy/pre-redesign/`](https://github.com/Pummelchen/TinyTitan_Datacenter/tree/main/legacy/pre-redesign) contains the retired former implementation, unchanged in its original relative layout.
 
 The root README is maintained by the human owner and may still describe the historical engine. The repository redesign documents and this wiki describe the current project state.
@@ -30,7 +30,8 @@ The archived code is available for reference experiments and design lessons. It 
 
 | Page | Purpose |
 | --- | --- |
-| [Roadmap](Roadmap) | V3 staged sequence (Phase A 4-way sliced `~8.2 tok/s` → Phase B prefetch/MTP `≥ 10 tok/s`) |
+| [Roadmap](Roadmap) | Current implementation and qualification sequence; projected rates are not achieved results |
+| [Current status](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-12-02-current-status.md) | Authoritative physical-run, A/B, test, and remaining-gate state |
 | [Project Tracker](Project-Tracker) | Current V3 tasks, completed benchmarks, and open validation work |
 | [Architecture](Architecture) | V3 proposed architecture and empirical measurements |
 | [News](News) | Dated record, including the retired implementation's measurements |

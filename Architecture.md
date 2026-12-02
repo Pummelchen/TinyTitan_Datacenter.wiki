@@ -3,7 +3,7 @@
 # Architecture
 
 > [!IMPORTANT]
-> TTDD has a **proposed V3 clean-sheet architecture** with implementation in progress. The verified source and TT reference baseline exist. Core/package/transport/Metal/packer/runtime components have synthetic coverage, but TTDD 32K reference parity, real package distribution, and the distributed 48-layer runner are not complete. The previous implementation remains reference-only under `legacy/pre-redesign/`.
+> TTDD implements the **V3 clean-sheet architecture**, including a physical 48-layer TB4Net runner and four-manifest startup. All base/overlay packages are deployed and verified. The runner currently fails the frozen token regression, so 32K correctness, zero swap, and sustained ≥10 tok/s remain unqualified. See [current status](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-12-02-current-status.md).
 
 ## Proposed V3 hybrid decomposition (Lossless SSDAI Reshaping)
 
@@ -14,11 +14,17 @@ Every node participates in every layer on the confirmed SSDAI source layout (`4-
 - **Mandatory Fused 10-Expert Metal Q4 GEMV + Metal-Native Packing:** Evaluates all 10 active local slices in one Metal grid (`70.94 GiB/s`, `~4.6 ms/tok` vs `8.54 ms` whole-expert straggler) with row-interleaved `gate`+`up` and inline group-64 `weight+scale+bias` tiles.
 - **Uniform `10 KiB` Bidirectional 2-Hop Ring Protocol:** Eliminates all sparse-slot expert exchange and rotating-reducer logic. Every layer executes **two identical `10 KiB` FP32 bidirectional 2-hop all-reduces** (one for GDN/QSA block output with local per-head `[128]` GDN RMSNorm; one for fused routed+shared MoE block output), totaling **`~16.8 ms/token`** loaded across 99 tiny collectives.
 - **PLE, HC, QSA, Embedding, LM Head:** Four PLE heads/node (`5 KiB` BI 2-hop gather), replicated HC mixers (`1/HC` pre-folded), QSA 6 query heads/node + pairwise KV + pooled-only indexer (drops raw keys on finalized 4-token blocks, −96 MiB), on-demand SSD `embed_tokens` (−161 MiB), and sharded 8-bit `lm_head` (`1.76 ms`).
-- **Footprint:** **≤ 4.0 GiB/node** zero-swap physical footprint on 8 GB macOS 27.2.1.
+- **Footprint:** **≤ 4,096 MiB (4,294,967,296 bytes)/node** with zero host swap before/after and zero new pages swapped out. A short run sampled below the footprint cap but failed the zero-swap requirement because swap was already nonzero.
 
 Read the complete [V3 architecture design](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-11-29-distributed-engine-design-v3.md) and [V3 reshaping benchmarks](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-11-29-plan-v3-reshaping-benchmarks.md).
 
-## V3 empirical basis (2026-11-29)
+## Production transport and current qualification
+
+Production uses explicitly bound TB4Net UDP channels with CRC32C, XOR FEC, selective NACK/ARQ, SHA-256 integrity, bounded lifecycle, and exact sender/cluster/sequence/layer/hop/length checks. Legacy TCP is removed. Physical exact-output collective tests and latency/throughput ledgers are published; these do not prove model correctness.
+
+The physical 48-layer runner has a full raw-token CLI, shared prefill/decode cache wiring, coordinated abort, checkpoint identity, and cross-rank decode-window/resource reports. One rank-local QSA projection has proven ANE placement; complete ANE prefill is not implemented. See [four-node evidence](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-12-02-four-node-qualification.md).
+
+## V3 empirical basis and projections (2026-11-29)
 
 - **Zero-SSD compute + network ceiling:** **`~48.8 ms/token` (`~20.5 tok/s`)** (`~32 ms` loaded Metal GPU + `~16.8 ms` loaded uniform `10 KiB` BI 2-hop ring), leaving `~51.2 ms/token` for exposed SSD under the 100 ms/token gate.
 - **V3 Phase A (demand-only LRU, `1.44 GiB/node` = 2,240 global experts, `41.5 GiB` disk):** **`~120–123 ms/token` (`~8.1–8.3 tok/s`)** before any prefetch or MTP.

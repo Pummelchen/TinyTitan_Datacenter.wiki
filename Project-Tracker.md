@@ -1,5 +1,7 @@
 # TTDD Plan V3 — Milestone & Task Tracker
 
+**2026-12-02 decisive A/B state** — `main` is `beca7973`. Baseline `0d99dd7b` twice produced `[3709,5513,4961,328,248044]`, matching the frozen TT second token. The chain stopped after B1 started; there is no B (`c797802e`) or HEAD physical result. The fresh HEAD release/test builds completed, but the complete integrated suite was not run. No TTDD/XCTest process is active on any node. See [current status](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-12-02-current-status.md).
+
 **2026-12-02 reference capture update** — `main` [4d59287e](https://github.com/Pummelchen/TinyTitan_Datacenter/commit/4d59287e) adds `ttdd reference --capture-stream` and tensor-bearing TT/JSONL comparison. FP32 lost precision on 12 of the 16 PLE row IDs for the frozen input token 100. New captures retain exact UInt32 decisions at every position. Node3 passed 39 capture and option tests and a CLI JSON/JSONL comparison. The repeated real 32K parity and separate KV8 gates remain open.
 
 ## Quick Orientation (Start Here)
@@ -23,7 +25,7 @@ An independent HC oracle caught a dropped FP16 rounding boundary. Commit `c79780
 
 **Historical source revision:** `main` @ `231421b7`, including the normalized FP16 comparator, strict TT capture adapter, TTDD normalized capture sidecar, bounded per-position logits, greedy reference decode, `ttdd compare` CLI, native TB4Net source import, and the common ring frame-channel contract. The complete suite on the published TB4Net/parity tree passed 334 tests, 4 skipped, 0 failures, 0 warnings. All implementation uses `main`; no feature branches or worktrees. Source code and builds live only in MacBook local project folders, but test/inference/capture/benchmark binaries execute only on nodes. Nodes contain only weights, native binaries/test bundles, benchmark scripts, and runtime/config files under `~/Downloads/TTDD`. V3 payload records use **16 KiB alignment**, not 4096 bytes.
 
-**Execution mode:** work stays on `main`. The main session coordinates 2–3 user-authorized agents on disjoint file sets, with at most three background tasks total. No recurring timers run. All base and BF16 overlay transfers are complete and source-hash verified; current work is real one-layer qualification and full-run readiness. Real FP16 diagnostics are paused because MacBook execution is prohibited and the previous corrected capture artifacts are no longer available locally or on nodes. Restoration or a node-compatible reference method is required.
+**Execution mode:** work stays on `main`. The main session coordinates 2–3 user-authorized agents on disjoint file sets, with at most three background tasks total. No recurring timers run. All base and BF16 overlay transfers are complete and source-hash verified; current work is the decisive A/B, integrated node tests, and physical parity regression. Real FP16 diagnostics are paused because MacBook execution is prohibited and the previous corrected capture artifacts are no longer available locally or on nodes. Restoration or a node-compatible reference method is required.
 
 **TB4Net transport decision:** TB4Net is TTDD's sole intended production transport. Its complete source snapshot, WebTransport source reference/revision, 17-file SHA-256 inventory, native targets, and shared frame-channel contract are published at `858e2596` and `60d305c0`. At the owner's direction, the imported code uses TTDD's root `LICENSE` and has no separate TB4Net license file. The vendored TB4Net core must remain unchanged. The in-memory adapter, fail-closed wiring, four-node qualification, and TCP removal are complete. Exact collective correctness and measured latency/throughput are published; distributed model execution remains a separate open gate.
 
@@ -43,16 +45,16 @@ Start at the first incomplete step. Do not start a dependent step while its pred
 | **4** | **Complete base distribution:** resume only node3's missing base bytes using bounded, resumable foreground transfers | Complete: all four base packages are transferred and full-file source hashes match | All four base packages have complete byte inventories and writers exited successfully |
 | **5** | **Strictly verify base clusters on every node:** run `ttdd verify --packages ...` against all four manifests on every node | Complete: every node matched all eight source-file hashes; the local four-rank strict cluster verification passed | Four nodes × four packages pass full hashes, identity, containment, and cluster coverage |
 | **6** | **Deploy and verify MTP overlays:** copy each 5.214 GB overlay to its rank, then verify base binding, coverage, hashes, and all four overlay manifests | Complete: every overlay is deployed and all four source-file hashes match on every node | Every node reports its correct overlay and common base identity; no base payload is duplicated |
-| **7** | **Run functional package checks:** open real payloads, read representative dense/PLE/routed/overlay ranges, and exercise package-backed backend initialization | Only transfer/hash evidence exists | All required tensors/payloads load and real functional smoke checks pass on every node |
+| **7** | **Run functional package checks:** open real payloads, read representative dense/PLE/routed/overlay ranges, and exercise package-backed backend initialization | Real backend initialization and physical 48-layer execution exist. Correctness fails and complete layer/overlay checks remain | All required tensors/payloads load and real functional smoke checks pass on every node |
 | **8** | **Implement the FP16 comparator:** common raw IDs, probe positions, bounded per-position records/digests, predeclared tolerances, and fail-closed schema checks | Comparator, strict TT capture adapter, normalized TTDD sidecar, bounded per-position logits, and greedy decode loop are implemented | Comparator synthetic RED/GREEN tests and full suites pass |
 | **9** | **Complete the TB4Net adapter and replace legacy TCP:** real in-memory bidirectional messages, loss/reordering/duplicate recovery, timeout/abort, fail-closed TB4 wiring, then delete old TCP | Complete: physical correctness, recovery tests, final clean measurements, and TCP removal are published | Preserve output invariance and lossless behavior in every future adapter experiment |
 | **10** | **Capture and compare real FP16 references:** use an approved node-only execution method with identical raw IDs; fix root causes rather than widening tolerances | Existing historical MacBook evidence matches IDs `3709,5513`; layers 37/38 exceed budgets. Raw gate/up wiring is published, but new MacBook runs are prohibited and the 8 GB nodes cannot host the previous 24 GB reference method. Re-plan this gate without changing correctness requirements | Deterministic repeated captures on permitted hardware; exact routes/QSA/PLE/tokens and continuous budgets pass through 32K |
 | **11** | **Qualify KV8 separately:** prove affine group-64 reconstruction, output/token equivalence, and memory savings against TTDD FP16 | Not started | No discrete/token divergence; reconstruction and memory budgets pass |
 | **12** | **Run the real distributed one-layer gate:** GDN + QSA with sliced MoE, two TB4Net ring reductions, and loaded timing | Exact routed activation reconstruction is implemented at `231421b7` with focused node tests. Real GDN launch is blocked because the corrected TT capture was removed from the MacBook and is absent on all nodes; QSA/PLE full-surface gates remain | Parity passes and slowest-node p50/p95/p99 ledgers are published |
-| **13** | **Add the bounded raw-token full `run`:** reuse one ProductionRuntime/backend/executor, disable observation-only collectives, validate all four manifests, and preserve every abort failure | **Missing:** no full-run CLI; current prefill loops are sequential decode and each decode captures full backend state | Small four-node identical-token/stop/memory gate before 32K |
-| **14** | **Run the full 48-layer Phase A gate:** genuine prefill/decode, journaled rollback, checkpoint identity + coordinated recovery, zero swap, and sustained timing | No real 48-layer run exists; full-state copy per token and position-only checkpoint barrier must be fixed first | Correct outputs/recovery on four nodes, ≤4.0 GiB/node, zero swap, and measured decode tok/s |
+| **13** | **Add the bounded raw-token full `run`:** reuse one ProductionRuntime/backend/executor, disable observation-only collectives, validate all four manifests, and preserve every abort failure | **Implemented and physically executed.** Current prompt correctness fails, and pre-existing swap prevents memory qualification. Rebuild/retest latest integrated code | Small four-node identical-token/stop/memory gate before 32K |
+| **14** | **Run the full 48-layer Phase A gate:** genuine prefill/decode, bounded rollback, checkpoint identity + coordinated recovery, zero swap, and sustained timing | Physical run exists; batched prefill and bounded explicit checkpoints are implemented. Token correctness, zero swap, recovery, and sustained 32K timing are not qualified | Correct outputs/recovery on four nodes, ≤4.0 GiB/node, zero swap, and measured decode tok/s |
 | **15** | **Expose the OpenAI-compatible service:** tokenizer/detokenizer, readiness, serialized scheduler, model/chat/completions/streaming/error behavior | Not started | Endpoint integration suite and real client requests pass without starting a degraded cluster |
-| **16** | **Implement required ANE prefill:** graph partition design, Core ML artifacts/runtime, proven ANE placement, parity, determinism, and loaded 32K memory/latency | Required but not implemented | Every prefill graph is proven on ANE; no fallback; all correctness/memory gates pass |
+| **16** | **Implement required ANE prefill:** graph partition design, Core ML artifacts/runtime, proven ANE placement, parity, determinism, and loaded 32K memory/latency | **Partial:** one rank-local layer-3 QSA query/gate projection is qualified on node4. All other distributed partitions and 32K gates remain | Every prefill graph is proven on ANE; no fallback; all correctness/memory gates pass |
 | **17** | **Optimize Phase A/B:** wire predictive prefetch, prove output invariance, then real MTP K=1 before K=2–3; require lossless acceptance | Prefetch core and MTP primitives exist; no real execution | Sustained ≥10 tok/s at 32K with correctness and zero-swap gates green in the same configuration |
 | **18** | **Approach physical limits with controlled experiments:** profile hotspots, then paired release benchmarks for memory/layout/concurrency/GPU/ANE and experimental compiler profiles | TB4Net control waits are the measured bottleneck; split-condition and early-data changes were rejected and reverted. [Evidence](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-12-01-tb4net-latency.md) | Retain only reproducible end-to-end wins above the noise floor; publish per-round deltas and tradeoffs |
 | **19** | **Perform authorized cleanup:** delete obsolete local packed outputs and original MTP only after every node passes all required gates | Cleanup is deliberately blocked | Verified four-node base+overlay installation is self-sufficient; report freed space and retained reference sources |
@@ -68,8 +70,8 @@ Start at the first incomplete step. Do not start a dependent step while its pred
 | **M1 — Containment & Transport** | Symlink containment, TB4Net BI 2-hop ring, `ssd_bench` fix, fail-closed TB4 discovery | **100% — TB4Net replacement complete** | Import, adapter, production wiring, TCP removal, exact physical collectives, and measured ledgers are complete |
 | **M2 — Metal Kernels & Reference** | `MetalBackend` inline Q8, fused 10-expert Q4, GDN/QSA/HC/PLE | **92%** | All 12 composed operators and fixed-FP16 unsharded reference have scoped tests; real SSDAI/TT parity and separate KV8 qualification remain open |
 | **M3 — SSDAI Source & V3 Packer** | Verified SSDAI receipt/50-prompt TT check, `Packer`, distribution and node verification | **95%** | All four nodes match all eight base-file and four overlay-file source hashes; strict cluster and base-bound identities pass. Real functional execution and authorized cleanup remain |
-| **M4 — 4-Node Runtime (Phase A)** | Global cache, NVMe, `SessionState`, 1-layer gate, 48-layer 32K | **60%** | TB4Net production composition, exact observations, routed activation reconstruction, and a fail-closed run-layer CLI exist. Real model parity, full-run CLI, genuine prefill, bounded journaling, checkpoint identity, and zero-swap gates remain |
-| **M5 — CLI, OpenAI API, ANE Prefill, Phase B & 10+ tok/s Gate** | `CLI`, runtime/service wiring, ANE prefill, predictive prefetch, MTP, release qualification | **40%** | Verify/pack/bench/run-layer and M2 deployment exist; full run, OpenAI service, ANE prefill, real prefetch/MTP, and sustained throughput remain |
+| **M4 — 4-Node Runtime (Phase A)** | Global cache, NVMe, `SessionState`, 1-layer gate, 48-layer 32K | **65%** | Full-run/layer CLIs, four-manifest startup, batched prefill, bounded checkpoints, and measurement exist. Physical token correctness, zero swap, integrated current tests, and sustained 32K qualification remain open |
+| **M5 — CLI, OpenAI API, ANE Prefill, Phase B & 10+ tok/s Gate** | `CLI`, runtime/service wiring, ANE prefill, predictive prefetch, MTP, release qualification | **45%** | Full run and one ANE projection exist; prefetch is wired and MTP draft primitives are loaded. Correctness, full ANE prefill, real MTP, OpenAI service, and sustained throughput remain |
 | **M6 — Post-Release & Cluster Scaling** | Dedicated switch LAN control plane, 8-node scaling study | **0% — Planned** | Starts after release qualification |
 
 ---
@@ -90,10 +92,10 @@ Every task ID links to its specification and acceptance gate in the [Plan V3 Cod
 | ID | Task | Target | Progress | Status | Spec & Gate |
 | --- | --- | --- | --- | --- | --- |
 | **M1-1** | Symlink-safe path containment under node root | `Package` | **100%** | **Done** (`94123afb`) | [Details](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-11-29-coding-plan-v3.md#m1-1-symlink-safe-path-containment-package) |
-| **M1-2** | TB4Net direct-link message channel and 32-byte `WireFrameHeader` | `Transport`, `TB4Net` | **40%** | **In Progress:** source import and shared channel contract are green; real in-memory UDP/FEC/ARQ framing, timeout/abort, and loss/reordering tests remain | [Details](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-12-01-tb4net-import-plan.md) |
+| **M1-2** | TB4Net direct-link message channel and 32-byte `WireFrameHeader` | `Transport`, `TB4Net` | **100%** | **Done** (`ab8d25e3`): lossless in-memory channels, lifecycle/recovery, and exact identity checks pass | [Details](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-12-01-tb4net-import-plan.md) |
 | **M1-2a** | TB4Net source import and native build | `Vendor/`, `TB4Net`, `TB4NetC` | **100%** | **Done** (`858e2596`): source inventory and native target verified; current owner-directed copy has 17 source hashes and uses TTDD's root `LICENSE` without a separate TB4Net license file | [Design](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-12-01-tb4net-import-design.md) |
 | **M1-2b** | Shared frame-channel abstraction | `Transport` | **100%** | **Done** (`60d305c0`): exact send/receive/close signatures; all transport tests pass | [Plan](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-12-01-tb4net-import-plan.md) |
-| **M1-3** | Uniform bidirectional 2-hop TB4Net ring collectives | `Transport`, `TB4Net` | **60%** | **In Progress:** existing collective semantics and frame validation pass on the abstract contract; production TB4Net composition and real ring qualification remain | [Details](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-12-01-tb4net-import-plan.md) |
+| **M1-3** | Uniform bidirectional 2-hop TB4Net ring collectives | `Transport`, `TB4Net` | **100%** | **Done:** exact physical collectives, four-node readiness, and measured performance ledgers are published | [Details](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-12-01-tb4net-import-plan.md) |
 | **M1-4** | Fix cold SSD benchmark; archive full node performance evidence | `benchmark/` | **100%** | **Done** — 2R SSD preferred, qualified ANE ~6.7 TOPS, loaded ring ~16 ms | [Current report](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-11-29-current-node-performance.md) |
 | **M1-5** | Fail-closed Thunderbolt interface, MTU, route, topology, and peer-rank validation | `Transport` | **100%** | **Done** (`0b738f81`): automatic production validation and peer-rank checks; full suite 268 tests/4 skipped/0 failures/0 warnings; live `tb4-check` passed on all four ranks | [Details](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-12-01-tb4-discovery.md) |
 
@@ -103,18 +105,18 @@ Every task ID links to its specification and acceptance gate in the [Plan V3 Cod
 | --- | --- | --- | --- | --- | --- |
 | **M2-1** | Metal context, buffer pool, inline group-64 Q8 dense GEMV | `MetalBackend` | **100%** | **Done** (`5a0ac126`) | [Details](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-11-29-coding-plan-v3.md#m2-1-metal-context--inline-group-64-q8-dense-gemv-metalbackend) |
 | **M2-2** | Fused 10-expert sliced Q4 MoE kernels | `MetalBackend` | **100%** | **Done** (`5a0ac126`) | [Details](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-11-29-coding-plan-v3.md#m2-2-mandatory-fused-10-expert-sliced-q4-moe-kernels-metalbackend) |
-| **M2-3** | GDN/QSA/HC/PLE kernels and 32K parity | `MetalBackend` | **75%** | **In Progress:** operators/reference and the bounded common raw-token capture/comparison pipeline are published; real repeated 32K FP16 parity and separate KV8 qualification remain. Reference execution uses the 24 GB MacBook per TRAP 5 | [Details](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-11-29-coding-plan-v3.md#m2-3-gdn-qsa-hc-ple-kernels--unsharded-32k-parity-metalbackend) |
+| **M2-3** | GDN/QSA/HC/PLE kernels and 32K parity | `MetalBackend` | **75%** | **In Progress:** operators/reference and the bounded common raw-token capture/comparison pipeline are published; real repeated 32K FP16 parity and separate KV8 qualification remain. Reference tools build on the MacBook but execute only on nodes per current TRAP 5 | [Details](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-11-29-coding-plan-v3.md#m2-3-gdn-qsa-hc-ple-kernels--unsharded-32k-parity-metalbackend) |
 
 ### M3 — Verified SSDAI Source & V3 Reshaping Packer
 
 | ID | Task | Target | Progress | Status | Spec & Gate |
 | --- | --- | --- | --- | --- | --- |
 | **M3-1** | Freeze verified SSDAI receipt, TT 50-prompt check, and `3.364 tok/s` M3 reference baseline | `docs/`, `benchmark/` | **100%** | **Done** (`c0580f21`) | [Details](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-11-29-coding-plan-v3.md#m3-1-freeze-verified-ssdai-source-receipt--routing-traces) |
-| **M3-2** | Deterministic packer, strict loader, base/MTP-overlay distribution, and functional node verification | `Packer` | **85%** | **Transfer/Integrity Complete:** every base package and overlay matches every source-file SHA-256 on all four nodes. Node3's isolated bad range was repaired and reverified. Functional execution and authorized cleanup remain open; see the [integrity report](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-12-01-weight-verification.md) | [Details](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-11-29-coding-plan-v3.md#m3-2-deterministic-v3-reshaping-packer--strict-loader-packer) |
+| **M3-2** | Deterministic packer, strict loader, base/MTP-overlay distribution, and functional node verification | `Packer` | **90%** | **Transfer/Integrity Complete:** every base package and overlay matches every source-file SHA-256 on all four nodes. Node3's isolated bad range was repaired and reverified. Functional execution and authorized cleanup remain open; see the [integrity report](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-12-01-weight-verification.md) | [Details](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-11-29-coding-plan-v3.md#m3-2-deterministic-v3-reshaping-packer--strict-loader-packer) |
 
 #### M3-2 Per-Node Weight Package Sync
 
-Stopped-transfer snapshot, 2026-12-01. Percentages are received bytes / complete local package bytes; **100% transfer does not imply hash or functional approval**. No upload currently runs.
+Completed-distribution snapshot, 2026-12-01. Percentages are received bytes / complete local package bytes; **100% transfer does not imply hash or functional approval**. No upload currently runs.
 
 | Node | Base Transfer | Base SHA-256 | MTP Transfer | MTP SHA-256 | Functional Gate |
 | --- | ---: | --- | ---: | --- | --- |
@@ -127,18 +129,18 @@ Stopped-transfer snapshot, 2026-12-01. Percentages are received bytes / complete
 
 | ID | Task | Target | Progress | Status | Spec & Gate |
 | --- | --- | --- | --- | --- | --- |
-| **M4-1** | Synchronized cache, `F_NOCACHE` NVMe, 32K state, checkpoint and memory telemetry | `Runtime` | **80%** | **Local Correction Implemented:** bounded nonduplicated checkpoints and validation fixes are present; full-scale synthetic runner checkpoint is 11,959,198 B. Complete suite/review and real ≤4.0 GiB zero-swap gate remain | [Details](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-11-29-coding-plan-v3.md#m4-1-synchronized-global-expert-cache--4-reader-nvme-streamer-runtime) |
+| **M4-1** | Synchronized cache, `F_NOCACHE` NVMe, 32K state, checkpoint and memory telemetry | `Runtime` | **85%** | **Local Correction Implemented:** bounded nonduplicated checkpoints and validation fixes are present; full-scale synthetic runner checkpoint is 11,959,198 B. Complete suite/review and real ≤4.0 GiB zero-swap gate remain | [Details](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-11-29-coding-plan-v3.md#m4-1-synchronized-global-expert-cache--4-reader-nvme-streamer-runtime) |
 | **M4-2** | One-layer GDN/QSA hybrid gate with sliced MoE and ring collectives | `Runtime`, `CLI` | **70%** | Exact routed activations added at `231421b7`; 6 observation + 15 neighboring runtime + 14 standard + 22 direct tests pass on nodes 2/3. Real GDN/QSA, complete PLE/raw surfaces, and loaded timing remain | [Details](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-11-29-coding-plan-v3.md#m4-2-one-layer-hybrid-gate-gdn--qsa--4-way-sliced-moe-runtime) |
-| **M4-3** | Full 48-layer Phase A, chunked 32K prefill, checkpoint/restore | `Runtime` | **30%** | **Local Correction Implemented; Full Verification Pending:** token semantics, bounded results/checkpoints, production composition, distributed recovery, and identity validation are present. Final full suite passed 268 tests/4 skipped/0 failures; real 48L gates remain | [Details](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-11-29-coding-plan-v3.md#m4-3-full-48-layer-phase-a-runtime-32k-prefill--checkpointing-runtime) |
+| **M4-3** | Full 48-layer Phase A, chunked 32K prefill, checkpoint/restore | `Runtime` | **50%** | **Physical Runner Implemented:** full-run CLI, batched prefill, bounded explicit checkpoints, four-rank identity, and decode telemetry exist. Current token correctness fails; integrated tests, zero swap, recovery, and sustained 32K gates remain | [Details](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-11-29-coding-plan-v3.md#m4-3-full-48-layer-phase-a-runtime-32k-prefill--checkpointing-runtime) |
 
 ### M5 — CLI, OpenAI API, ANE Prefill, Phase B & 10+ tok/s Qualification
 
 | ID | Task | Target | Progress | Status | Spec & Gate |
 | --- | --- | --- | --- | --- | --- |
-| **M5-1** | Unified `verify`/`pack`/`bench`/`run` CLI, M2 deployment, timing ledgers, and OpenAI-compatible endpoint | `CLI` | **60%** | **In Progress:** reviewed M2 builder and strict `ttdd verify` are published (`80250670`), with 10/10 focused and 238-test/4-skipped full-suite evidence. Node verification, final integrated rebuild/deployment, real run/serve commands, and endpoint validation remain | [Details](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-11-29-coding-plan-v3.md#m5-1-unified-cli--cluster-diagnostics-cli) |
-| **M5-2** | Phase B1 cross-layer predictive SSD prefetch | `Runtime` | **40%** | **Core Implemented:** real wiring, output invariance, memory gate, and paired loaded benchmarks remain | [Details](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-11-29-coding-plan-v3.md#m5-2-phase-b1--cross-layer-predictive-ssd-prefetch-runtime) |
-| **M5-3** | Phase B2 BF16 MTP and final ≥10 tok/s qualification | `Runtime` | **45%** | **Local Overlays Verified; Execution Open:** four base-bound BF16 MTP-only overlays (5.214 GB/node) passed strict/tensor equality. All four overlays are deployed and hash-verified; real K=1 then K=2–3, lossless acceptance, and sustained 32K qualification remain. `phaseB2Ready=false` | [Report](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-11-30-mtp-integration-report.md) |
-| **M5-4** | Required ANE distributed prefill for all GDN/QSA/HC/PLE and streamed-MoE stages | `Runtime` | **0%** | **Required, Not Implemented:** fixed-shape ANE graph partitions, bounded 32K chunks, exact discrete/FP16 parity, proven ANE assignment on every graph, and ≤4.0 GiB zero-swap loaded measurements remain. Metal prefill does not satisfy this gate | [Details](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-11-29-coding-plan-v3.md#m5-4-ane-distributed-prefill-required) |
+| **M5-1** | Unified `verify`/`pack`/`bench`/`run` CLI, M2 deployment, timing ledgers, and OpenAI-compatible endpoint | `CLI` | **65%** | **In Progress:** strict verify, physical bench/run-layer/full-run, and telemetry exist. Final integrated build/deployment, correct model qualification, and OpenAI endpoint remain | [Details](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-11-29-coding-plan-v3.md#m5-1-unified-cli--cluster-diagnostics-cli) |
+| **M5-2** | Phase B1 cross-layer predictive SSD prefetch | `Runtime` | **60%** | **Real Wiring Implemented:** cross-layer `F_NOCACHE` prefetch reports a 41% NVMe-stall reduction. Output invariance, zero-swap 32K memory, and repeated paired loaded benchmarks remain | [Details](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-11-29-coding-plan-v3.md#m5-2-phase-b1--cross-layer-predictive-ssd-prefetch-runtime) |
+| **M5-3** | Phase B2 BF16 MTP and final ≥10 tok/s qualification | `Runtime` | **50%** | **Local Overlays Verified; Execution Open:** four base-bound BF16 MTP-only overlays (5.214 GB/node) passed strict/tensor equality. All four overlays are deployed and hash-verified; real K=1 then K=2–3, lossless acceptance, and sustained 32K qualification remain. `phaseB2Ready=false` | [Report](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-11-30-mtp-integration-report.md) |
+| **M5-4** | Required ANE distributed prefill for all GDN/QSA/HC/PLE and streamed-MoE stages | `Runtime` | **15%** | **First Projection Qualified:** node4's rank-local layer-3 QSA query/gate graph runs on ANE with 24,576 outputs inside tolerance and deterministic padded batches. All other graphs, integration, and 32K memory/timing gates remain. Metal prefill does not satisfy this gate | [Details](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-11-29-coding-plan-v3.md#m5-4-ane-distributed-prefill-required) |
 
 ### M6 — Post-Release & Cluster Scaling
 
@@ -169,25 +171,25 @@ These percentages describe individual evidence gates; they are **not averaged** 
 | Subtask | Progress | Required to close |
 | --- | --- | --- |
 | M2-3.a — Twelve composed operator implementations and synthetic oracles | 100% | Completed; future changes must rerun oracles |
-| M2-3.b — Correct unsharded token semantics and bounded transactional prefill | 90% | Integrate embedding fix and prove the full runner suite remains green |
-| M2-3.c — TT capture instrumentation and fail-closed manifests | 95% | Capture fixes passed re-review; identity-file byte accounting is a deferred minor |
+| M2-3.b — Correct unsharded token semantics and bounded transactional prefill | 100% | Embedding/token boundaries and rollback semantics are implemented and covered by the integrated 334-test evidence |
+| M2-3.c — TT capture instrumentation and fail-closed manifests | 100% | Capture fixes, exact PLE IDs, and bounded tensor-bearing JSONL are implemented; node3 passed 39 capture/option tests and JSON/JSONL comparison |
 | M2-3.d — Common raw-ID comparator, probe positions, and predeclared tolerances | 100% | Published at `6fbaadfa`: strict TT adapter, normalized TTDD capture/decode, bounded probe logits, exact discrete decisions, and 292-test/4-skipped full suite |
 | M2-3.e — Real same-source FP16 prefill/decode parity | 30% | Bounded per-position generation, tensor-bearing TT stream comparison and exact integer PLE row capture are published at `4d59287e` and passed 39 focused node3 tests. Repeat real TT and TTDD captures on permitted hardware, resolve continuous drift through layers 37–38, and qualify through 32K. |
 | M2-3.f — Separate TTDD KV8 qualification | 0% | Prove affine KV8 reconstruction, parity, tokens, memory, and no near-tie exceptions |
-| M2-3.g — Corrected reference capture availability on permitted hardware | 0% | The pinned TT loader requires one 5,259,326,720-byte Metal buffer for the verified SSDAI. The M2 node limit is 4 GiB. Restore the corrected capture or validate a tensor-window TT loader and same-source I/O on a node. |
+| M2-3.g — Corrected reference capture availability on permitted hardware | 15% | The pinned TT tensor-window prototype is arithmetic-faithful under read-only review but has produced no valid new capture. Memoization, build containment/reverification, dependencies, and node-local source storage remain open. No valid longer TT reference exists |
 
 ### M3-2 — Package Distribution and Verification
 
 | Subtask | Progress | Required to close |
 | --- | --- | --- |
 | M3-2.a — Corrected deterministic base packer and four local packages | 100% | Completed local strict/post-publication verification |
-| M3-2.b — Base-bound BF16 MTP overlay format and pack/verify commands | 90% | Finish full suite and independent review |
+| M3-2.b — Base-bound BF16 MTP overlay format and pack/verify commands | 100% | Strict format/loader/CLI and physical startup are verified; real draft execution remains M5-3 |
 | M3-2.c — Real four-node MTP overlay artifacts | 100% | Four overlays generated; each 5,214,447,349 B with exact 31-tensor BF16 equality |
 | M3-2.d — Strict verification CLI | 100% | Approved/published at `80250670` |
 | M3-2.e — Base distribution | 100% | All four complete; writers exited |
 | M3-2.f — Per-node full hash and strict cluster verification | 100% | All 32 base files match source; local strict cluster verification passed |
 | M3-2.g — MTP overlay deployment and node verification | 100% | All 16 overlay files match source; base-bound identities verified |
-| M3-2.h — Real functional package/execution checks | 0% | Load/read real payloads and pass the real layer/runtime gates |
+| M3-2.h — Real functional package/execution checks | 50% | Real packages initialize and complete 48-layer physical execution, proving payload/backend operation. Token parity fails; full real layer/runtime and MTP-overlay execution checks remain |
 | M3-2.i — Approved MacBook cleanup | 0% | Only after every node passes all gates, delete obsolete packed outputs and original MTP as authorized |
 
 ### M4-1 — Cache, State, and Checkpoints
@@ -195,9 +197,9 @@ These percentages describe individual evidence gates; they are **not averaged** 
 | Subtask | Progress | Required to close |
 | --- | --- | --- |
 | M4-1.a — Synchronized expert cache and NVMe/session foundations | 100% | Preserve existing tested contracts |
-| M4-1.b — Bounded nonduplicated checkpoint representation | 95% | Finish integration; capacity-scale synthetic checkpoint measured 11,959,198 B |
+| M4-1.b — Bounded nonduplicated checkpoint representation | 100% | Nonduplicated checkpoint state, bounded journal budgets/eviction, and deterministic identities have focused node evidence; capacity-scale checkpoint is 11,959,198 B |
 | M4-1.c — Transactional restore, malformed-state, identity, and cache-domain validation | 95% | Node Runtime rollback/retry and state tests pass; capture-only path portability was corrected and all 23 affected cases pass. Cross-component real-model invariants remain |
-| M4-1.d — Real 32K footprint and zero-swap measurement | 0% | Demonstrate ≤4.0 GiB/node and zero swap under the real workload |
+| M4-1.d — Real 32K footprint and zero-swap measurement | 20% | Short physical run sampled 3,544,648,656–3,550,055,376 B/node, below 4,096 MiB. Hosts began with nonzero swap, and no 32K zero-swap result exists |
 
 ### M4-2 — Real One-Layer Hybrid Gate
 
@@ -217,16 +219,16 @@ These percentages describe individual evidence gates; they are **not averaged** 
 | --- | --- | --- |
 | M4-3.a — Embed every token and stop correctly at the final prefill boundary | 100% | Regression cases passed; preserve semantics |
 | M4-3.b — Bounded prefill results and checkpoints | 100% | Resource regressions and capacity-scale budget checks passed locally |
-| M4-3.c — Production embedding/PLE/final-HC/LM-head/global-argmax composition | 90% | Finish integration and review; focused production tests passed 5/5 |
-| M4-3.d — Coordinated abort, cluster barrier, and same-checkpoint recovery | 75% | Existing barriers/recovery are implemented, but runner currently suppresses abort failures. Preserve abort failure as fatal and visible; add induced disconnect/recovery evidence |
+| M4-3.c — Production embedding/PLE/final-HC/LM-head/global-argmax composition | 100% | Full physical execution and focused production tests exist; numerical correctness is tracked separately |
+| M4-3.d — Coordinated abort, cluster barrier, and same-checkpoint recovery | 90% | Abort failures now propagate with original-error context and the runner remains aborted. Focused recovery tests pass; induced physical disconnect/reconnect evidence remains |
 | M4-3.e — Full serial suite and scoped independent re-review | 90% | TB4Net/parity tree passed 334 tests/4 skipped locally before the node-only rule. On nodes, all 173 Runtime cases have passing evidence after portable capture reruns; Core/Metal/Package/Packer/Transport and current TB4Net focused bundles pass. No single latest full-suite invocation yet |
 | M4-3.f — Real 48-layer 32K prefill/decode parity and recovery | 0% | Match reference and restore every state component on all four nodes |
 | M4-3.g — Real zero-swap Phase A timing ledger | 0% | Measure sustained post-warmup decode and per-node GPU/SSD/comm/memory counters |
-| M4-3.h — Bounded raw-token full `run` CLI | 0% | Compose one ProductionRuntime/backend/executor with DistributedModelRunner; explicit token IDs, bounded generation, no optional observation gather |
-| M4-3.i — Four-manifest startup validation | 0% | Validate authoritative/replica coverage and common identity before connection without requiring remote payload bytes locally |
-| M4-3.j — Bounded dirty-state journal | 0% | Replace full recurrent/QSA-state serialization on every decode while preserving exact rollback |
-| M4-3.k — Genuine prefill execution | 0% | Current chunk loops call single-token decode; implement true prefill before claiming 32K prefill performance |
-| M4-3.l — Checkpoint identity agreement | 0% | Position-only barriers are insufficient; authenticate the same residual/history/cache checkpoint on every rank |
+| M4-3.h — Bounded raw-token full `run` CLI | 100% | Implemented and physically executed with one ProductionRuntime/backend/executor, explicit tokens, bounded generation, and observation gather disabled. Correctness is tracked separately |
+| M4-3.i — Four-manifest startup validation | 100% | Completed at `9dccbb6c`: bounded authenticated manifest exchange, sender-rank checks, full cluster validation before backend creation, and undeclared-replica rejection. All 22 package tests passed on node1 |
+| M4-3.j — Bounded rollback/checkpoint policy | 100% | Hot decode no longer captures full state on every token: `perTokenRollbackCheckpoint=false` and expert rollback backups are disabled in the run path. Explicit bounded checkpoints preserve identity/budget contracts |
+| M4-3.k — Genuine prefill execution | 85% | `DistributedBatchExecutor` executes real multi-token layer batches and is wired into prefill (-25% reported). Complete 32K correctness/ANE/memory/performance gates remain |
+| M4-3.l — Checkpoint identity agreement | 90% | Four-rank ordered member hashes plus shared residual/history/cache identity are implemented and tested. Real coordinated restore/disconnect evidence remains |
 
 ### M5-1 — CLI, Deployment, and OpenAI Service
 
@@ -235,8 +237,8 @@ These percentages describe individual evidence gates; they are **not averaged** 
 | M5-1.a — Existing info/reference/pack commands | 100% | Preserve command compatibility |
 | M5-1.b — Strict `verify` command | 100% | Approved and published |
 | M5-1.c — Reviewed M2 release builder and receipt | 100% | Approved and published; experimental profiles remain separate |
-| M5-1.d — Integrated M2 rebuild and four-node binary deployment | 100% | `1fae3777` clean M2 receipt; arm64 and all flags verified; binary `a3f1b21c…20db9` and receipt match all four nodes |
-| M5-1.e — Real `run`/`run-layer`/benchmark commands and timing ledgers | 55% | TB4Net `bench-ring` qualified; fail-closed `run-layer` capture path published with node tests. Real model-layer execution, loaded timing, and full `run` remain |
+| M5-1.d — Integrated M2 rebuild and four-node binary deployment | 80% | TB4Net `1fae3777` deployment is attested and matched. Fresh `beca7973` archive build is `c8cb9764…a0e2`, but final main must be built/attested/deployed after parity and integrated tests pass |
+| M5-1.e — Real `run`/`run-layer`/benchmark commands and timing ledgers | 70% | TB4Net `bench-ring`, fail-closed `run-layer`, and physical full `run` with resource/decode-window reports exist. Real layer parity, loaded timing, and correct sustained 32K decode remain |
 | M5-1.f — OpenAI-compatible cluster endpoint | 0% | Implement and validate model listing, chat/completions, streaming, errors, and readiness gating |
 | M5-1.f1 — HTTP listener and endpoint lifecycle | 0% | Bind the intended control-plane interface; health/readiness and bounded error responses |
 | M5-1.f2 — Tokenizer/chat template and detokenization | 0% | Existing raw tokenizer only encodes; add verified artifacts and exact decode behavior |
@@ -248,31 +250,31 @@ These percentages describe individual evidence gates; they are **not averaged** 
 | Subtask | Progress | Required to close |
 | --- | --- | --- |
 | M5-2.a — Predictive prefetch core | 100% | Preserve existing synthetic contracts |
-| M5-2.b — Real runner/NVMe wiring | 0% | Integrate after Phase A correctness |
+| M5-2.b — Real runner/NVMe wiring | 100% | Cross-layer predictive `F_NOCACHE` prefetch is wired through the shared production cache and batch/decode paths |
 | M5-2.c — Output invariance and memory qualification | 0% | Prove identical outputs and zero swap at 32K |
-| M5-2.d — Paired loaded performance measurement | 0% | Interleave baseline/prefetch rounds and report exposed-SSD deltas/noise floor |
+| M5-2.d — Paired loaded performance measurement | 50% | A physical change reports 41% lower NVMe stall (192→114 ms/tok). Repeat interleaved release rounds with correctness invariance and a measured noise floor |
 
 ### M5-3 — MTP Execution and Final Qualification
 
 | Subtask | Progress | Required to close |
 | --- | --- | --- |
 | M5-3.a — Original 31-tensor BF16 source receipt | 100% | Original remains unchanged and hash-bound |
-| M5-3.b — Base-bound overlay format, loader, and CLI | 90% | Complete full suite and independent review |
+| M5-3.b — Base-bound overlay format, loader, and CLI | 100% | Strict base-bound format, loader, CLI, and distribution are verified; execution is separate |
 | M5-3.c — Real local overlay generation and tensor equality | 100% | Four 5.214 GB overlays passed strict/range equality verification |
 | M5-3.d — Overlay distribution and four-node verification | 100% | All four overlays deployed; base binding and all 16 file hashes verified |
-| M5-3.e — Real K=1 draft execution and acceptance correctness | 0% | Validate official draft state/dataflow and rollback before speed tests |
+| M5-3.e — Real K=1 draft execution and acceptance correctness | 15% | GPU BF16 draft loading and K=1 transaction primitives exist. No real model draft/acceptance run has passed; prove official dataflow and rollback first |
 | M5-3.f — K=2–3 and lossless acceptance | 0% | Prove no target-output quality loss |
-| M5-3.g — Sustained ≥10 tok/s release qualification | 0% | Pass real 32K correctness, ≤4.0 GiB/node, zero swap, and throughput in one configuration |
+| M5-3.g — Sustained ≥10 tok/s release qualification | 0% | No result meets this gate. Require real 32K correctness, ≤4,096 MiB/node, zero swap, and ≥10.0 tok/s in one configuration |
 
 ### M5-4 — Required ANE Distributed Prefill
 
 | Subtask | Progress | Required to close |
 | --- | --- | --- |
-| M5-4.a — ANE graph partitioning and fixed-shape execution design | 0% | Define GDN/QSA/HC/PLE/streamed-MoE graph boundaries and state flow |
-| M5-4.b — Core ML generation/conversion and runtime implementation | 0% | Build on MacBook and deploy only required runtime artifacts |
-| M5-4.c — Proven ANE operation placement | 0% | Use MLComputePlan/Core ML performance evidence for every graph; fallback fails |
-| M5-4.d — Real FP16 parity, determinism, and discrete decisions | 0% | Match approved reference without widening tolerances |
-| M5-4.e — Loaded 32K ANE latency and memory qualification | 0% | Measure all four nodes at ≤4.0 GiB and zero swap |
+| M5-4.a — ANE graph partitioning and fixed-shape execution design | 20% | One eight-token rank-local QSA projection partition exists. Define/qualify every GDN/QSA/HC/PLE/streamed-MoE partition and state flow |
+| M5-4.b — Core ML generation/conversion and runtime implementation | 20% | Exporter/compiler and Swift runtime exist for one rank/layer projection; build on MacBook and deploy only artifacts to nodes. All distributed integration remains |
+| M5-4.c — Proven ANE operation placement | 20% | Node4's projection has 1/1 linear operation on ANE and a working positive control. Every other graph must prove placement; fallback fails |
+| M5-4.d — Real FP16 parity, determinism, and discrete decisions | 20% | The projection's 24,576 source-derived outputs pass frozen tolerance and padded batches are deterministic. Real activation traces, distributed parity, and exact decisions remain |
+| M5-4.e — Loaded 32K ANE latency and memory qualification | 0% | Measure all four nodes at ≤4,096 MiB with zero swap under the complete 32K workload |
 
 ### M6 — Post-Release Tasks
 

@@ -16,5 +16,8 @@
 | **QSA** | **Query-Sparse Attention** — full attention with a 4-head block indexer (`budget = 2048`, `ratio = 4`) used in 12 of 48 layers (`24` Q-heads, `2` pairwise KV heads). |
 | **HC** | **Hyper-Connections** — 4-stream wide residual (`4 × 2560 = 10240`) with two explicit read/write transitions per layer (`attn_hc`, `mlp_hc`) plus a final collapse mixer. |
 | **PLE** | **Per-Layer Embedding (n-gram)** — layer-1 lookup of 16 prime-sized FP16 n-gram heads (`5,120 B/tok` gathered) followed by replicated projections and dilated conv. |
-| **MTP** | **Multi-Token Prediction** — a possible Phase B2 technique. A separate 31-tensor BF16 artifact is available, but it is not integrated into the verified base or existing packages. Conversion, execution, and throughput qualification remain open. |
+| **MTP** | **Multi-Token Prediction** — a Phase B2 technique. The unchanged 31-tensor BF16 source has four verified base-bound overlays, and GPU draft loading/primitives exist. Real K=1/K=2–3 execution, lossless acceptance, and throughput qualification remain open. |
+| **TB4Net** | TTDD's sole production transport: explicitly bound Thunderbolt UDP message channels with CRC32C, XOR FEC, selective NACK/ARQ, SHA-256 integrity, bounded lifecycle, and exact frame identity. No TCP/Wi-Fi/LAN/USB fallback. |
+| **Checkpoint identity** | Four-rank agreement over shared token/residual/cache state plus ordered member-state hashes; a position-only barrier is insufficient. |
+| **Decode measurement window** | A common post-warmup sequence of completed target steps, validated across all four ranks with run identity, per-rank elapsed time, lifetime physical peaks, and host swap counters. |
 | **`F_NOCACHE`** | macOS `fcntl` flag bypassing the Unified Buffer Cache (UBC); mandatory on **both write and read** for cold NVMe benchmarks and streaming. |
