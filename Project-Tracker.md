@@ -1,6 +1,6 @@
 # TTDD Plan V3 — Milestone & Task Tracker
 
-- **Current source:** `main` [`28ede8ca`](https://github.com/Pummelchen/TinyTitan_Datacenter/commit/28ede8ca).
+- **Current source:** `main` [`3938148e`](https://github.com/Pummelchen/TinyTitan_Datacenter/commit/3938148e).
 - **Deployed node executable:** `c27ce796` at `~/Downloads/TTDD/bin/ttdd` on `node1`–`node4`.
 - **Authoritative details:** [current status](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-12-02-current-status.md).
 - **Historical changes:** [News](News).
@@ -20,7 +20,7 @@ M0–M4 are **100% complete** under their recorded Phase A gates. M5 is active. 
 | Integrated suite | `1016cf74`: 382 behavioral tests passed, 4 skipped, 0 behavioral failures |
 | MTP resources | K=1 qualified at 3,355.9 MiB/node, zero swap; Q4 draft latency 26.3 ms/token |
 | OpenAI service | Persistent four-rank `ttdd serve` implemented; live completion smoke remains |
-| ANE prefill | Generalized registry passes 3/3 tests; layer-3 Q/K/V/O have real ANE evidence with zero mismatches; full prefill remains open |
+| ANE prefill | All six layer-3 QSA projections (Q/K/V/O and index Q/K) have real ANE evidence with zero mismatches; full prefill remains open |
 
 ## Specification links
 
@@ -40,7 +40,7 @@ Start at the first incomplete gate. Only explicitly authorized disjoint work may
 | Order | Current task | Progress | Required evidence to close |
 | ---: | --- | ---: | --- |
 | **1** | Complete and qualify live four-rank OpenAI `/v1/completions` service | **90%** | Real request/response, tokenizer/detokenization, readiness, incremental SSE/error behavior, clean cluster shutdown/recovery |
-| **2** | Generate/deploy/integrate all required ANE prefill partitions | **35%** | Every executable operation proven on ANE; distributed parity, determinism, 32K memory/latency; no fallback |
+| **2** | Generate/deploy/integrate all required ANE prefill partitions | **40%** | Every executable operation proven on ANE; distributed parity, determinism, 32K memory/latency; no fallback |
 | **3** | Reproduce the distributed transport fault with captured diagnostics | **35%** | Identify the initiating operation/errno, prove recovery, then run a fresh integrated product suite |
 | **4** | Capture and fix the BF16 MTP draft convention against TT's 86.9%-acceptance reference | **65%** | Real reduced-TT capture; first unequal field fixed; useful lossless K=1, then K=2/K=3 |
 | **5** | Reduce GPU/host overhead and overlap Metal I/O after product completion | **70%** | Paired release A/B, invariant outputs, lower sustained K=0 time without resource regressions |
@@ -165,7 +165,7 @@ Every task ID retains its specification in the [V3 coding blueprint](https://git
 | **M5-1** | Unified CLI, deployment, ledgers, OpenAI endpoint | **90%** | Implementation complete; live four-rank completion smoke remains |
 | **M5-2** | Predictive SSD prefetch | **60%** | Prefetch exists but is disabled in the current profile after measured contention |
 | **M5-3** | MTP execution and final ≥20 tok/s qualification | **65%** | Real K=1/Q4 execution exists; acceptance is unqualified at 1/9; final gate is red |
-| **M5-4** | ANE-only distributed prefill | **35%** | Q/K/V/O exporter and real layer-3 ANE evidence exist; complete artifacts/integration/32K gates remain |
+| **M5-4** | ANE-only distributed prefill | **40%** | All six QSA projections have real layer-3 ANE evidence; complete GDN/HC/MoE artifacts/integration/32K gates remain |
 
 #### M5-1 — CLI, deployment, and service
 
@@ -208,9 +208,9 @@ Every task ID retains its specification in the [V3 coding blueprint](https://git
 | Subtask | Progress | Required to close |
 | --- | ---: | --- |
 | M5-4.a — Fixed-shape graph partition/state-flow design | **40%** | Named QSA/GDN/HC/MoE stages exist; complete PLE/streamed-MoE/state-flow coverage |
-| M5-4.b — Core ML generation/conversion/runtime | **35%** | General registry and row/column-shard exporter exist; generate/deploy every required artifact |
-| M5-4.c — Proven ANE operation placement | **35%** | Layer-3 Q/K/V/O each prove `ios16.linear` on ANE; O requires batch 16; every operation on every remaining graph must also report ANE |
-| M5-4.d — FP16 parity/determinism/discrete decisions | **35%** | Q/K/V/O pass 24,576/2,048/2,048/40,960 comparisons with zero mismatches and deterministic padded batches; real distributed traces and complete decisions remain |
+| M5-4.b — Core ML generation/conversion/runtime | **40%** | Registry and row/column/complete-replica exporter exist; generate/deploy every GDN/HC/MoE artifact |
+| M5-4.c — Proven ANE operation placement | **40%** | All six layer-3 QSA projections prove `ios16.linear` on ANE; O requires batch 16; every operation on every remaining graph must also report ANE |
+| M5-4.d — FP16 parity/determinism/discrete decisions | **40%** | Six QSA projections pass with zero mismatches and deterministic padded batches; real distributed traces and complete decisions remain |
 | M5-4.e — Loaded 32K latency/memory | **0%** | All four nodes, zero swap, ≤5,120 MiB/node, complete workload |
 
 ### M6 — Post-Release & Cluster Scaling
