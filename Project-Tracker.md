@@ -337,3 +337,17 @@ Open M5-4 tasks include distributed prefill integration, qualification of the ot
 - [x] Eliminated speculative SSD prefetch contention (`maxPrefetch=0`, `11a21ff6`, `a2762fc1`): `K=0` **`1.754 tok/s`** (`decode_s: 11.88 → 11.357 s`, `3,391 MiB/node`, `0` swapOut, bit-identical `cac1b95f03a3`); `K=2` **`0.976 tok/s`** (+48%)
 - [x] Packed group-64 inline Q4 MTP expert overlays (`1.32 GiB`, `3.56×` smaller than BF16) on `node1`–`node4` via `ttdd quantize-mtp-q4` + `gemv_q4_g64_inline` (`d9126610`): `Q4-MTP K=1` bit-identical `runDigest` (`985374cd27d7`), `4,166 MiB/node`, `0` swapOut
 - [x] Fixed MTP `hyper_connection_mixer` projection (`4940f5c1`), added `mtpProposed`/`mtpAccepted`/`mtpDraftSeconds` telemetry (Q4 draft speed **`32.6 ms/tok`**, 20× faster than `660 ms/tok`), added QSA raw index key rollback (`f43372cf`), and verified `MTPQ4ExpertStoreTests` (`1/1`, `12fe7f9d`) on `node1` (**46/46** focused tests green)
+
+### 2026-12-02 Micro-Benchmark Root-Cause Analysis (`node1`–`node4`, `0.00M` swap)
+
+Isolated hardware micro-benchmarks on the 4× Mac mini M2 8 GB cluster exposed a **379 ms/tok (66%)** software overhead gap between hardware capability (`~191 ms/pass` = `5.23 tok/s` `K=0`, `12–15 tok/s` with `K=2–3` MTP) and current `K=0` (`570 ms/pass` = `1.754 tok/s`):
+
+- **TB4Net Ring (`bench-ring`, `96 × 10,240 B` AllReduce):** `80.9 ms/tok` (`p50 = 842.6 µs`, `0` errors/retransmits) vs `~240 ms/tok` in `run` (`~159 ms/tok` rank skew waiting on slowest node's NVMe/CB stall).
+- **NVMe SSD (`F_NOCACHE`, `480 × 320 KB` random `pread`, 4–8 threads):** `95.4 ms/tok` (`1,572 MB/s` cold; `10.9 ms` if OS page-cached) vs `~104 ms/tok` in `run`.
+- **M2 GPU (1/4 model @ 100 GB/s):** `~15 ms/tok` theoretical vs `~210 ms/tok` actual (`~195 ms/tok` from 192 synchronous `cb.commit(); cb.waitUntilCompleted()` stalls + Swift array marshaling).
+
+#### Action Plan to Reach `> 10.0 tok/s`
+- [ ] **Problem A1 (GPU CB Collapse):** Eliminate remaining synchronous Metal CB stalls (`gdn.fused` + `gdn.recurrence_out` 2-CB → 1-CB with exact IEEE `log1p` softplus, `qsa` 2-CB → 1-CB, and zero-copy `MTLBuffer` handoffs) to cut GPU time from `~210 ms/tok` toward `< 60 ms/tok`.
+- [ ] **Problem A2 (NVMe Rank Skew):** Reduce cold SSD misses and rank skew (e.g., evaluate OS page cache vs `F_NOCACHE` within the `≤ 4,096 MiB` footprint cap and maximize expert cache capacity within 4 GiB).
+- [ ] **Problem B1 (`K=1..3` Lossless Rollback):** Fix the `K=1` token-3 divergence (`[3709, 5513, 487]` vs `K=0` `[3709, 5513, 4876]`) so `verifySpeculative` is 100% bit-identical to `K=0`.
+- [ ] **Problem B2 (MTP Acceptance `0.0%` → `> 70%`):** Prefill `mtpState` during prompt processing and fix `MTPPreFC` / draft-path alignment so Q4 MTP (`32.6 ms/tok`) delivers a `2.5–3.5×` token/pass multiplier (`> 10.0 tok/s`).
