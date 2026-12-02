@@ -2,26 +2,34 @@
 
 # Roadmap
 
-TTDD has implemented substantial **Plan V3** machinery and a physical 48-layer runner. Numerical correctness and release qualification remain open. Read [current status](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-12-02-current-status.md) before using the original milestone sequence below.
+Read [current status](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-12-02-current-status.md) and the [Project Tracker](Project-Tracker) for exact evidence and subtask progress.
 
-## Proposed V3 sequence
+## Current sequence
 
 | Stage | Outcome | State |
 | --- | --- | --- |
-| Retirement | Complete former implementation preserved under `legacy/pre-redesign/` | Complete |
-| V1/V2 Audits & Loaded Benchmarks | Reverted `AUD-011`, measured loaded BI 2-hop ring, M2 Q8/Q4 GEMV, symmetric NVMe, and 8 GB zero-swap limit | Complete |
-| **V3 Lossless Reshaping Benchmarks** | Validated 4-way group-64 sliced experts (`192/192/128/128`): `1.62 GiB/s` 4R NVMe, `70.94 GiB/s` fused 10-expert Q4, `1.10×` straggler ratio, uniform `10 KiB` ring (`~48.8 ms` zero-SSD ceiling) | **Complete** |
-| **Task 2A / 2A.1 Foundations** | `Core` & `Package` + close 5 validation gaps & add V3 `SlicedExpertLayout` (`formatVersion = 2`) | Complete (`e61371b8`) |
-| **Task 1: Source & Routing Evidence** | Verified SSDAI (`4-bit` experts, `16-bit` PLE, `8-bit` rest), fixed `ssd_bench`, fresh global slice-cache traces | Complete (`c0580f21`) |
-| **M2/M3-2: Reference & Packaging** | Metal oracles, strict packaging, four-node base/overlay distribution, and hash verification are complete. Repeated 32K parity remains open | **Distribution complete; parity open** |
-| **M1/M4/M5 foundations** | TB4Net-only BI 2-hop transport, exact physical collectives, four-manifest startup, cache/NVMe/session/prefetch, checkpoint identity, and full-run/layer CLIs exist | **Transport and startup qualified; model correctness open** |
-| **M4-2/M4-3: V3 Phase A Runtime** | Current `main` restores frozen TT prefix `3709,5513` on every rank after the GDN correction. Longer real-reference/layer gates, genuine 32K windows, zero swap, and sustained speed remain open | **Frozen prefix passes; no Phase A qualification** |
-| **M5: V3 Phase B Prefetch/MTP & 10+ tok/s Gate** | Predictive prefetch and MTP draft loading/primitives exist; one rank-local ANE QSA projection is qualified. Real MTP, complete ANE prefill, and ≥10 tok/s remain open | **Partial implementation; release gate open** |
+| Former implementation | Preserved under `legacy/pre-redesign/` for reference only | **Complete** |
+| M0 — Foundations | Core identities and V3 package contracts | **100%** |
+| M1 — Containment & Transport | TB4Net-only production ring, discovery, physical collectives, hardware ledgers | **100%** |
+| M2 — Metal & Reference | Twelve composed operators, exact five-token EOS parity, KV8 qualification | **100%** |
+| M3 — Source & Packaging | Verified SSDAI, deterministic packages, four-node base/BF16/Q4 deployment | **100%** |
+| M4 — Phase A Runtime | Qualified K=0 execution, 2.789 tok/s, 3,391 MiB/node, zero swap, checkpoint/resume | **100%** |
+| M5-1 — CLI & OpenAI service | Unified commands, telemetry, persistent four-rank HTTP/SSE service | **90% — live completion smoke remains** |
+| M5-2 — Predictive prefetch | Implemented, but disabled after measured contention | **60% — not part of current performance claim** |
+| M5-3 — MTP & final qualification | Real GPU K=1 and Q4 draft execution; acceptance remains 0% | **65% — useful acceptance and final gate remain** |
+| M5-4 — ANE-only prefill | Generalized registry and one real ANE projection | **25% — full artifacts/integration remain** |
+| M6 — Post-release | LAN control plane, eight-node study, vision-input investigation | **0% — planned** |
 
-Read the [V3 reshaping benchmarks](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-11-29-plan-v3-reshaping-benchmarks.md), [V3 design](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-11-29-distributed-engine-design-v3.md), [V3 plan](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-11-29-implementation-plan-v3.md), and [Project Tracker](Project-Tracker).
+## M5 execution order
+
+1. **Restore useful MTP acceptance.** Compare the BF16 draft path layer-by-layer with TT's 86.9%-acceptance implementation. Q4 storage is already exonerated. Prove lossless K=1 before K=2/K=3.
+2. **Reduce K=0 overhead.** Collapse remaining synchronization and overlap Metal I/O expert streaming with shared-expert GPU execution. Require paired, output-invariant release improvements.
+3. **Deploy ANE-only prefill.** Generate and integrate every required Core ML partition; every executable operation must report ANE placement. CPU/GPU fallback fails this gate.
+4. **Qualify the service.** Run a live four-rank `/v1/completions` request, including readiness, detokenization, SSE/error behavior, and clean recovery.
+5. **Qualify the release.** Rebuild/attest current `main`, run the fresh full integrated suite, then demonstrate sustained **≥10.0 tok/s at 32K** with verified correctness, zero swap, and ≤4,096 MiB/node in the same configuration.
 
 ## Performance honesty
 
-Live measurements establish a **`~48.8 ms/token` (~20.5 tok/s)** zero-SSD compute + network ceiling and **`~120–123 ms/token` (`~8.1–8.3 tok/s`)** demand-only Phase A projection using 4-way group-64 sliced experts on `41.48 GiB/node` disk (zero retraining, zero quality loss). Ten or more decode tok/s remains a gated Phase B target, not an achieved result. The observed two-step candidate measured 1.711 tok/s and diverged from the reference; it is not comparable to the sustained 32K target. Baseline `0d99dd7b` twice matched the frozen second token; B2 and both `beca7973` runs reproducibly diverged at token 2. Current `1016cf74` restores the frozen two-token prefix after the GDN decay/beta correction, measuring 1.426529 tok/s in a short diagnostic run with incomplete-window and nonzero-swap gates still open.
+The latest qualified K=0 measurement is **2.789 tok/s**. Historical projections of 8.1–10.4 tok/s and isolated hardware ceilings are not achieved end-to-end throughput. The current 0% MTP acceptance provides no token multiplier.
 
 **TT** means single-Mac TinyTitan. **TTDD** means TinyTitan Datacenter.
