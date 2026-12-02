@@ -1,6 +1,6 @@
 # TTDD Plan V3 — Milestone & Task Tracker
 
-- **Current source:** `main` [`02d28e34`](https://github.com/Pummelchen/TinyTitan_Datacenter/commit/02d28e34).
+- **Current source:** `main` [`28ede8ca`](https://github.com/Pummelchen/TinyTitan_Datacenter/commit/28ede8ca).
 - **Deployed node executable:** `c27ce796` at `~/Downloads/TTDD/bin/ttdd` on `node1`–`node4`.
 - **Authoritative details:** [current status](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-12-02-current-status.md).
 - **Historical changes:** [News](News).
@@ -39,13 +39,14 @@ Start at the first incomplete gate. Only explicitly authorized disjoint work may
 
 | Order | Current task | Progress | Required evidence to close |
 | ---: | --- | ---: | --- |
-| **1** | Fix BF16 MTP draft tensor/math convention against TT's 86.9%-acceptance reference | **65%** | Root cause identified; useful acceptance; lossless K=1, then K=2/K=3; exact target-output equivalence |
-| **2** | Reduce remaining GPU/host overhead and overlap Metal I/O with shared-expert GPU work | **70%** | Paired release A/B, invariant outputs, lower sustained K=0 time without resource regressions |
-| **3** | Generate/deploy/integrate all required ANE prefill partitions | **35%** | Every executable operation proven on ANE; distributed parity, determinism, 32K memory/latency; no fallback |
-| **4** | Qualify live four-rank OpenAI `/v1/completions` service | **90%** | Real request/response, tokenizer/detokenization, readiness, SSE/error behavior, clean cluster shutdown/recovery |
-| **5** | Final release qualification | **0%** | Fresh current-main build/receipt/full suite and sustained 32K ≥20 tok/s with zero swap and ≤5,120 MiB/node |
-| **6** | Owner-managed MacBook model cleanup | **100% — scheduled** | Owner removes local model copies after the ≥20 tok/s result; no agent deletion |
-| **7** | Post-release M6 work | **0%** | LAN control-plane, 8-node study, and vision-input investigation after release |
+| **1** | Complete and qualify live four-rank OpenAI `/v1/completions` service | **90%** | Real request/response, tokenizer/detokenization, readiness, incremental SSE/error behavior, clean cluster shutdown/recovery |
+| **2** | Generate/deploy/integrate all required ANE prefill partitions | **35%** | Every executable operation proven on ANE; distributed parity, determinism, 32K memory/latency; no fallback |
+| **3** | Reproduce the distributed transport fault with captured diagnostics | **35%** | Identify the initiating operation/errno, prove recovery, then run a fresh integrated product suite |
+| **4** | Capture and fix the BF16 MTP draft convention against TT's 86.9%-acceptance reference | **65%** | Real reduced-TT capture; first unequal field fixed; useful lossless K=1, then K=2/K=3 |
+| **5** | Reduce GPU/host overhead and overlap Metal I/O after product completion | **70%** | Paired release A/B, invariant outputs, lower sustained K=0 time without resource regressions |
+| **6** | Final release qualification | **0%** | Fresh current-main build/receipt/full suite and sustained 32K ≥20 tok/s with zero swap and ≤5,120 MiB/node |
+| **7** | Owner-managed MacBook model cleanup | **100% — scheduled** | Owner removes local model copies after the ≥20 tok/s result; no agent deletion |
+| **8** | Post-release M6 work | **0%** | LAN control-plane, 8-node study, and vision-input investigation after release |
 
 ## Milestone Progress
 
@@ -224,8 +225,8 @@ Every task ID retains its specification in the [V3 coding blueprint](https://git
 
 | Diagnostic | Progress | Current evidence / next step |
 | --- | ---: | --- |
-| Distributed transport failure localization | **15%** | Current K=0 attempt produced a secondary broadcast/abort mismatch, `ioFailed(49)`, and watchdog timeouts. Identify the initiating operation before retrying or claiming performance |
-| Pinned-TT first-draft capture | **10%** | Source-only comparison is exhausted. Produce one real TT target-hidden + ordered-intermediate capture for prompt `[100]` without deleting production packages or running inference on the MacBook |
+| Distributed transport failure localization | **35%** | `8ef54970` captures actual calling-thread I/O errors and preserves open errors; node2 passes 23/23 behavioral tests. Reproduce the K=0 initiating fault with this instrumentation before claiming performance |
+| Pinned-TT first-draft capture | **60%** | `28ede8ca` supplies the reduced converter/overlay/capture/validator; 12/12 tests and arm64 builds pass. Produce the qualified 10,240-wide target residual for prompt `[100]`/token `3709`, then capture and compare every ordered field |
 
 ## Current optimization ledger
 
