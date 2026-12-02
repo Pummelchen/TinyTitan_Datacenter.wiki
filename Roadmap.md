@@ -26,7 +26,7 @@ Read [current status](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/ma
 2. **Reduce K=0 overhead.** Collapse remaining synchronization and overlap Metal I/O expert streaming with shared-expert GPU execution. Require paired, output-invariant release improvements.
 3. **Deploy ANE-only prefill.** Generate and integrate every required Core ML partition; every executable operation must report ANE placement. CPU/GPU fallback fails this gate.
 4. **Qualify the service.** Run a live four-rank `/v1/completions` request, including readiness, detokenization, SSE/error behavior, and clean recovery.
-5. **Qualify the release.** Rebuild/attest current `main`, run the fresh full integrated suite, then demonstrate sustained **≥10.0 tok/s at 32K** with verified correctness, zero swap, and ≤4,096 MiB/node in the same configuration.
+5. **Qualify the release.** Rebuild/attest current `main`, run the fresh full integrated suite, then demonstrate sustained **≥20.0 tok/s at 32K** with verified correctness, zero swap, and ≤5,120 MiB/node in the same configuration.
 
 ## Performance honesty
 

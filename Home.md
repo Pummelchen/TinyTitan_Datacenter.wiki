@@ -3,7 +3,7 @@
 # TinyTitan Datacenter Wiki
 
 > [!IMPORTANT]
-> **Status: M0–M4 complete; M5 release qualification is active.** The qualified K=0 baseline is **2.789 tok/s** at **3,391 MiB/node** with zero swap and exact five-token reference parity through EOS. Checkpoint/resume, KV8, persistent four-rank OpenAI serving, GPU MTP execution, and Metal I/O are implemented. MTP acceptance is 0%, complete ANE-only prefill remains open, and sustained 32K ≥10 tok/s is not achieved. Read [current status](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-12-02-current-status.md).
+> **Status: M0–M4 complete; M5 release qualification is active.** The qualified K=0 baseline is **2.789 tok/s** at **3,391 MiB/node** with zero swap and exact five-token reference parity through EOS. Checkpoint/resume, KV8, persistent four-rank OpenAI serving, GPU MTP execution, and Metal I/O are implemented. MTP acceptance is 0%, complete ANE-only prefill remains open, and sustained 32K ≥20 tok/s is not achieved. Read [current status](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-12-02-current-status.md).
 
 **TTDD** means **TinyTitan Datacenter**, this distributed-computing project. **TT** means **TinyTitan**, the separate single-Mac sister project. Use these names and abbreviations for all new work.
 
@@ -17,7 +17,7 @@
   - [Detailed coding blueprint (V3)](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-11-29-coding-plan-v3.md) — step-by-step Swift 6.4 targets, binary layouts, 32-byte wire header, Metal shaders, and milestone gates.
   - [Plan V2 empirical audit and four-node benchmarks](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-11-29-plan-v2-audit-and-benchmarks.md) — foundational 4-node ring, Metal Q8 dense GEMV, symmetric NVMe, and 8 GB swap measurements carried forward into V3.
   - [Package format foundations](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-11-29-package-format.md) (Task 2A)
-- [`Sources/`](https://github.com/Pummelchen/TinyTitan_Datacenter/tree/main/Sources) contains `Core`, `Package`, `Transport`, `TB4NetC`, `TB4Net`, `MetalBackend`, `Packer`, `Runtime`, and `CLI` (Swift 6.4, macOS 26, warnings as errors). The physical runner has exact short-reference parity and qualified zero-swap Phase A execution; sustained 32K ≥10 tok/s remains open.
+- [`Sources/`](https://github.com/Pummelchen/TinyTitan_Datacenter/tree/main/Sources) contains `Core`, `Package`, `Transport`, `TB4NetC`, `TB4Net`, `MetalBackend`, `Packer`, `Runtime`, and `CLI` (Swift 6.4, macOS 26, warnings as errors). The physical runner has exact short-reference parity and qualified zero-swap Phase A execution; sustained 32K ≥20 tok/s remains open.
 - [`legacy/pre-redesign/`](https://github.com/Pummelchen/TinyTitan_Datacenter/tree/main/legacy/pre-redesign) contains the retired former implementation, unchanged in its original relative layout.
 
 The root README is maintained by the human owner and may still describe the historical engine. The repository redesign documents and this wiki describe the current project state.

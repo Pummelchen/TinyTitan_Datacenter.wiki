@@ -1,11 +1,11 @@
 # TTDD Plan V3 — Milestone & Task Tracker
 
-- **Current source:** `main` [`0cc96f38`](https://github.com/Pummelchen/TinyTitan_Datacenter/commit/0cc96f38).
+- **Current source:** `main` [`250ee6db`](https://github.com/Pummelchen/TinyTitan_Datacenter/commit/250ee6db).
 - **Deployed node executable:** `c27ce796` at `~/Downloads/TTDD/bin/ttdd` on `node1`–`node4`.
 - **Authoritative details:** [current status](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-12-02-current-status.md).
 - **Historical changes:** [News](News).
 
-M0–M4 are **100% complete** under their recorded Phase A gates. M5 is active. The final target remains sustained **≥10.0 decode tok/s at 32K**, with verified correctness, zero swap, and ≤4,096 MiB (4,294,967,296 bytes) physical footprint on every node in the same configuration.
+M0–M4 are **100% complete** under their recorded Phase A gates. M5 is active. The final target remains sustained **≥20.0 decode tok/s at 32K**, with verified correctness, zero swap, and ≤5,120 MiB (5,368,709,120 bytes) physical footprint on every node in the same configuration.
 
 ## Current qualified evidence
 
@@ -43,8 +43,8 @@ Start at the first incomplete gate. Only explicitly authorized disjoint work may
 | **2** | Reduce remaining GPU/host overhead and overlap Metal I/O with shared-expert GPU work | **70%** | Paired release A/B, invariant outputs, lower sustained K=0 time without resource regressions |
 | **3** | Generate/deploy/integrate all required ANE prefill partitions | **25%** | Every executable operation proven on ANE; distributed parity, determinism, 32K memory/latency; no fallback |
 | **4** | Qualify live four-rank OpenAI `/v1/completions` service | **90%** | Real request/response, tokenizer/detokenization, readiness, SSE/error behavior, clean cluster shutdown/recovery |
-| **5** | Final release qualification | **0%** | Fresh current-main build/receipt/full suite and sustained 32K ≥10 tok/s with zero swap and ≤4,096 MiB/node |
-| **6** | Owner-managed MacBook model cleanup | **100% — scheduled** | Owner removes local model copies after the ≥10 tok/s result; no agent deletion |
+| **5** | Final release qualification | **0%** | Fresh current-main build/receipt/full suite and sustained 32K ≥20 tok/s with zero swap and ≤5,120 MiB/node |
+| **6** | Owner-managed MacBook model cleanup | **100% — scheduled** | Owner removes local model copies after the ≥20 tok/s result; no agent deletion |
 | **7** | Post-release M6 work | **0%** | LAN control-plane, 8-node study, and vision-input investigation after release |
 
 ## Milestone Progress
@@ -121,7 +121,7 @@ Every task ID retains its specification in the [V3 coding blueprint](https://git
 | M3-2.f — Base hashes/cluster verification | **100%** | All 32 source-file hashes match |
 | M3-2.g — Overlay deployment/verification | **100%** | All 16 overlay hashes and base identities match |
 | M3-2.h — Functional package/execution checks | **100%** | Real K=0/K=1 execution and exact EOS parity |
-| M3-2.i — MacBook cleanup | **100%** | Closed as owner-managed after ≥10 tok/s; no agent action |
+| M3-2.i — MacBook cleanup | **100%** | Closed as owner-managed after ≥20 tok/s; no agent action |
 
 ### M4 — Four-Node Distributed Runtime & Phase A
 
@@ -163,7 +163,7 @@ Every task ID retains its specification in the [V3 coding blueprint](https://git
 | --- | --- | ---: | --- |
 | **M5-1** | Unified CLI, deployment, ledgers, OpenAI endpoint | **90%** | Implementation complete; live four-rank completion smoke remains |
 | **M5-2** | Predictive SSD prefetch | **60%** | Prefetch exists but is disabled in the current profile after measured contention |
-| **M5-3** | MTP execution and final ≥10 tok/s qualification | **65%** | Real K=1/Q4 execution exists; acceptance is 0%; final gate is red |
+| **M5-3** | MTP execution and final ≥20 tok/s qualification | **65%** | Real K=1/Q4 execution exists; acceptance is 0%; final gate is red |
 | **M5-4** | ANE-only distributed prefill | **25%** | Generalized registry exists; complete artifacts/integration/32K gates remain |
 
 #### M5-1 — CLI, deployment, and service
@@ -200,7 +200,7 @@ Every task ID retains its specification in the [V3 coding blueprint](https://git
 | M5-3.d — Four-node overlay verification | **100%** | BF16 and Q4 artifacts deployed |
 | M5-3.e — Real K=1 draft/acceptance correctness | **70%** | Real GPU execution and rollback exist; fix 0% acceptance and prove useful lossless K=1 |
 | M5-3.f — K=2–3 lossless acceptance | **25%** | Execution paths exist; qualify only after K=1 correctness and useful acceptance |
-| M5-3.g — Sustained ≥10 tok/s release qualification | **0%** | 32K correctness, ≤4,096 MiB/node, zero swap, and ≥10 tok/s in one configuration |
+| M5-3.g — Sustained ≥20 tok/s release qualification | **0%** | 32K correctness, ≤5,120 MiB/node, zero swap, and ≥20 tok/s in one configuration |
 
 #### M5-4 — Required ANE-only prefill
 
@@ -210,7 +210,7 @@ Every task ID retains its specification in the [V3 coding blueprint](https://git
 | M5-4.b — Core ML generation/conversion/runtime | **30%** | General registry and one exporter exist; generate/deploy every required artifact |
 | M5-4.c — Proven ANE operation placement | **20%** | One real projection qualified; every executable operation on every graph must report ANE |
 | M5-4.d — FP16 parity/determinism/discrete decisions | **20%** | One projection passes; real distributed traces and complete decisions remain |
-| M5-4.e — Loaded 32K latency/memory | **0%** | All four nodes, zero swap, ≤4,096 MiB/node, complete workload |
+| M5-4.e — Loaded 32K latency/memory | **0%** | All four nodes, zero swap, ≤5,120 MiB/node, complete workload |
 
 ### M6 — Post-Release & Cluster Scaling
 
@@ -231,4 +231,4 @@ Every task ID retains its specification in the [V3 coding blueprint](https://git
 | TB4Net | 80.9 ms/tok isolated ring schedule | Separate intrinsic ring time from rank-stall waiting |
 | Prefetch | Disabled after contention | No current throughput credit |
 
-Retain only changes with reproducible paired release improvements, invariant outputs, and no correctness/resource regression. The 10+ tok/s target is not achieved.
+Retain only changes with reproducible paired release improvements, invariant outputs, and no correctness/resource regression. The 20+ tok/s target is not achieved.
