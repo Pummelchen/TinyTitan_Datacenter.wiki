@@ -1,6 +1,6 @@
 # TTDD Plan V3 — Milestone & Task Tracker
 
-- **Current source:** `main` [`095e2e2f`](https://github.com/Pummelchen/TinyTitan_Datacenter/commit/095e2e2f).
+- **Current source:** `main` [`d5d64699`](https://github.com/Pummelchen/TinyTitan_Datacenter/commit/d5d64699).
 - **Deployed node executable:** `c27ce796` at `~/Downloads/TTDD/bin/ttdd` on `node1`–`node4`.
 - **Authoritative details:** [current status](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-12-02-current-status.md).
 - **Historical changes:** [News](News).
@@ -19,7 +19,7 @@ M0–M4 are **100% complete** under their recorded Phase A gates. M5 is active. 
 | Checkpoint/recovery | Live four-rank journal checkpoint/resume, bit-identical continuation, zero swap |
 | Integrated suite | `1016cf74`: 382 behavioral tests passed, 4 skipped, 0 behavioral failures |
 | MTP resources | K=1 qualified at 3,355.9 MiB/node, zero swap; Q4 draft latency 26.3 ms/token |
-| OpenAI service | Persistent four-rank `ttdd serve` implemented; live completion smoke remains |
+| OpenAI service | `d5d64699`: 30/30 focused source-free node1 tests; full ChatML, 32K control, incremental SSE, and error termination; live four-rank smoke remains |
 | ANE prefill | Six layer-3 QSA and three layer-0 GDN projections have real ANE evidence with zero mismatches; full prefill remains open |
 
 ## Specification links
@@ -39,7 +39,7 @@ Start at the first incomplete gate. Only explicitly authorized disjoint work may
 
 | Order | Current task | Progress | Required evidence to close |
 | ---: | --- | ---: | --- |
-| **1** | Complete and qualify live four-rank OpenAI `/v1/completions` service | **90%** | Real request/response, tokenizer/detokenization, readiness, incremental SSE/error behavior, clean cluster shutdown/recovery |
+| **1** | Complete and qualify live four-rank OpenAI `/v1/completions` service | **95%** | Implementation and 30 focused tests pass; real request/response, readiness, failure, and clean recovery remain |
 | **2** | Generate/deploy/integrate all required ANE prefill partitions | **45%** | Every executable operation proven on ANE; distributed parity, determinism, 32K memory/latency; no fallback |
 | **3** | Reproduce the distributed transport fault with captured diagnostics | **35%** | Identify the initiating operation/errno, prove recovery, then run a fresh integrated product suite |
 | **4** | Capture and fix the BF16 MTP draft convention against TT's 86.9%-acceptance reference | **65%** | Real reduced-TT capture; first unequal field fixed; useful lossless K=1, then K=2/K=3 |
@@ -57,7 +57,7 @@ Start at the first incomplete gate. Only explicitly authorized disjoint work may
 | **M2 — Metal Kernels & Reference** | Twelve operators, reference parity, KV8 | **100%** | Done |
 | **M3 — Source & V3 Packer** | Source receipt, packing, distribution, functional execution | **100%** | Done; local cleanup owner-managed |
 | **M4 — Four-Node Phase A Runtime** | Cache/NVMe/state, layer/full runner, checkpoint/resume | **100%** | Done under Phase A gates |
-| **M5 — CLI, Service, ANE, MTP & Release** | OpenAI endpoint, prefetch, MTP, ANE prefill, final 32K gate | **60%** | Active; final gate red |
+| **M5 — CLI, Service, ANE, MTP & Release** | OpenAI endpoint, prefetch, MTP, ANE prefill, final 32K gate | **65%** | Active; final gate red |
 | **M6 — Post-Release & Scaling** | LAN offload, 8-node study, vision input | **0%** | Planned |
 
 ## Task List
@@ -162,7 +162,7 @@ Every task ID retains its specification in the [V3 coding blueprint](https://git
 
 | ID | Task | Progress | Status / remaining gate |
 | --- | --- | ---: | --- |
-| **M5-1** | Unified CLI, deployment, ledgers, OpenAI endpoint | **90%** | Implementation complete; live four-rank completion smoke remains |
+| **M5-1** | Unified CLI, deployment, ledgers, OpenAI endpoint | **95%** | Implementation and 30 focused source-free tests pass; live four-rank completion/recovery smoke remains |
 | **M5-2** | Predictive SSD prefetch | **60%** | Prefetch exists but is disabled in the current profile after measured contention |
 | **M5-3** | MTP execution and final ≥20 tok/s qualification | **65%** | Real K=1/Q4 execution exists; acceptance is unqualified at 1/9; final gate is red |
 | **M5-4** | ANE-only distributed prefill | **45%** | Six QSA and three GDN projections have real ANE evidence; HC/MoE/nonlinear-state artifacts, integration, and 32K gates remain |
@@ -176,7 +176,7 @@ Every task ID retains its specification in the [V3 coding blueprint](https://git
 | M5-1.c — Reviewed M2 release builder/receipt | **100%** | Approved production flags |
 | M5-1.d — Integrated M2 build/deployment | **100% for `c27ce796`** | Rebuild/attest final current main during release qualification |
 | M5-1.e — Run/run-layer/benchmark/timing ledgers | **100%** | Physical commands and resource ledgers exist |
-| M5-1.f — OpenAI-compatible cluster endpoint | **90%** | Live four-rank `/v1/completions` smoke remains |
+| M5-1.f — OpenAI-compatible cluster endpoint | **95%** | 30/30 focused tests pass; live four-rank `/v1/completions` and recovery smoke remain |
 | M5-1.f1 — HTTP listener/lifecycle | **100%** | Listener and loopback tests pass |
 | M5-1.f2 — Tokenizer/chat input/detokenization | **100%** | Qwen tokenizer encode/decode implemented |
 | M5-1.f3 — Models/completions/SSE/errors | **100%** | Serialized HTTP/SSE implementation and tests exist |
