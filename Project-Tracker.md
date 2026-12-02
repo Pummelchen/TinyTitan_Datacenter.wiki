@@ -1,6 +1,6 @@
 # TTDD Plan V3 — Milestone & Task Tracker
 
-- **Current source:** `main` [`68213cf5`](https://github.com/Pummelchen/TinyTitan_Datacenter/commit/68213cf5).
+- **Current source:** `main` [`a5cc8ff2`](https://github.com/Pummelchen/TinyTitan_Datacenter/commit/a5cc8ff2).
 - **Deployed node executable:** `c27ce796` at `~/Downloads/TTDD/bin/ttdd` on `node1`–`node4`.
 - **Authoritative details:** [current status](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-12-02-current-status.md).
 - **Historical changes:** [News](News).
@@ -20,7 +20,7 @@ M0–M4 are **100% complete** under their recorded Phase A gates. M5 is active. 
 | Integrated suite | `1016cf74`: 382 behavioral tests passed, 4 skipped, 0 behavioral failures |
 | MTP resources | K=1 qualified at 3,355.9 MiB/node, zero swap; Q4 draft latency 26.3 ms/token |
 | OpenAI service | **Qualified** at `eecb863f`: 41 focused tests plus live non-stream/SSE/chat, idle survival, failure 500/503, restart HTTP 200, zero swap |
-| ANE prefill | Six layer-3 QSA and three layer-0 GDN projections have real ANE evidence with zero mismatches; full prefill remains open |
+| ANE prefill | 13 linear stages have real ANE evidence with zero mismatches; HC attention-down (3/2560) and MLP-down (1/2560) remain unqualified; full prefill remains open |
 
 ## Specification links
 
@@ -40,7 +40,7 @@ Start at the first incomplete gate. Only explicitly authorized disjoint work may
 | Order | Current task | Progress | Required evidence to close |
 | ---: | --- | ---: | --- |
 | **Done** | Complete and qualify live four-rank OpenAI `/v1/completions` service | **100%** | 41 focused tests and live idle/failure/recovery gates pass with zero swap |
-| **1** | Generate/deploy/integrate all required ANE prefill partitions | **45%** | Every executable operation proven on ANE; distributed parity, determinism, 32K memory/latency; no fallback |
+| **1** | Generate/deploy/integrate all required ANE prefill partitions | **50%** | Fix two HC-down parity failures; complete packed-expert/nonlinear-state graphs, integration, and 32K gates with no fallback |
 | **2** | Reproduce the distributed transport fault and run the fresh integrated product suite | **35%** | Identify the initiating operation/errno and pass current-main behavioral tests |
 | **3** | Capture and fix the BF16 MTP draft convention against TT's 86.9%-acceptance reference | **65%** | Real reduced-TT capture; first unequal field fixed; useful lossless K=1, then K=2/K=3 |
 | **4** | Reduce GPU/host overhead and overlap Metal I/O after product completion | **70%** | Paired release A/B, invariant outputs, lower sustained K=0 time without resource regressions |
@@ -165,7 +165,7 @@ Every task ID retains its specification in the [V3 coding blueprint](https://git
 | **M5-1** | Unified CLI, deployment, ledgers, OpenAI endpoint | **100% for service scope** | 41 focused tests and live four-rank completion/failure/recovery pass; final current-main release build remains under M5-3.g |
 | **M5-2** | Predictive SSD prefetch | **60%** | Prefetch exists but is disabled in the current profile after measured contention |
 | **M5-3** | MTP execution and final ≥20 tok/s qualification | **65%** | Real K=1/Q4 execution exists; acceptance is unqualified at 1/9; final gate is red |
-| **M5-4** | ANE-only distributed prefill | **45%** | Six QSA and three GDN projections have real ANE evidence; HC/MoE/nonlinear-state artifacts, integration, and 32K gates remain |
+| **M5-4** | ANE-only distributed prefill | **50%** | 13 linear stages pass; HC-down parity, packed-expert/nonlinear-state artifacts, integration, and 32K gates remain |
 
 #### M5-1 — CLI, deployment, and service
 
@@ -208,9 +208,9 @@ Every task ID retains its specification in the [V3 coding blueprint](https://git
 | Subtask | Progress | Required to close |
 | --- | ---: | --- |
 | M5-4.a — Fixed-shape graph partition/state-flow design | **40%** | Named QSA/GDN/HC/MoE stages exist; complete PLE/streamed-MoE/state-flow coverage |
-| M5-4.b — Core ML generation/conversion/runtime | **45%** | Registry and contiguous/sparse-row, column, and complete-replica exports exist; generate/deploy every HC/MoE/nonlinear-state artifact |
-| M5-4.c — Proven ANE operation placement | **45%** | Six QSA plus three GDN projections prove `ios16.linear` on ANE; every operation on every remaining graph must also report ANE |
-| M5-4.d — FP16 parity/determinism/discrete decisions | **45%** | Nine QSA/GDN projections pass with zero mismatches and deterministic padded batches; real distributed traces and complete decisions remain |
+| M5-4.b — Core ML generation/conversion/runtime | **50%** | Registry and all linear layout exports exist; packed-expert and nonlinear/state artifacts remain |
+| M5-4.c — Proven ANE operation placement | **50%** | Thirteen linear stages prove ANE `ios16.linear`; every operation on every remaining graph must also report ANE |
+| M5-4.d — FP16 parity/determinism/discrete decisions | **50%** | Thirteen stages pass; HC attention-down 3/2560 and MLP-down 1/2560 fail the unchanged tolerance; distributed traces/decisions remain |
 | M5-4.e — Loaded 32K latency/memory | **0%** | All four nodes, zero swap, ≤5,120 MiB/node, complete workload |
 
 ### M6 — Post-Release & Cluster Scaling
@@ -227,6 +227,7 @@ Every task ID retains its specification in the [V3 coding blueprint](https://git
 | --- | ---: | --- |
 | Distributed transport failure localization | **35%** | `8ef54970` captures actual calling-thread I/O errors and preserves open errors; node2 passes 23/23 behavioral tests. Reproduce the K=0 initiating fault with this instrumentation before claiming performance |
 | Pinned-TT first-draft capture | **60%** | `28ede8ca` supplies the reduced converter/overlay/capture/validator; 12/12 tests and arm64 builds pass. Produce the qualified 10,240-wide target residual for prompt `[100]`/token `3709`, then capture and compare every ordered field |
+| HC-down ANE numerical parity | **85%** | Both graphs place on ANE; high+residual combined linear leaves 3/2560 and 1/2560 outliers at `a5cc8ff2`. Keep the frozen tolerance; find a numerical formulation that closes them before integration |
 
 ## Current optimization ledger
 
