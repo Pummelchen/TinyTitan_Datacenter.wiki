@@ -334,3 +334,4 @@ Open M5-4 tasks include distributed prefill integration, qualification of the ot
 - [x] Asynchronous shared-expert GPU / NVMe routed-expert overlap (`c9958843`): `K=0` **`1.706 tok/s`**, `gpu_s: 4.511 → 4.385 s`, bit-identical `runDigest` `cac1b95f03a3`, `3,401 MiB/node`, `0` swapOut
 - [x] MTP `gemvBatch` + `expertGEMVBatch` CB fusion (`6b82ebd7`, `4300f6d4`, `56bf87cc`): -23 Metal CB syncs/draft, `K=1` **`0.829 → 1.277 tok/s` (+54%)**, `26/26` MTP unit tests green on `node1`
 - [x] Verified `ANEPrefillEngineTests` (`3/3`, `6acb0485`) and `ServeCommandTests` + `OpenAIServerTests` (`6/6`, `5deaf6f0`) on `node1`
+- [x] Eliminated speculative SSD prefetch contention (`maxPrefetch=0`, `11a21ff6`, `a2762fc1`): `K=0` **`1.754 tok/s`** (`decode_s: 11.88 → 11.357 s`, `3,391 MiB/node`, `0` swapOut, bit-identical `cac1b95f03a3`); `K=2` **`0.976 tok/s`** (+48%)
