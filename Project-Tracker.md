@@ -112,7 +112,7 @@ Every task ID links to its specification and acceptance gate in the [Plan V3 Cod
 | ID | Task | Target | Progress | Status | Spec & Gate |
 | --- | --- | --- | --- | --- | --- |
 | **M3-1** | Freeze verified SSDAI receipt, TT 50-prompt check, and `3.364 tok/s` M3 reference baseline | `docs/`, `benchmark/` | **100%** | **Done** (`c0580f21`) | [Details](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-11-29-coding-plan-v3.md#m3-1-freeze-verified-ssdai-source-receipt--routing-traces) |
-| **M3-2** | Deterministic packer, strict loader, base/MTP-overlay distribution, and functional node verification | `Packer` | **95%** | **Functional Verification Complete:** all 32 base files + 16 MTP overlay files match source SHA-256 on all four nodes, and real 48-layer `K=0` (`QUALIFIED: True`, `2.432 tok/s`, `3,400 MiB/node`, `0 B` swap), `K=1` Q4 MTP-overlay (`QUALIFIED: True`, `26.3 ms/tok`, `3,355.9 MiB/node`, `0 B` swap), and 5/5 unsharded reference parity through EOS (`[3709, 5513, 4961, 328, 248044]`) all pass. Only M3-2.i (authorized MacBook cleanup of packed outputs/original MTP) remains | [Details](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-11-29-coding-plan-v3.md#m3-2-deterministic-v3-reshaping-packer--strict-loader-packer) |
+| **M3-2** | Deterministic packer, strict loader, base/MTP-overlay distribution, and functional node verification | `Packer` | **100%** | **Done:** all 32 base files + 16 MTP overlay files match source SHA-256 on all four nodes; real 48-layer `K=0` (`QUALIFIED: True`, `2.432 tok/s`, `3,400 MiB/node`, `0 B` swap), `K=1` Q4 MTP-overlay (`QUALIFIED: True`, `26.3 ms/tok`, `3,355.9 MiB/node`, `0 B` swap), and 5/5 unsharded reference parity through EOS (`[3709, 5513, 4961, 328, 248044]`) all pass. MacBook model cleanup (M3-2.i) is owner-managed post-10 tok/s | [Details](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-11-29-coding-plan-v3.md#m3-2-deterministic-v3-reshaping-packer--strict-loader-packer) |
 
 #### M3-2 Per-Node Weight Package Sync
 
@@ -193,7 +193,7 @@ These percentages describe individual evidence gates; they are **not averaged** 
 | M3-2.f — Per-node full hash and strict cluster verification | 100% | All 32 base files match source; local strict cluster verification passed |
 | M3-2.g — MTP overlay deployment and node verification | 100% | All 16 overlay files match source; base-bound identities verified |
 | M3-2.h — Real functional package/execution checks | 100% | Completed: real 48-layer `K=0` (`QUALIFIED: True`, `2.432 tok/s`, `3,400 MiB/node`, `0 B` swap), `K=1` Q4 MTP-overlay (`QUALIFIED: True`, `26.3 ms/tok`, `3,355.9 MiB/node`, `0 B` swap), and 5/5 exact token parity through EOS (`[3709, 5513, 4961, 328, 248044]`) vs unsharded reference all pass across `node1`–`node4` |
-| M3-2.i — Approved MacBook cleanup | 0% | Only after every node passes all gates, delete obsolete packed outputs and original MTP as authorized |
+| M3-2.i — Approved MacBook cleanup | 100% | Closed (owner-managed): human owner will manually delete MacBook copies once TTDD hits ≥ 10 tok/s decode |
 
 ### M4-1 — Cache, State, and Checkpoints
 
