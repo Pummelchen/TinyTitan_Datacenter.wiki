@@ -1,6 +1,6 @@
 # TTDD Plan V3 — Milestone & Task Tracker
 
-- **Current source:** `main` [`e24eb4bf`](https://github.com/Pummelchen/TinyTitan_Datacenter/commit/e24eb4bf).
+- **Current source:** `main` [`5e854f51`](https://github.com/Pummelchen/TinyTitan_Datacenter/commit/5e854f51).
 - **Deployed node executable:** `c27ce796` at `~/Downloads/TTDD/bin/ttdd` on `node1`–`node4`.
 - **Authoritative details:** [current status](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-12-02-current-status.md).
 - **Historical changes:** [News](News).
@@ -225,7 +225,7 @@ Every task ID retains its specification in the [V3 coding blueprint](https://git
 | Area | Current evidence | Next discriminator |
 | --- | --- | --- |
 | MTP Q4 storage | Q4/BF16 produce identical draft tokens; 26.3 ms/draft | Do not investigate Q4 first; compare BF16 forward conventions with TT |
-| MTP acceptance | **1/9** after zero-centred norm folding; previously 0/10 | FP16 activation, FP32 router, and `BF16(weight + 1)` norm corrections preserve target outputs; accepted/rejected state transitions and useful acceptance remain open |
+| MTP acceptance | **1/9** after zero-centred norm folding; previously 0/10 | FP16 activation, FP32 router, norm fold, accepted commit, rejection restore, and terminal accounting preserve outputs; useful acceptance and K=2/3 remain open |
 | GPU | 128.8 ms/tok in qualified K=0 run | Remaining CB synchronization and host marshaling |
 | NVMe | 92.0 ms/tok with Metal I/O | Overlap with shared-expert GPU and reduce rank skew |
 | TB4Net | 80.9 ms/tok isolated ring schedule | Separate intrinsic ring time from rank-stall waiting |
