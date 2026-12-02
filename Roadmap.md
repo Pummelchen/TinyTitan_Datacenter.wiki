@@ -17,7 +17,7 @@ Read [current status](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/ma
 | M5-1 — CLI & OpenAI service | Unified commands, telemetry, persistent four-rank HTTP/SSE service | **90% — live completion smoke remains** |
 | M5-2 — Predictive prefetch | Implemented, but disabled after measured contention | **60% — not part of current performance claim** |
 | M5-3 — MTP & final qualification | Real GPU K=1 and Q4 draft execution; acceptance remains 0% | **65% — useful acceptance and final gate remain** |
-| M5-4 — ANE-only prefill | Generalized registry and one real ANE projection | **25% — full artifacts/integration remain** |
+| M5-4 — ANE-only prefill | Generalized registry and real layer-3 Q/K/V ANE evidence | **30% — full artifacts/integration remain** |
 | M6 — Post-release | LAN control plane, eight-node study, vision-input investigation | **0% — planned** |
 
 ## M5 execution order
