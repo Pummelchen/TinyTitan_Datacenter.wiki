@@ -32,7 +32,7 @@ TTDD Plan V3 targets a single flagship model family for its first release: **Qwe
 
 - **Disk per node (`41.48 GiB`):** `15.84 GiB` 4-way sliced routed experts (`544`/`816 KiB` 16 KiB-aligned records) + `23.84 GiB` PLE table (4 heads) + `1.79 GiB` dense/embed/LM head.
 - **Resident RAM floor (`2.287 GiB`):** `1.637 GiB` weights (`embed_tokens` streamed from SSD) + `0.250 GiB` 32K state + `0.400 GiB` scratch/network/staging.
-- **Synchronized global expert cache (`1.31–1.51 GiB/node`):** `~2,035–2,345` global sliced experts cached within the **≤ 5,120 MiB (5,368,709,120 bytes)** zero-swap limit. The pre-fix K=0 ledger measured 2.789 tok/s at 3,391 MiB/node with zero swap; `eba753fa`/`9676ca14` restore exact five-token parity, and a current-main throughput ledger plus final sustained 32K qualification remain open.
+- **Synchronized global expert cache (`1.31–1.51 GiB/node`):** `~2,035–2,345` global sliced experts cached within the **≤ 5,120 MiB (5,368,709,120 bytes)** zero-swap limit. The current fixed-main K=0 ledger (`a65d519f`, 256-token prompt) measures 2.392 warmup-excluded tok/s at 4,070 MiB/node with zero swap and a complete 47-step window; `eba753fa`/`9676ca14` restore exact five-token parity. Final sustained 32K qualification remains open, and the 2.789 tok/s / 3,391 MiB ledger is pre-fix history.
 
 ---
 

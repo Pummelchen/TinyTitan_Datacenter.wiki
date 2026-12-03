@@ -7,6 +7,12 @@ What has closed, what it cost and what it taught — **newest first**. The
 because a claim without its evidence is folklore, and because most of what this
 project has learned came from something going wrong.
 
+## 2026-12-03 (latest) — fixed K=0 warmup-window baseline lands at 2.392 tok/s
+
+- The corrected four-rank ledger (`a65d519f`, `ledger-warm-window-a65d519f-1`) completed **47/47 warmup-excluded steps** on every rank at **2.392 tok/s**, with identical 64-token outputs, zero swap, and a maximum **4,070 MiB/node** (4,267,920,960 bytes). No `TB4IO` or runtime error occurred; the four raw reports are archived under `benchmark/results/2026-12-03/`.
+- A harness regression exposed why earlier output was misleading: it printed the all-decode `decodeTokensPerSecond` average and omitted `--decode-window`. The ledger now requests `maxTokens - 1 - warmup` steps and reports the cross-rank `slowestRankTokensPerSecond`; a red/green fake-SSH harness test verifies the launch shape and metric (`558a2b5e`).
+- Failed-`sendto` traces now include DATA/PARITY/control operation, transfer ID, and packet index (`a65d519f`), verified by 24 behavioral TB4Net tests on node2. Two latest traced ledgers were clean, but earlier intermittent `ioFailed(49)` failures still have no established root cause.
+
 ## 2026-12-03 (later) — ring fault root-caused; shared-expert up qualifies; first post-fix datapoint
 
 - The "batched-prefill deadlocks" (`mtpwarm-1796297576`, `ledger-ledgerrun1`) were **stale-ring artifacts after hard-killed ranks**: a traced rerun (`TTDD_RING_TRACE=1`, `e1c36c10`) completed on all four ranks with matching collective orderings (`d0144e9d`). After an abort, the coordinated transport reconnects a ring whose sequence IDs restart at 1 while peers keep the old numbering — hence the kill-hygiene rule (never pkill mid-run; let the watchdog complete; pre-flight first), recorded in the status doc (`77fb842e`).

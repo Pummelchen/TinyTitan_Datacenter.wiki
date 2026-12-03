@@ -22,14 +22,14 @@ Read [current status](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/ma
 
 ## M5 execution order
 
-1. **Re-measure the fixed K=0 baseline.** Run the 64-token warmup-excluded ledger and publish decode tok/s, per-node memory, and zero swap. The 2.789 tok/s figure is pre-fix.
-2. **Measure warm K=1 acceptance.** Use the same 256-token prompt and extract proposed/accepted counts and decode rate; keep the resolved reduced-sidecar pre-FC investigation closed.
+1. **Measure warm K=1 acceptance.** Use the same 256-token prompt and extract proposed/accepted counts and warmup-excluded decode rate; keep the resolved reduced-sidecar pre-FC investigation closed. The fixed K=0 baseline is complete at **2.392 tok/s**, 4,070 MiB/node, zero swap.
+2. **Localize any recurrent ring I/O failure.** Failed-`sendto` operation/transfer/packet tracing is deployed for diagnostics; two latest traced ledgers were clean, but no root cause is claimed for earlier intermittent `ioFailed(49)` failures.
 3. **Optimize by paired A/B.** Reduce measured GPU, NVMe, ring, and host overheads only through reproducible, output-invariant, zero-swap wins.
 4. **Complete M5-4 integration.** Resolve shared-expert DOWN, qualify nonlinear/state graphs, intercept the hot paths through the fail-closed registry, and pass distributed 32K gates. HC-down alone uses the owner-approved Metal exemption.
 5. **Qualify the release.** Rebuild/attest current `main`, run the policy-compliant integrated suite, then demonstrate sustained **≥20.0 tok/s at 32K** with verified correctness, zero swap, and ≤5,120 MiB/node in the same configuration.
 
 ## Performance honesty
 
-The recorded **2.789 tok/s** K=0 measurement is pre-fix and is not a current-main baseline. The interim post-fix datapoint is 1.886 tok/s at 256-token context; the 64-token ledger remains pending. Historical projections and isolated hardware ceilings are not achieved end-to-end throughput. The 0/4 short-gate MTP acceptance provides no measured multiplier.
+The current fixed-main K=0 baseline is **2.392 warmup-excluded tok/s** at a 256-token prompt, with 47/47 measured steps, 4,070 MiB/node, and zero swap. The recorded **2.789 tok/s** measurement and interim 1.886/2.215 tok/s points are historical/pre-baseline. Historical projections and isolated hardware ceilings are not achieved end-to-end throughput. The 0/4 short-gate MTP acceptance provides no measured multiplier.
 
 **TT** means single-Mac TinyTitan. **TTDD** means TinyTitan Datacenter.
