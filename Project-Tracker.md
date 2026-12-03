@@ -1,6 +1,6 @@
 # TTDD Plan V3 — Milestone & Task Tracker
 
-- **Current source:** `main` [`558a2b5e`](https://github.com/Pummelchen/TinyTitan_Datacenter/commit/558a2b5e) (fixed K=0 warmup-window ledger, decode fix `eba753fa`, deployed `9676ca14`, MTP attribution `3a81a5e8`, ANE registry hook `988d3483`, and failed-`sendto` operation tracing `a65d519f`). See [token-3 regression fix](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-12-03-token3-regression-fix.md), [MTP golden capture](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-12-03-mtp-golden-capture.md), and the [ANE integration plan](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-12-03-ane-integration-plan.md).
+- **Current source:** `main` [`dfa9eee9`](https://github.com/Pummelchen/TinyTitan_Datacenter/commit/dfa9eee9) (warm K=1 acceptance ledger, fixed K=0 warmup-window baseline, decode fix `eba753fa`, deployed `9676ca14`, MTP attribution `3a81a5e8`, ANE registry hook `988d3483`, and failed-`sendto` operation tracing `a65d519f`). See [token-3 regression fix](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-12-03-token3-regression-fix.md), [MTP golden capture](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-12-03-mtp-golden-capture.md), and the [ANE integration plan](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-12-03-ane-integration-plan.md).
 - **Deployed node executable:** `9676ca14` at `~/Downloads/TTDD/bin/ttdd` on `node1`–`node4`, SHA-256 `128f0f2e26a7419e495c31b7326ee81486fd12e1632c6b4843eb2c4f2b87495d` with matching receipt; reproduces the exact frozen 5/5 reference gate (`gate-final-9676`). Earlier builds retained as `bin/ttdd-eba753fa`/`ttdd-e11ecfc1`.
 - **Authoritative details:** [current status](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-12-02-current-status.md).
 - **Historical changes:** [News](News).
@@ -18,7 +18,7 @@ M0–M4 are **100% complete** under their recorded Phase A gates. M5 is active. 
 | KV8 | 3/3 tests; cosine >0.9999, exact tested argmax, 102 MiB/node at 32K |
 | Checkpoint/recovery | Live four-rank journal checkpoint/resume, bit-identical continuation, zero swap |
 | Integrated suite | `eba753fa`: 445 behavioral tests executed, 0 behavioral failures on node4 (`test-bundles/hcfix-verify`); CPU-reference and MacBook-only inventory classes excluded by policy |
-| MTP resources | K=1 qualified at 3,355.9 MiB/node, zero swap; Q4 draft latency 26.3 ms/token (pre-fix binaries; K=1 target sequence confirmed lossless on `eba753fa`) |
+| MTP resources / acceptance | Warm K=1 on `a65d519f`: **20/42 accepted (47.6%)**, exact 64-token K=0 output, 47/47 steps, **1.894 tok/s** (0.792× K=0), max **4,302,196,336 bytes (~4,103 MiB)/node**, zero swap (`dfa9eee9`). Earlier 3,355.9 MiB and 26.3 ms/draft figures are pre-fix |
 | OpenAI service | **Qualified** at `684a3401`: 41 focused tests plus live non-stream/SSE/chat, idle survival, failure 500/503, restart HTTP 200, zero swap |
 | ANE prefill | 14 linear stages have zero-mismatch ANE evidence; HC-down uses the owner-approved Metal exemption; shared-expert DOWN placement, nonlinear/state graphs, hot-path integration, and 32K gates remain open |
 
@@ -43,7 +43,7 @@ Start at the first incomplete gate. Only explicitly authorized disjoint work may
 | **Done** | Run the policy-compliant current-main integrated suite | **100%** | 445 behavioral passes on `684a3401` and re-run green on `eba753fa`; CPU-reference classes excluded by policy |
 | **Done** | Localize and fix the third-token decode regression | **100%** | Root cause `c797802e` fused-router norm rounding; fixed in `eba753fa`; exact 5/5 EOS parity on all ranks, deterministic, zero swap |
 | **Done** | Re-measure the fixed K=0 warmup-window baseline | **100%** | `a65d519f`: 2.392 tok/s, 47/47 steps, 4,070 MiB/node, zero swap, identical 64-token outputs, no I/O errors; harness regression test and four reports published (`558a2b5e`) |
-| **1** | Capture and fix the BF16 MTP draft convention against TT's 86.9%-acceptance reference | **75%** | Golden captured; branch attribution (`3a81a5e8`) resolved the pre-FC question: TTDD `projected_embedding` matches original BF16 W·x to 0.00048 while the TT golden deviates 0.058 → the divergence is a reduced-sidecar artifact, not a TTDD convention bug. Remaining: rerun useful lossless K=1 on warm context, then K=2/K=3 |
+| **1** | Establish useful MTP acceleration | **80%** | Warm K=1 accepts **20/42 (47.6%)** with exact K=0 output, but 1.894 tok/s is 0.792× K=0. Pre-FC attribution is closed (`3a81a5e8`); remaining: measure K=2/K=3, attribute draft/verification overhead, and demonstrate a reproducible output-invariant speedup |
 | **2** | Localize intermittent distributed `ioFailed(49)` | **50% — open** | Earlier hard-kill stale-ring failures are root-caused; intermittent errno 49 is separate and unresolved. Operation/transfer/packet tracing is implemented (`a65d519f`); two latest traced ledgers completed cleanly. Capture any recurrence before changing behavior |
 | **3** | Generate/deploy/integrate all required ANE prefill partitions | **50%** | Resolve shared-expert DOWN; qualify nonlinear/state graphs; complete fail-closed hot-path integration and 32K gates. Only HC-down uses the owner-approved Metal exemption |
 | **4** | Reduce GPU/host overhead and overlap Metal I/O after product completion | **70%** | Paired release A/B, invariant outputs, lower sustained K=0 time without resource regressions |
@@ -167,7 +167,7 @@ Every task ID retains its specification in the [V3 coding blueprint](https://git
 | --- | --- | ---: | --- |
 | **M5-1** | Unified CLI, deployment, ledgers, OpenAI endpoint | **100% for service scope** | 41 focused tests and live four-rank completion/failure/recovery pass; final current-main release build remains under M5-3.g |
 | **M5-2** | Predictive SSD prefetch | **60%** | Prefetch exists but is disabled in the current profile after measured contention |
-| **M5-3** | MTP execution and final ≥20 tok/s qualification | **65%** | Real K=1/Q4 execution exists and K=1 preserves the exact target sequence on `eba753fa`; acceptance must be re-established (0/4 short gate on the fixed decode; 1/9 was pre-fix); final gate is red |
+| **M5-3** | MTP execution and final ≥20 tok/s qualification | **70%** | Warm K=1 accepts 20/42 (47.6%) with exact K=0 output, but 1.894 tok/s trails the 2.392 K=0 baseline; K=2/K=3, useful acceleration, and final gate remain |
 | **M5-4** | ANE-only distributed prefill, with owner-approved HC-down Metal exemption | **50%** | 14 linear stages pass; shared-expert DOWN, nonlinear/state graphs, hot-path integration, and 32K gates remain |
 
 #### M5-1 — CLI, deployment, and service
@@ -240,7 +240,7 @@ Every task ID retains its specification in the [V3 coding blueprint](https://git
 | --- | --- | --- |
 | Fixed K=0 baseline | **2.392 warmup-excluded tok/s**, 47/47 steps, 4,070 MiB/node, zero swap (`a65d519f`) | Use this complete-window ledger for paired A/B; the 2.789/2.244 figures are not the current baseline |
 | MTP Q4 storage | Q4/BF16 produce identical draft tokens; 26.3 ms/draft | Do not investigate Q4 first; compare BF16 forward conventions with TT |
-| MTP acceptance | **1/9 pre-fix; 0/4 short-gate; warm K=1 next** | The 1/9 figure predates the decode fix. Branch attribution (`3a81a5e8`) cleared TTDD's fusion. The clean fixed K=0 baseline is now complete (2.392 tok/s); run the warm 256-token K=1 measurement with watchdog/kill-hygiene and report proposed/accepted counts plus warmup-excluded throughput |
+| MTP acceptance / acceleration | **20/42 (47.6%) warm K=1; speedup still open** | `a65d519f`: exact 64-token K=0 output, 47/47 steps, zero swap, ~4,103 MiB/node. Warm K=1 is **1.894 tok/s = 0.792× K=0**, so acceptance is useful but overhead dominates. Measure K=2/K=3 and paired draft/verification A/Bs; do not reopen pre-FC attribution |
 | GPU | 128.8 ms/tok in qualified K=0 run | Remaining CB synchronization and host marshaling |
 | NVMe | 92.0 ms/tok with Metal I/O | Overlap with shared-expert GPU and reduce rank skew |
 | TB4Net | 80.9 ms/tok isolated ring schedule | Separate intrinsic ring time from rank-stall waiting |
