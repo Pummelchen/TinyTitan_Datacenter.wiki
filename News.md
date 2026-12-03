@@ -7,7 +7,13 @@ What has closed, what it cost and what it taught — **newest first**. The
 because a claim without its evidence is folklore, and because most of what this
 project has learned came from something going wrong.
 
-## 2026-12-03 (latest) — opt-in ANE runtime loading passes on all four ranks
+## 2026-12-04 (latest) — ANE HC/router prefill substitution qualified
+
+- `fcbb8ac0` adds prefill-only HC-MLP-up/router interception. Registry-present/inactive execution is bit-identical to Metal; ANE-enabled outputs pass the unchanged FP16 tolerance. Decode and MTP do not enable ANE.
+- All four rebuilt packages load **15/15 artifacts**. Layer-0 and layer-3 residual routers each pass 0/4,096 mismatches with ANE-only placement. The policy-compliant RuntimeTests selection passes **268/268**, including nine backend and five ANE engine regressions. Evidence: `benchmark/results/2026-12-04/ane-hotpath-integration.json` and `ane-registry-load-15.json`.
+- This is not complete ANE prefill or a throughput result. QSA/GDN/attention-HC/shared-expert hot paths, shared-DOWN/nonlinear owner assignments, and distributed 32K gates remain.
+
+## 2026-12-03 — opt-in ANE runtime loading passes on all four ranks
 
 - `ttdd run --ane-prefill <artifactRoot>` now loads rank-specific artifact indexes before execution, with package-digest binding and fail-closed behavior. Default runs remain on the existing Metal path. The four-rank smoke test produces exact `[3709, 5513]`, zero swap, and no ring errors (`ane-cli-cluster-rank*.json`).
 - This is runtime loading only, not hot-path substitution. Earlier smoke timeouts were traced to orchestration (single-rank handshake, short timeouts, and a one-token harness assertion), not ANE loading.

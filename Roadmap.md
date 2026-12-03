@@ -17,7 +17,7 @@ Read [current status](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/ma
 | M5-1 — CLI & OpenAI service | Unified commands, telemetry, persistent four-rank HTTP/SSE, live failure/recovery | **100% — service scope qualified** |
 | M5-2 — Predictive prefetch | Implemented, but disabled after measured contention | **60% — not part of current performance claim** |
 | M5-3 — MTP & final qualification | Matched 2,240-slot K=0 is fastest (2.273/2.386) versus K=1 1.083, K=2 1.055, K=3 0.912; all outputs exact and zero-swap | **70% — useful acceleration and final gate remain** |
-| M5-4 — ANE prefill integration | Four-rank pipeline loads 14 qualified linear stages; HC-down Metal exemption, shared-DOWN owner decision, CPU-only nonlinear probes, hot-path/32K gates | **65% — integration and 32K gates remain** |
+| M5-4 — ANE prefill integration | Four-rank pipeline loads 15/15 artifacts; HC-MLP-up/router substitution and 268/268 policy RuntimeTests pass; other hot paths, shared-DOWN/nonlinear decisions, and 32K gates remain | **75% — remaining integration and 32K gates** |
 | M6 — Post-release | LAN control plane, eight-node study, vision-input investigation | **0% — planned** |
 
 ## M5 execution order
@@ -29,6 +29,6 @@ Read [current status](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/ma
 
 ## Performance honesty
 
-The current fixed-main K=0 baseline is **2.392 warmup-excluded tok/s** at a 256-token prompt, with 47/47 measured steps, 4,070 MiB/node, and zero swap. The recorded **2.789 tok/s** measurement and interim 1.886/2.215 tok/s points are historical/pre-baseline. Historical projections and isolated hardware ceilings are not achieved end-to-end throughput. Warm K=1 acceptance is 20/42 (47.6%), but its 1.894 tok/s used 1,536 cache slots versus K=0's 2,240. No MTP speedup or regression is claimed until the matched-cache sweep completes.
+The current fixed-main K=0 baseline is **2.392 warmup-excluded tok/s** at a 256-token prompt, with 47/47 measured steps, 4,070 MiB/node, and zero swap. The recorded **2.789 tok/s** measurement and interim 1.886/2.215 tok/s points are historical/pre-baseline. Historical projections and isolated hardware ceilings are not achieved end-to-end throughput. Warm K=1 acceptance is 20/42 (47.6%), but its 1.894 tok/s used 1,536 cache slots versus K=0's 2,240. The matched-cache sweep is complete and shows no useful MTP acceleration; K=0 is fastest.
 
 **TT** means single-Mac TinyTitan. **TTDD** means TinyTitan Datacenter.

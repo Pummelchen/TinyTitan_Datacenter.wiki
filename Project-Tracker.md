@@ -1,6 +1,6 @@
 # TTDD Plan V3 — Milestone & Task Tracker
 
-- **Current source:** `main` [`0dcee333`](https://github.com/Pummelchen/TinyTitan_Datacenter/commit/0dcee333) (opt-in ANE runtime loading and four-rank artifact pipeline, matched 2,240-slot MTP depth evidence, source/route-loss recovery `2845feb2`/`80b84f56`, fixed K=0 warmup-window baseline, and deployed `9676ca14`). See [token-3 regression fix](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-12-03-token3-regression-fix.md), [MTP golden capture](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-12-03-mtp-golden-capture.md), and the [ANE integration plan](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-12-03-ane-integration-plan.md).
+- **Current source:** `main` [`fcbb8ac0`](https://github.com/Pummelchen/TinyTitan_Datacenter/commit/fcbb8ac0) (prefill-only ANE HC-MLP-up/router integration, 15-artifact four-rank pipeline, matched 2,240-slot MTP depth evidence, source/route-loss recovery `2845feb2`/`80b84f56`, fixed K=0 warmup-window baseline, and deployed `9676ca14`). See [token-3 regression fix](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-12-03-token3-regression-fix.md), [MTP golden capture](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-12-03-mtp-golden-capture.md), and the [ANE integration plan](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-12-03-ane-integration-plan.md).
 - **Deployed node executable:** `9676ca14` at `~/Downloads/TTDD/bin/ttdd` on `node1`–`node4`, SHA-256 `128f0f2e26a7419e495c31b7326ee81486fd12e1632c6b4843eb2c4f2b87495d` with matching receipt; reproduces the exact frozen 5/5 reference gate (`gate-final-9676`). Earlier builds retained as `bin/ttdd-eba753fa`/`ttdd-e11ecfc1`.
 - **Authoritative details:** [current status](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-12-02-current-status.md).
 - **Historical changes:** [News](News).
@@ -20,7 +20,7 @@ M0–M4 are **100% complete** under their recorded Phase A gates. M5 is active. 
 | Integrated suite | `eba753fa`: 445 behavioral tests executed, 0 behavioral failures on node4 (`test-bundles/hcfix-verify`); CPU-reference and MacBook-only inventory classes excluded by policy |
 | MTP resources / acceptance | Warm K=1 on `a65d519f`: **20/42 accepted (47.6%)**, exact 64-token K=0 output, 47/47 steps, **1.894 tok/s at 1,536 cache slots**, max **4,302,196,336 bytes (~4,103 MiB)/node**, zero swap (`dfa9eee9`). K=0 used 2,240 slots, so no like-for-like speedup/regression ratio is claimed; matched-cache sweep pending |
 | OpenAI service | **Qualified** at `684a3401`: 41 focused tests plus live non-stream/SSE/chat, idle survival, failure 500/503, restart HTTP 200, zero swap |
-| ANE prefill | 14 linear stages have zero-mismatch ANE evidence; HC-down uses the owner-approved Metal exemption; shared-expert DOWN placement, nonlinear/state graphs, hot-path integration, and 32K gates remain open |
+| ANE prefill | 14 distinct linear stages have zero-mismatch ANE evidence; all nodes load 15/15 artifacts; HC-MLP-up/router prefill substitution passes Metal-off bit-identity, ANE-on frozen tolerance, and 268/268 policy RuntimeTests (`fcbb8ac0`). Other hot paths, shared-DOWN/nonlinear assignments, and 32K gates remain open |
 
 ## Specification links
 
@@ -45,7 +45,7 @@ Start at the first incomplete gate. Only explicitly authorized disjoint work may
 | **Done** | Re-measure the fixed K=0 warmup-window baseline | **100%** | `a65d519f`: 2.392 tok/s, 47/47 steps, 4,070 MiB/node, zero swap, identical 64-token outputs, no I/O errors; harness regression test and four reports published (`558a2b5e`) |
 | **1** | Establish useful MTP acceleration | **75%** | Matched 2,240-slot sweep is complete: K=0 2.273/2.386, K=1 1.083 (20/42), K=2 1.055 (23/79), K=3 0.912 (23/118), all exact/zero-swap. K=0 is fastest. Pre-FC attribution is closed; remaining: cache/verification overhead A/Bs and reproducible output-invariant speedup |
 | **Done** | Localize intermittent distributed `ioFailed(49)` | **100%** | Root-caused to sub-second bound-source loss (`present=0`) on fatal START. `2845feb2` retry passes 29 behavioral tests and four physical runs; run 4 naturally exercised START errno 49 and completed exact output with zero swap |
-| **3** | Generate/deploy/integrate all required ANE prefill partitions | **65%** | Four-rank pipeline loads all 14 qualified linear stages. Resolve shared-DOWN and nonlinear owner assignments, then complete fail-closed hot-path integration and 32K gates. Only HC-down uses the owner-approved Metal exemption |
+| **3** | Generate/deploy/integrate all required ANE prefill partitions | **75%** | Four-rank pipeline loads 15/15 artifacts; HC-MLP-up/router substitution and 268/268 policy RuntimeTests pass on `fcbb8ac0`. Next: QSA/GDN/attention-HC/shared-expert hot paths, shared-DOWN/nonlinear owner assignments, then 32K gates. Only HC-down uses the owner-approved Metal exemption |
 | **4** | Reduce GPU/host overhead and overlap Metal I/O after product completion | **70%** | Paired release A/B, invariant outputs, lower sustained K=0 time without resource regressions |
 | **5** | Final release qualification | **0%** | Fresh current-main build/receipt/full suite and sustained 32K ≥20 tok/s with zero swap and ≤5,120 MiB/node; fixed K=0 baseline is complete, final 32K measurement remains |
 | **6** | Owner-managed MacBook model cleanup | **100% — scheduled** | Owner removes local model copies after the ≥20 tok/s result; no agent deletion |
@@ -168,7 +168,7 @@ Every task ID retains its specification in the [V3 coding blueprint](https://git
 | **M5-1** | Unified CLI, deployment, ledgers, OpenAI endpoint | **100% for service scope** | 41 focused tests and live four-rank completion/failure/recovery pass; final current-main release build remains under M5-3.g |
 | **M5-2** | Predictive SSD prefetch | **60%** | Prefetch exists but is disabled in the current profile after measured contention |
 | **M5-3** | MTP execution and final ≥20 tok/s qualification | **70%** | Matched 2,240-slot sweep complete: K=0 2.273/2.386, K=1 1.083 (20/42), K=2 1.055 (23/79), K=3 0.912 (23/118), exact output and zero swap. K=0 is fastest; useful acceleration and final gate remain |
-| **M5-4** | ANE-only distributed prefill, with owner-approved HC-down Metal exemption | **70%** | Four-rank pipeline and opt-in CLI load all 14 qualified stages with exact smoke output/zero swap; shared-DOWN and nonlinear assignments need owner decisions, hot-path integration and 32K gates remain |
+| **M5-4** | ANE-only distributed prefill, with owner-approved HC-down Metal exemption | **75%** | Four-rank pipeline loads 15/15 artifacts; HC-MLP-up/router prefill substitution passes with 268/268 policy RuntimeTests; remaining hot paths, shared-DOWN/nonlinear owner decisions, and 32K gates are open |
 
 #### M5-1 — CLI, deployment, and service
 
@@ -211,9 +211,9 @@ Every task ID retains its specification in the [V3 coding blueprint](https://git
 | Subtask | Progress | Required to close |
 | --- | ---: | --- |
 | M5-4.a — Fixed-shape graph partition/state-flow design | **40%** | Named QSA/GDN/HC/MoE stages exist; complete PLE/streamed-MoE/state-flow coverage |
-| M5-4.b — Core ML generation/conversion/runtime | **50%** | Registry and all linear layout exports exist; packed-expert and nonlinear/state artifacts remain |
-| M5-4.c — Proven ANE operation placement | **50%** | Fourteen linear stages prove ANE `ios16.linear`; shared-expert DOWN and every nonlinear/state graph remain unqualified |
-| M5-4.d — FP16 parity/determinism/discrete decisions | **50%** | Fourteen stages pass; HC-down uses the owner-approved exact Metal path; distributed traces and complete decisions remain |
+| M5-4.b — Core ML generation/conversion/runtime | **65%** | Rebuilt four-rank packages load 15/15; HC-MLP-up/router prefill interception is wired; packed-expert and nonlinear/state artifacts plus remaining hot paths remain |
+| M5-4.c — Proven ANE operation placement | **60%** | Fourteen distinct linear stages prove ANE `ios16.linear`; both residual router layers qualify 0/4,096; shared-expert DOWN and every nonlinear/state graph remain unqualified |
+| M5-4.d — FP16 parity/determinism/discrete decisions | **60%** | HC/router Metal-off bit-identity and ANE-on frozen-tolerance tests pass; HC-down uses the owner-approved exact Metal path; distributed traces and complete decisions remain |
 | M5-4.e — Loaded 32K latency/memory | **0%** | All four nodes, zero swap, ≤5,120 MiB/node, complete workload |
 
 ### M6 — Post-Release & Cluster Scaling
