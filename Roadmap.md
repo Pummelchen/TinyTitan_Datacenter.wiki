@@ -16,13 +16,13 @@ Read [current status](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/ma
 | M4 — Phase A Runtime | Qualified K=0 execution, zero swap, checkpoint/resume; 2.789 tok/s / 3,391 MiB is a pre-fix ledger | **100%** |
 | M5-1 — CLI & OpenAI service | Unified commands, telemetry, persistent four-rank HTTP/SSE, live failure/recovery | **100% — service scope qualified** |
 | M5-2 — Predictive prefetch | Implemented, but disabled after measured contention | **60% — not part of current performance claim** |
-| M5-3 — MTP & final qualification | Warm K=1 accepts 20/42 (47.6%) with exact output but is slower than K=0; K=2/K=3 and acceleration remain | **70% — overhead and final gate remain** |
+| M5-3 — MTP & final qualification | Warm K=1 accepts 20/42 (47.6%) with exact output; its 1,536-slot throughput is not directly comparable to 2,240-slot K=0 | **70% — matched-cache sweep and final gate remain** |
 | M5-4 — ANE prefill integration | 14 qualified linear stages, HC-down Metal exemption, shared-DOWN/nonlinear/integration gates | **50% — integration and 32K gates remain** |
 | M6 — Post-release | LAN control plane, eight-node study, vision-input investigation | **0% — planned** |
 
 ## M5 execution order
 
-1. **Measure K=2/K=3 and reduce MTP overhead.** Warm K=1 accepts 20/42 (47.6%) with exact output but reaches only 1.894 tok/s versus the 2.392 tok/s K=0 baseline. Compare deeper drafts and paired overhead A/Bs; keep the resolved reduced-sidecar pre-FC investigation closed.
+1. **Run a matched-cache K=0/K=1/K=2/K=3 sweep.** Warm K=1 accepts 20/42 (47.6%) with exact output, but its 1.894 tok/s used 1,536 slots versus K=0's 2,240. Compare every arm at 2,240 slots before evaluating deeper drafts or overhead A/Bs; keep the resolved reduced-sidecar pre-FC investigation closed.
 2. **Localize any recurrent ring I/O failure.** Failed-`sendto` operation/transfer/packet tracing is deployed for diagnostics; two latest traced ledgers were clean, but no root cause is claimed for earlier intermittent `ioFailed(49)` failures.
 3. **Optimize by paired A/B.** Reduce measured GPU, NVMe, ring, and host overheads only through reproducible, output-invariant, zero-swap wins.
 4. **Complete M5-4 integration.** Resolve shared-expert DOWN, qualify nonlinear/state graphs, intercept the hot paths through the fail-closed registry, and pass distributed 32K gates. HC-down alone uses the owner-approved Metal exemption.
@@ -30,6 +30,6 @@ Read [current status](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/ma
 
 ## Performance honesty
 
-The current fixed-main K=0 baseline is **2.392 warmup-excluded tok/s** at a 256-token prompt, with 47/47 measured steps, 4,070 MiB/node, and zero swap. The recorded **2.789 tok/s** measurement and interim 1.886/2.215 tok/s points are historical/pre-baseline. Historical projections and isolated hardware ceilings are not achieved end-to-end throughput. Warm K=1 acceptance is 20/42 (47.6%), but its 1.894 tok/s is 0.792× K=0, so there is no measured MTP speedup yet.
+The current fixed-main K=0 baseline is **2.392 warmup-excluded tok/s** at a 256-token prompt, with 47/47 measured steps, 4,070 MiB/node, and zero swap. The recorded **2.789 tok/s** measurement and interim 1.886/2.215 tok/s points are historical/pre-baseline. Historical projections and isolated hardware ceilings are not achieved end-to-end throughput. Warm K=1 acceptance is 20/42 (47.6%), but its 1.894 tok/s used 1,536 cache slots versus K=0's 2,240. No MTP speedup or regression is claimed until the matched-cache sweep completes.
 
 **TT** means single-Mac TinyTitan. **TTDD** means TinyTitan Datacenter.

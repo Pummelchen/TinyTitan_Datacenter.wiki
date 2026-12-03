@@ -7,10 +7,10 @@ What has closed, what it cost and what it taught — **newest first**. The
 because a claim without its evidence is folklore, and because most of what this
 project has learned came from something going wrong.
 
-## 2026-12-03 (latest) — warm K=1 accepts 47.6%, but does not yet accelerate decode
+## 2026-12-03 (latest) — warm K=1 accepts 47.6%; matched-cache throughput is pending
 
 - The warm 256-token K=1 run (`a65d519f`, `mtp-warm-k1-a65d519f-1796316650763257000`) accepted **20/42 drafts (47.6%)** on every rank and exactly reproduced all 64 K=0 output tokens. The 47/47-step window completed with zero swap and a maximum **4,302,196,336 bytes (~4,103 MiB)/node**; no `TB4IO` or runtime error occurred (`dfa9eee9`).
-- Warmup-excluded K=1 throughput is **1.894 tok/s**, only **0.792×** the 2.392 tok/s K=0 baseline. Acceptance is therefore useful and no longer near zero, but draft/verification overhead currently makes K=1 slower. K=2/K=3 measurements and paired overhead A/Bs are next; no speedup is claimed.
+- Warmup-excluded K=1 throughput is **1.894 tok/s at 1,536 cache slots**, while K=0 used 2,240. The previously reported 0.792× ratio is retracted as a like-for-like comparison (`2a9d93e1`). Acceptance is useful and no longer near zero; a matched-cache interleaved K=0/K=1/K=2/K=3 sweep is required before claiming acceleration or regression.
 
 ## 2026-12-03 (earlier) — fixed K=0 warmup-window baseline lands at 2.392 tok/s
 
