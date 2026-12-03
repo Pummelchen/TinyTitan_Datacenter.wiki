@@ -1,7 +1,7 @@
 # TTDD Plan V3 — Milestone & Task Tracker
 
-- **Current source:** `main` [`eba753fa`](https://github.com/Pummelchen/TinyTitan_Datacenter/commit/eba753fa) (third-token decode regression fixed; see [token-3 regression fix](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-12-03-token3-regression-fix.md)).
-- **Deployed node executable:** `eba753fa` at `~/Downloads/TTDD/bin/ttdd` on `node1`–`node4`, SHA-256 `24f7a50827d8877b5c807064a4dd4b092bbbde3be213fa082e78aba6de3863a9` with fresh receipts (provenance repaired: the previous `bin/ttdd` had been overwritten without receipts).
+- **Current source:** `main` [`e11ecfc1`](https://github.com/Pummelchen/TinyTitan_Datacenter/commit/e11ecfc1) (decode fixed at `eba753fa`; `--dump-target-hidden`/`--dump-mtp-draft-fields` capture tooling and the golden field diff added; see [token-3 regression fix](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-12-03-token3-regression-fix.md) and [MTP golden capture](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-12-03-mtp-golden-capture.md)).
+- **Deployed node executable:** `e11ecfc1` at `~/Downloads/TTDD/bin/ttdd` on `node1`–`node4`, SHA-256 `b331aa3b0df79c9b9277dcc17c89f5b8ec8d0707087350b92702bd77a5f87d97` with matching receipt; includes the capture tooling and reproduces the exact frozen 5/5 reference gate (`gate-promote-e11`). The `eba753fa` build (`24f7a508…`) is retained as `bin/ttdd-eba753fa`.
 - **Authoritative details:** [current status](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-12-02-current-status.md).
 - **Historical changes:** [News](News).
 
@@ -44,7 +44,7 @@ Start at the first incomplete gate. Only explicitly authorized disjoint work may
 | **Done** | Localize and fix the third-token decode regression | **100%** | Root cause `c797802e` fused-router norm rounding; fixed in `eba753fa`; exact 5/5 EOS parity on all ranks, deterministic, zero swap |
 | **1** | Generate/deploy/integrate all required ANE prefill partitions | **50%** | Fix two HC-down parity failures; complete packed-expert/nonlinear-state graphs, integration, and 32K gates with no fallback |
 | **2** | Reproduce the distributed transport fault with captured diagnostics | **20% — downgraded** | The instrumented retry on `684a3401` did not reproduce `ioFailed(49)`; park until a fresh failure occurs with the captured-errno path |
-| **3** | Capture and fix the BF16 MTP draft convention against TT's 86.9%-acceptance reference | **65%** | Real reduced-TT capture; first unequal field fixed; useful lossless K=1 on the fixed decode (0/4 short-gate so far), then K=2/K=3 |
+| **3** | Capture and fix the BF16 MTP draft convention against TT's 86.9%-acceptance reference | **70%** | Golden captured; first unequal field localized to `prefc_fused` (not yet fixed); remaining: controlled pre-FC branch A/B, fix, then useful lossless K=1 on the fixed decode (0/4 short-gate so far), then K=2/K=3 |
 | **4** | Reduce GPU/host overhead and overlap Metal I/O after product completion | **70%** | Paired release A/B, invariant outputs, lower sustained K=0 time without resource regressions |
 | **5** | Final release qualification | **0%** | Fresh current-main build/receipt/full suite and sustained 32K ≥20 tok/s with zero swap and ≤5,120 MiB/node; includes re-measuring the 2.789/3,391 MiB ledgers on `eba753fa`+ |
 | **6** | Owner-managed MacBook model cleanup | **100% — scheduled** | Owner removes local model copies after the ≥20 tok/s result; no agent deletion |
@@ -229,7 +229,7 @@ Every task ID retains its specification in the [V3 coding blueprint](https://git
 | --- | ---: | --- |
 | Distributed transport failure localization | **20% — downgraded** | `8ef54970` captures actual calling-thread I/O errors; node2 passes 23/23 behavioral tests. The instrumented K=0 retry completed without reproducing `ioFailed(49)`; park until a fresh failure with captured errno |
 | Third-token decode regression | **100% — resolved** | `eba753fa` removed the fused-router norm rounding; exact 5/5 EOS parity re-pinned with the fix writeup and 60+ node artifacts under `benchmark/results/2026-12-03/` |
-| Pinned-TT first-draft capture | **60%** | `28ede8ca` supplies the reduced converter/overlay/capture/validator; 12/12 tests and arm64 builds pass. Produce the qualified 10,240-wide target residual for prompt `[100]`/token `3709`, then capture and compare every ordered field |
+| Pinned-TT first-draft capture | **85%** | Real validated golden now exists: `TTMTPCapture` on the reduced TT install fed with the qualified `eba753fa` target residual (bit-exact shared input). Ordered-field diff localizes the **first unequal field to `prefc_fused`** (target_hidden exact, downstream cascade). Remaining: the controlled branch A/B (Q8-dequantized TTDD embedding row vs TT embed, and `fc_hidden` orientation) to prove the pre-FC root cause; see [MTP golden capture](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-12-03-mtp-golden-capture.md) |
 | HC-down ANE numerical parity | **85%** | Both graphs place on ANE but fail 3/2560 and 1/2560 against both FP64 source and production Metal (`d8992624`). Keep the frozen tolerance; do not integrate until a formulation passes both references |
 
 ## Current optimization ledger
