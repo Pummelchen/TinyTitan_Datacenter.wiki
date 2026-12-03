@@ -7,7 +7,12 @@ What has closed, what it cost and what it taught — **newest first**. The
 because a claim without its evidence is folklore, and because most of what this
 project has learned came from something going wrong.
 
-## 2026-12-03 (latest) — warm K=1 accepts 47.6%; matched-cache throughput is pending
+## 2026-12-03 (latest) — intermittent ring errno 49 isolated to fatal START sends
+
+- Two traced reproductions failed on **88-byte START** packets (`mtp-sweep-a65-r1-1-k0` rank3 transfer 2673; `ring-net-a65-k0` rank2 transfer 2389). Another rank's two **64-byte DONE** errors were ignored by the existing acknowledgment path and execution continued. DATA/PARITY failure is not implicated.
+- Node-local capture shows TB4 interfaces/addresses stayed up and the fatal peer's ARP was valid at failure; its ARP-incomplete windows ended about 42 seconds earlier. XNU's relevant UDP branch returns `EADDRNOTAVAIL` when the bound source address cannot be resolved. An error-path `getsockname`/`getifaddrs` probe is the remaining discriminator; no transport behavior changed. Evidence is archived in `benchmark/results/2026-12-03/ring-iofailed49-a65d519f.json`.
+
+## 2026-12-03 (earlier) — warm K=1 accepts 47.6%; matched-cache throughput is pending
 
 - The warm 256-token K=1 run (`a65d519f`, `mtp-warm-k1-a65d519f-1796316650763257000`) accepted **20/42 drafts (47.6%)** on every rank and exactly reproduced all 64 K=0 output tokens. The 47/47-step window completed with zero swap and a maximum **4,302,196,336 bytes (~4,103 MiB)/node**; no `TB4IO` or runtime error occurred (`dfa9eee9`).
 - Warmup-excluded K=1 throughput is **1.894 tok/s at 1,536 cache slots**, while K=0 used 2,240. The previously reported 0.792× ratio is retracted as a like-for-like comparison (`2a9d93e1`). Acceptance is useful and no longer near zero; a matched-cache interleaved K=0/K=1/K=2/K=3 sweep is required before claiming acceleration or regression.
