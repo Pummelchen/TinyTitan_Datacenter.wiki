@@ -7,7 +7,12 @@ What has closed, what it cost and what it taught — **newest first**. The
 because a claim without its evidence is folklore, and because most of what this
 project has learned came from something going wrong.
 
-## 2026-12-03 (latest) — four-rank ANE artifact pipeline loads all 14 qualified linear stages
+## 2026-12-03 (latest) — opt-in ANE runtime loading passes on all four ranks
+
+- `ttdd run --ane-prefill <artifactRoot>` now loads rank-specific artifact indexes before execution, with package-digest binding and fail-closed behavior. Default runs remain on the existing Metal path. The four-rank smoke test produces exact `[3709, 5513]`, zero swap, and no ring errors (`ane-cli-cluster-rank*.json`).
+- This is runtime loading only, not hot-path substitution. Earlier smoke timeouts were traced to orchestration (single-rank handshake, short timeouts, and a one-token harness assertion), not ANE loading.
+
+## 2026-12-03 (earlier) — four-rank ANE artifact pipeline loads all 14 qualified linear stages
 
 - The pipeline now extracts only required shard records, builds rank-specific Core ML packages, and writes metadata-driven sidecar indexes. Every rank has its own package digest and a separate `ane-prefill-<rankDigest>` root.
 - `ANEPrefillArtifactIndex` loads all **14 partitions on every node**, with strict ANE placement, schema, tensor/rank, and package-digest validation (`ane-registry-load.json`). Registry errors now include the failing stage/layer. Hot-path integration remains separate, shared-DOWN needs an owner exemption after whole-model placement failure, and RMSNorm/SwiGLU/softmax probes are CPU-only.

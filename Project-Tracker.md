@@ -168,7 +168,7 @@ Every task ID retains its specification in the [V3 coding blueprint](https://git
 | **M5-1** | Unified CLI, deployment, ledgers, OpenAI endpoint | **100% for service scope** | 41 focused tests and live four-rank completion/failure/recovery pass; final current-main release build remains under M5-3.g |
 | **M5-2** | Predictive SSD prefetch | **60%** | Prefetch exists but is disabled in the current profile after measured contention |
 | **M5-3** | MTP execution and final ≥20 tok/s qualification | **70%** | Matched 2,240-slot sweep complete: K=0 2.273/2.386, K=1 1.083 (20/42), K=2 1.055 (23/79), K=3 0.912 (23/118), exact output and zero swap. K=0 is fastest; useful acceleration and final gate remain |
-| **M5-4** | ANE-only distributed prefill, with owner-approved HC-down Metal exemption | **65%** | Four-rank pipeline loads all 14 qualified linear stages; shared-DOWN and nonlinear assignments need owner decisions, hot-path integration and 32K gates remain |
+| **M5-4** | ANE-only distributed prefill, with owner-approved HC-down Metal exemption | **70%** | Four-rank pipeline and opt-in CLI load all 14 qualified stages with exact smoke output/zero swap; shared-DOWN and nonlinear assignments need owner decisions, hot-path integration and 32K gates remain |
 
 #### M5-1 — CLI, deployment, and service
 
