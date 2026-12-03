@@ -3,7 +3,7 @@
 # TinyTitan Datacenter Wiki
 
 > [!IMPORTANT]
-> **Status: M0–M4 complete; M5 release qualification is active.** The qualified K=0 baseline is **2.789 tok/s** at **3,391 MiB/node** with zero swap and exact five-token reference parity through EOS. Checkpoint/resume, KV8, persistent four-rank OpenAI serving, GPU MTP execution, and Metal I/O are implemented. MTP acceptance is 0%, complete ANE-only prefill remains open, and sustained 32K ≥20 tok/s is not achieved. Read [current status](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-12-02-current-status.md).
+> **Status: M0–M4 complete; M5 release qualification is active.** The third-token decode regression (present since `c797802e`, fixed in `eba753fa`) is resolved: four-node execution again matches the exact five-token reference through EOS. The recorded K=0 baseline is **2.789 tok/s** at **3,391 MiB/node** with zero swap — measured on the pre-fix binary; throughput ledgers must be re-measured during release qualification. Checkpoint/resume, KV8, persistent four-rank OpenAI serving, GPU MTP execution, and Metal I/O are implemented. MTP acceptance is being re-established on the fixed decode (0/4 short gate so far), complete ANE-only prefill remains open, and sustained 32K ≥20 tok/s is not achieved. Read [current status](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-12-02-current-status.md) and the [regression writeup](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-12-03-token3-regression-fix.md).
 
 **TTDD** means **TinyTitan Datacenter**, this distributed-computing project. **TT** means **TinyTitan**, the separate single-Mac sister project. Use these names and abbreviations for all new work.
 

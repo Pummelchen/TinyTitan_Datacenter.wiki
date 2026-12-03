@@ -1,7 +1,7 @@
 # TTDD Plan V3 — Milestone & Task Tracker
 
-- **Current source:** `main` [`d8992624`](https://github.com/Pummelchen/TinyTitan_Datacenter/commit/d8992624).
-- **Deployed node executable:** `c27ce796` at `~/Downloads/TTDD/bin/ttdd` on `node1`–`node4`.
+- **Current source:** `main` [`eba753fa`](https://github.com/Pummelchen/TinyTitan_Datacenter/commit/eba753fa) (third-token decode regression fixed; see [token-3 regression fix](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-12-03-token3-regression-fix.md)).
+- **Deployed node executable:** `eba753fa` at `~/Downloads/TTDD/bin/ttdd` on `node1`–`node4`, SHA-256 `24f7a50827d8877b5c807064a4dd4b092bbbde3be213fa082e78aba6de3863a9` with fresh receipts (provenance repaired: the previous `bin/ttdd` had been overwritten without receipts).
 - **Authoritative details:** [current status](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-12-02-current-status.md).
 - **Historical changes:** [News](News).
 
@@ -11,14 +11,14 @@ M0–M4 are **100% complete** under their recorded Phase A gates. M5 is active. 
 
 | Evidence | Result |
 | --- | --- |
-| K=0 decode | **2.789 tok/s**, `QUALIFIED: True`, 1-CB `precise::exp`/`precise::log` GDN fusion |
-| K=0 resources | **3,391 MiB/node**, `0 B` swap, zero new swap-out pages |
+| K=0 decode | **2.789 tok/s**, `QUALIFIED: True`, 1-CB `precise::exp`/`precise::log` GDN fusion — ledger measured on the pre-fix binary; re-measurement on `eba753fa` is part of release qualification |
+| K=0 resources | **3,391 MiB/node**, `0 B` swap, zero new swap-out pages (pre-fix ledger, same caveat) |
 | GPU / NVMe / isolated ring | **128.8 / 92.0 / 80.9 ms/tok** |
-| Reference parity | **5/5 exact tokens through EOS**: `[3709,5513,4961,328,248044]` |
+| Reference parity | **5/5 exact tokens through EOS**: `[3709,5513,4961,328,248044]` re-pinned on `eba753fa`. Historical caveat: between `c797802e` and `eba753fa` the distributed decode diverged at token 3; earlier passing figures came from pre-fusion binaries, and `QUALIFIED` never asserted token identity |
 | KV8 | 3/3 tests; cosine >0.9999, exact tested argmax, 102 MiB/node at 32K |
 | Checkpoint/recovery | Live four-rank journal checkpoint/resume, bit-identical continuation, zero swap |
-| Integrated suite | `684a3401`: 445 behavioral tests passed, 4 skipped, 0 behavioral failures; four CPU-reference classes explicitly excluded by compute policy |
-| MTP resources | K=1 qualified at 3,355.9 MiB/node, zero swap; Q4 draft latency 26.3 ms/token |
+| Integrated suite | `eba753fa`: 445 behavioral tests executed, 0 behavioral failures on node4 (`test-bundles/hcfix-verify`); CPU-reference and MacBook-only inventory classes excluded by policy |
+| MTP resources | K=1 qualified at 3,355.9 MiB/node, zero swap; Q4 draft latency 26.3 ms/token (pre-fix binaries; K=1 target sequence confirmed lossless on `eba753fa`) |
 | OpenAI service | **Qualified** at `684a3401`: 41 focused tests plus live non-stream/SSE/chat, idle survival, failure 500/503, restart HTTP 200, zero swap |
 | ANE prefill | 13 linear stages have real ANE evidence with zero mismatches; HC attention-down (3/2560) and MLP-down (1/2560) remain unqualified; full prefill remains open |
 
@@ -40,12 +40,13 @@ Start at the first incomplete gate. Only explicitly authorized disjoint work may
 | Order | Current task | Progress | Required evidence to close |
 | ---: | --- | ---: | --- |
 | **Done** | Complete and qualify live four-rank OpenAI `/v1/completions` service | **100%** | 41 focused tests and live idle/failure/recovery gates pass with zero swap |
-| **Done** | Run the policy-compliant current-main integrated suite | **100%** | 445 behavioral passes, 4 skips, 0 behavioral failures; CPU-reference classes excluded by policy |
+| **Done** | Run the policy-compliant current-main integrated suite | **100%** | 445 behavioral passes on `684a3401` and re-run green on `eba753fa`; CPU-reference classes excluded by policy |
+| **Done** | Localize and fix the third-token decode regression | **100%** | Root cause `c797802e` fused-router norm rounding; fixed in `eba753fa`; exact 5/5 EOS parity on all ranks, deterministic, zero swap |
 | **1** | Generate/deploy/integrate all required ANE prefill partitions | **50%** | Fix two HC-down parity failures; complete packed-expert/nonlinear-state graphs, integration, and 32K gates with no fallback |
-| **2** | Reproduce the distributed transport fault with captured diagnostics | **35%** | Identify the initiating operation/errno and prove recovery; current-main integrated/live suites already pass |
-| **3** | Capture and fix the BF16 MTP draft convention against TT's 86.9%-acceptance reference | **65%** | Real reduced-TT capture; first unequal field fixed; useful lossless K=1, then K=2/K=3 |
+| **2** | Reproduce the distributed transport fault with captured diagnostics | **20% — downgraded** | The instrumented retry on `684a3401` did not reproduce `ioFailed(49)`; park until a fresh failure occurs with the captured-errno path |
+| **3** | Capture and fix the BF16 MTP draft convention against TT's 86.9%-acceptance reference | **65%** | Real reduced-TT capture; first unequal field fixed; useful lossless K=1 on the fixed decode (0/4 short-gate so far), then K=2/K=3 |
 | **4** | Reduce GPU/host overhead and overlap Metal I/O after product completion | **70%** | Paired release A/B, invariant outputs, lower sustained K=0 time without resource regressions |
-| **5** | Final release qualification | **0%** | Fresh current-main build/receipt/full suite and sustained 32K ≥20 tok/s with zero swap and ≤5,120 MiB/node |
+| **5** | Final release qualification | **0%** | Fresh current-main build/receipt/full suite and sustained 32K ≥20 tok/s with zero swap and ≤5,120 MiB/node; includes re-measuring the 2.789/3,391 MiB ledgers on `eba753fa`+ |
 | **6** | Owner-managed MacBook model cleanup | **100% — scheduled** | Owner removes local model copies after the ≥20 tok/s result; no agent deletion |
 | **7** | Post-release M6 work | **0%** | LAN control-plane, 8-node study, and vision-input investigation after release |
 
@@ -165,7 +166,7 @@ Every task ID retains its specification in the [V3 coding blueprint](https://git
 | --- | --- | ---: | --- |
 | **M5-1** | Unified CLI, deployment, ledgers, OpenAI endpoint | **100% for service scope** | 41 focused tests and live four-rank completion/failure/recovery pass; final current-main release build remains under M5-3.g |
 | **M5-2** | Predictive SSD prefetch | **60%** | Prefetch exists but is disabled in the current profile after measured contention |
-| **M5-3** | MTP execution and final ≥20 tok/s qualification | **65%** | Real K=1/Q4 execution exists; acceptance is unqualified at 1/9; final gate is red |
+| **M5-3** | MTP execution and final ≥20 tok/s qualification | **65%** | Real K=1/Q4 execution exists and K=1 preserves the exact target sequence on `eba753fa`; acceptance must be re-established (0/4 short gate on the fixed decode; 1/9 was pre-fix); final gate is red |
 | **M5-4** | ANE-only distributed prefill | **50%** | 13 linear stages pass; HC-down parity, packed-expert/nonlinear-state artifacts, integration, and 32K gates remain |
 
 #### M5-1 — CLI, deployment, and service
@@ -200,7 +201,7 @@ Every task ID retains its specification in the [V3 coding blueprint](https://git
 | M5-3.b — Overlay format/loader/CLI | **100%** | Strict base-bound format verified |
 | M5-3.c — Local overlay generation/equality | **100%** | Four exact overlays generated |
 | M5-3.d — Four-node overlay verification | **100%** | BF16 and Q4 artifacts deployed |
-| M5-3.e — Real K=1 draft/acceptance correctness | **70%** | Real GPU execution and rollback exist; diagnose remaining 1/9 acceptance and prove useful lossless K=1 |
+| M5-3.e — Real K=1 draft/acceptance correctness | **70%** | Real GPU execution and rollback exist on the fixed decode; re-establish useful acceptance against TT's convention and prove lossless K=1 |
 | M5-3.f — K=2–3 lossless acceptance | **40%** | Short prompt-[100] runs preserve K=0 target output with zero swap and ≤5 GiB; acceptance remains too low and longer/generalized commit qualification is open |
 | M5-3.g — Sustained ≥20 tok/s release qualification | **0%** | 32K correctness, ≤5,120 MiB/node, zero swap, and ≥20 tok/s in one configuration |
 
@@ -226,7 +227,8 @@ Every task ID retains its specification in the [V3 coding blueprint](https://git
 
 | Diagnostic | Progress | Current evidence / next step |
 | --- | ---: | --- |
-| Distributed transport failure localization | **35%** | `8ef54970` captures actual calling-thread I/O errors and preserves open errors; node2 passes 23/23 behavioral tests. Reproduce the K=0 initiating fault with this instrumentation before claiming performance |
+| Distributed transport failure localization | **20% — downgraded** | `8ef54970` captures actual calling-thread I/O errors; node2 passes 23/23 behavioral tests. The instrumented K=0 retry completed without reproducing `ioFailed(49)`; park until a fresh failure with captured errno |
+| Third-token decode regression | **100% — resolved** | `eba753fa` removed the fused-router norm rounding; exact 5/5 EOS parity re-pinned with the fix writeup and 60+ node artifacts under `benchmark/results/2026-12-03/` |
 | Pinned-TT first-draft capture | **60%** | `28ede8ca` supplies the reduced converter/overlay/capture/validator; 12/12 tests and arm64 builds pass. Produce the qualified 10,240-wide target residual for prompt `[100]`/token `3709`, then capture and compare every ordered field |
 | HC-down ANE numerical parity | **85%** | Both graphs place on ANE but fail 3/2560 and 1/2560 against both FP64 source and production Metal (`d8992624`). Keep the frozen tolerance; do not integrate until a formulation passes both references |
 
@@ -235,7 +237,7 @@ Every task ID retains its specification in the [V3 coding blueprint](https://git
 | Area | Current evidence | Next discriminator |
 | --- | --- | --- |
 | MTP Q4 storage | Q4/BF16 produce identical draft tokens; 26.3 ms/draft | Do not investigate Q4 first; compare BF16 forward conventions with TT |
-| MTP acceptance | **1/9** after zero-centred norm folding; previously 0/10 | FP16 activation, FP32 router, norm fold, generic-prefill MoE/HC/embedding boundaries, and verified state transitions preserve outputs; useful acceptance and K=2/3 remain open |
+| MTP acceptance | **1/9 pre-fix; 0/4 short-gate re-measured on `eba753fa`** | The 1/9 figure was measured while the decode diverged at token 3 and no longer characterizes the runtime; acceptance must be re-established against TT's convention with the pinned reduced capture |
 | GPU | 128.8 ms/tok in qualified K=0 run | Remaining CB synchronization and host marshaling |
 | NVMe | 92.0 ms/tok with Metal I/O | Overlap with shared-expert GPU and reduce rank skew |
 | TB4Net | 80.9 ms/tok isolated ring schedule | Separate intrinsic ring time from rank-stall waiting |
