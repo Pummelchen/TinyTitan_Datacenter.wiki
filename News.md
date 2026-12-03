@@ -7,7 +7,13 @@ What has closed, what it cost and what it taught — **newest first**. The
 because a claim without its evidence is folklore, and because most of what this
 project has learned came from something going wrong.
 
-## 2026-12-03 (latest) — intermittent ring errno 49 isolated to fatal START sends
+## 2026-12-03 (latest) — transient source-address loss is fixed and physically recovered
+
+- Root cause: reproduced fatal 88-byte START sends coincided with the bound source address disappearing from `getifaddrs` (`present=0`). DONE errors were recoverable, and one-second interface monitoring missed the sub-second absence.
+- `2845feb2` retries only `EADDRNOTAVAIL` using the existing condition variable, releasing the channel mutex and rechecking close/deadline before every send. Other errno mappings and successful-send behavior are unchanged. All **29 behavioral TB4Net tests** pass; independent re-review found no remaining Critical/Important issues.
+- Four physical four-rank runs completed exact 64-token outputs, complete measurement windows, and zero swap. Run 4 naturally logged `START errno=49` with `present=0` and still completed, proving actual recovery rather than merely avoiding the event. All 16 reports are archived as `ring-retry-2845feb2-{1..4}-rank{0..3}.json`.
+
+## 2026-12-03 (earlier) — intermittent ring errno 49 isolated to fatal START sends
 
 - Two traced reproductions failed on **88-byte START** packets (`mtp-sweep-a65-r1-1-k0` rank3 transfer 2673; `ring-net-a65-k0` rank2 transfer 2389). Another rank's two **64-byte DONE** errors were ignored by the existing acknowledgment path and execution continued. DATA/PARITY failure is not implicated.
 - Node-local capture shows TB4 interfaces/addresses stayed up and the fatal peer's ARP was valid at failure; its ARP-incomplete windows ended about 42 seconds earlier. XNU's relevant UDP branch returns `EADDRNOTAVAIL` when the bound source address cannot be resolved. An error-path `getsockname`/`getifaddrs` probe is the remaining discriminator; no transport behavior changed. Evidence is archived in `benchmark/results/2026-12-03/ring-iofailed49-a65d519f.json`.

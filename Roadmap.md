@@ -23,10 +23,9 @@ Read [current status](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/ma
 ## M5 execution order
 
 1. **Run a matched-cache K=0/K=1/K=2/K=3 sweep.** Warm K=1 accepts 20/42 (47.6%) with exact output, but its 1.894 tok/s used 1,536 slots versus K=0's 2,240. Compare every arm at 2,240 slots before evaluating deeper drafts or overhead A/Bs; keep the resolved reduced-sidecar pre-FC investigation closed.
-2. **Localize any recurrent ring I/O failure.** Failed-`sendto` operation/transfer/packet tracing is deployed for diagnostics; two latest traced ledgers were clean, but no root cause is claimed for earlier intermittent `ioFailed(49)` failures.
-3. **Optimize by paired A/B.** Reduce measured GPU, NVMe, ring, and host overheads only through reproducible, output-invariant, zero-swap wins.
-4. **Complete M5-4 integration.** Resolve shared-expert DOWN, qualify nonlinear/state graphs, intercept the hot paths through the fail-closed registry, and pass distributed 32K gates. HC-down alone uses the owner-approved Metal exemption.
-5. **Qualify the release.** Rebuild/attest current `main`, run the policy-compliant integrated suite, then demonstrate sustained **≥20.0 tok/s at 32K** with verified correctness, zero swap, and ≤5,120 MiB/node in the same configuration.
+2. **Optimize by paired A/B.** Reduce measured GPU, NVMe, ring, and host overheads only through reproducible, output-invariant, zero-swap wins. The transient source-loss START failure is root-caused and physically recovered (`2845feb2`).
+3. **Complete M5-4 integration.** Resolve shared-expert DOWN, qualify nonlinear/state graphs, intercept the hot paths through the fail-closed registry, and pass distributed 32K gates. HC-down alone uses the owner-approved Metal exemption.
+4. **Qualify the release.** Rebuild/attest current `main`, run the policy-compliant integrated suite, then demonstrate sustained **≥20.0 tok/s at 32K** with verified correctness, zero swap, and ≤5,120 MiB/node in the same configuration.
 
 ## Performance honesty
 
