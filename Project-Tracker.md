@@ -45,7 +45,7 @@ Start at the first incomplete gate. Only explicitly authorized disjoint work may
 | **Done** | Re-measure the fixed K=0 warmup-window baseline | **100%** | `a65d519f`: 2.392 tok/s, 47/47 steps, 4,070 MiB/node, zero swap, identical 64-token outputs, no I/O errors; harness regression test and four reports published (`558a2b5e`) |
 | **1** | Establish useful MTP acceleration | **75%** | Matched 2,240-slot sweep is complete: K=0 2.273/2.386, K=1 1.083 (20/42), K=2 1.055 (23/79), K=3 0.912 (23/118), all exact/zero-swap. K=0 is fastest. Pre-FC attribution is closed; remaining: cache/verification overhead A/Bs and reproducible output-invariant speedup |
 | **Done** | Localize intermittent distributed `ioFailed(49)` | **100%** | Root-caused to sub-second bound-source loss (`present=0`) on fatal START. `2845feb2` retry passes 29 behavioral tests and four physical runs; run 4 naturally exercised START errno 49 and completed exact output with zero swap |
-| **3** | Generate/deploy/integrate all required ANE prefill partitions | **50%** | Resolve shared-expert DOWN; qualify nonlinear/state graphs; complete fail-closed hot-path integration and 32K gates. Only HC-down uses the owner-approved Metal exemption |
+| **3** | Generate/deploy/integrate all required ANE prefill partitions | **65%** | Four-rank pipeline loads all 14 qualified linear stages. Resolve shared-DOWN and nonlinear owner assignments, then complete fail-closed hot-path integration and 32K gates. Only HC-down uses the owner-approved Metal exemption |
 | **4** | Reduce GPU/host overhead and overlap Metal I/O after product completion | **70%** | Paired release A/B, invariant outputs, lower sustained K=0 time without resource regressions |
 | **5** | Final release qualification | **0%** | Fresh current-main build/receipt/full suite and sustained 32K ≥20 tok/s with zero swap and ≤5,120 MiB/node; fixed K=0 baseline is complete, final 32K measurement remains |
 | **6** | Owner-managed MacBook model cleanup | **100% — scheduled** | Owner removes local model copies after the ≥20 tok/s result; no agent deletion |
@@ -168,7 +168,7 @@ Every task ID retains its specification in the [V3 coding blueprint](https://git
 | **M5-1** | Unified CLI, deployment, ledgers, OpenAI endpoint | **100% for service scope** | 41 focused tests and live four-rank completion/failure/recovery pass; final current-main release build remains under M5-3.g |
 | **M5-2** | Predictive SSD prefetch | **60%** | Prefetch exists but is disabled in the current profile after measured contention |
 | **M5-3** | MTP execution and final ≥20 tok/s qualification | **70%** | Matched 2,240-slot sweep complete: K=0 2.273/2.386, K=1 1.083 (20/42), K=2 1.055 (23/79), K=3 0.912 (23/118), exact output and zero swap. K=0 is fastest; useful acceleration and final gate remain |
-| **M5-4** | ANE-only distributed prefill, with owner-approved HC-down Metal exemption | **50%** | 14 linear stages pass; shared-expert DOWN, nonlinear/state graphs, hot-path integration, and 32K gates remain |
+| **M5-4** | ANE-only distributed prefill, with owner-approved HC-down Metal exemption | **65%** | Four-rank pipeline loads all 14 qualified linear stages; shared-DOWN and nonlinear assignments need owner decisions, hot-path integration and 32K gates remain |
 
 #### M5-1 — CLI, deployment, and service
 

@@ -7,7 +7,12 @@ What has closed, what it cost and what it taught — **newest first**. The
 because a claim without its evidence is folklore, and because most of what this
 project has learned came from something going wrong.
 
-## 2026-12-03 (latest) — cache undo-log candidate rejected by paired A/B
+## 2026-12-03 (latest) — four-rank ANE artifact pipeline loads all 14 qualified linear stages
+
+- The pipeline now extracts only required shard records, builds rank-specific Core ML packages, and writes metadata-driven sidecar indexes. Every rank has its own package digest and a separate `ane-prefill-<rankDigest>` root.
+- `ANEPrefillArtifactIndex` loads all **14 partitions on every node**, with strict ANE placement, schema, tensor/rank, and package-digest validation (`ane-registry-load.json`). Registry errors now include the failing stage/layer. Hot-path integration remains separate, shared-DOWN needs an owner exemption after whole-model placement failure, and RMSNorm/SwiGLU/softmax probes are CPU-only.
+
+## 2026-12-03 (earlier) — cache undo-log candidate rejected by paired A/B
 
 - Interleaved K=0 A/B at 2,240 slots gives old **2.294 / 2.414 / 2.393 tok/s** and new **2.398 / 2.259 tok/s**. The first pair favors new (+1.86%), the second favors old (−6.02%); means are 2.367 old versus 2.328 new. There is no reproducible win, so the candidate is reverted despite 29 passing focused tests and clean lifecycle review. Evidence: `cache-ab-r2-summary.json` and all 20 arm reports.
 
