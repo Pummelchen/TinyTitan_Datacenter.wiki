@@ -1,6 +1,6 @@
 # TTDD Plan V3 — Milestone & Task Tracker
 
-- **Current source:** `main` [`77fb842e`](https://github.com/Pummelchen/TinyTitan_Datacenter/commit/77fb842e) (decode fixed at `eba753fa`; attribution `3a81a5e8`; ring-trace instrumentation `e1c36c10`; stale-ring kill-hygiene rule + first post-fix datapoint documented; see [token-3 regression fix](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-12-03-token3-regression-fix.md), [MTP golden capture](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-12-03-mtp-golden-capture.md), [ANE integration plan](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-12-03-ane-integration-plan.md)).
+- **Current source:** `main` [`b6d20a8a`](https://github.com/Pummelchen/TinyTitan_Datacenter/commit/b6d20a8a) (documentation synchronized with decode fix `eba753fa`, deployed `9676ca14`, MTP attribution `3a81a5e8`, ANE registry hook `988d3483`, and ring tracing `e1c36c10`). See [token-3 regression fix](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-12-03-token3-regression-fix.md), [MTP golden capture](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-12-03-mtp-golden-capture.md), and the [ANE integration plan](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-12-03-ane-integration-plan.md).
 - **Deployed node executable:** `9676ca14` at `~/Downloads/TTDD/bin/ttdd` on `node1`–`node4`, SHA-256 `128f0f2e26a7419e495c31b7326ee81486fd12e1632c6b4843eb2c4f2b87495d` with matching receipt; reproduces the exact frozen 5/5 reference gate (`gate-final-9676`). Earlier builds retained as `bin/ttdd-eba753fa`/`ttdd-e11ecfc1`.
 - **Authoritative details:** [current status](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-12-02-current-status.md).
 - **Historical changes:** [News](News).
@@ -20,7 +20,7 @@ M0–M4 are **100% complete** under their recorded Phase A gates. M5 is active. 
 | Integrated suite | `eba753fa`: 445 behavioral tests executed, 0 behavioral failures on node4 (`test-bundles/hcfix-verify`); CPU-reference and MacBook-only inventory classes excluded by policy |
 | MTP resources | K=1 qualified at 3,355.9 MiB/node, zero swap; Q4 draft latency 26.3 ms/token (pre-fix binaries; K=1 target sequence confirmed lossless on `eba753fa`) |
 | OpenAI service | **Qualified** at `684a3401`: 41 focused tests plus live non-stream/SSE/chat, idle survival, failure 500/503, restart HTTP 200, zero swap |
-| ANE prefill | 13 linear stages have real ANE evidence with zero mismatches; HC attention-down (3/2560) and MLP-down (1/2560) remain unqualified; full prefill remains open |
+| ANE prefill | 14 linear stages have zero-mismatch ANE evidence; HC-down uses the owner-approved Metal exemption; shared-expert DOWN placement, nonlinear/state graphs, hot-path integration, and 32K gates remain open |
 
 ## Specification links
 
@@ -42,7 +42,7 @@ Start at the first incomplete gate. Only explicitly authorized disjoint work may
 | **Done** | Complete and qualify live four-rank OpenAI `/v1/completions` service | **100%** | 41 focused tests and live idle/failure/recovery gates pass with zero swap |
 | **Done** | Run the policy-compliant current-main integrated suite | **100%** | 445 behavioral passes on `684a3401` and re-run green on `eba753fa`; CPU-reference classes excluded by policy |
 | **Done** | Localize and fix the third-token decode regression | **100%** | Root cause `c797802e` fused-router norm rounding; fixed in `eba753fa`; exact 5/5 EOS parity on all ranks, deterministic, zero swap |
-| **1** | Generate/deploy/integrate all required ANE prefill partitions | **50%** | Fix two HC-down parity failures; complete packed-expert/nonlinear-state graphs, integration, and 32K gates with no fallback |
+| **1** | Generate/deploy/integrate all required ANE prefill partitions | **50%** | Resolve shared-expert DOWN; qualify nonlinear/state graphs; complete fail-closed hot-path integration and 32K gates. Only HC-down uses the owner-approved Metal exemption |
 | **2** | Reproduce the distributed transport fault with captured diagnostics | **100% — root-caused** | The "batched-prefill deadlocks" were **stale-ring artifacts after hard-killed ranks** (reconnect resets seq to 1): the traced rerun completed cleanly on all four ranks (`d0144e9d`). Kill-hygiene + watchdog-completion rule recorded in the status doc (`77fb842e`); `TTDD_RING_TRACE=1` available for future incidents |
 | **3** | Capture and fix the BF16 MTP draft convention against TT's 86.9%-acceptance reference | **75%** | Golden captured; branch attribution (`3a81a5e8`) resolved the pre-FC question: TTDD `projected_embedding` matches original BF16 W·x to 0.00048 while the TT golden deviates 0.058 → the divergence is a reduced-sidecar artifact, not a TTDD convention bug. Remaining: the ring fault is RESOLVED (stale-ring, see task 2) — rerun useful lossless K=1 on warm context, then K=2/K=3 |
 | **4** | Reduce GPU/host overhead and overlap Metal I/O after product completion | **70%** | Paired release A/B, invariant outputs, lower sustained K=0 time without resource regressions |
@@ -167,7 +167,7 @@ Every task ID retains its specification in the [V3 coding blueprint](https://git
 | **M5-1** | Unified CLI, deployment, ledgers, OpenAI endpoint | **100% for service scope** | 41 focused tests and live four-rank completion/failure/recovery pass; final current-main release build remains under M5-3.g |
 | **M5-2** | Predictive SSD prefetch | **60%** | Prefetch exists but is disabled in the current profile after measured contention |
 | **M5-3** | MTP execution and final ≥20 tok/s qualification | **65%** | Real K=1/Q4 execution exists and K=1 preserves the exact target sequence on `eba753fa`; acceptance must be re-established (0/4 short gate on the fixed decode; 1/9 was pre-fix); final gate is red |
-| **M5-4** | ANE-only distributed prefill | **50%** | 13 linear stages pass; HC-down parity, packed-expert/nonlinear-state artifacts, integration, and 32K gates remain |
+| **M5-4** | ANE-only distributed prefill, with owner-approved HC-down Metal exemption | **50%** | 14 linear stages pass; shared-expert DOWN, nonlinear/state graphs, hot-path integration, and 32K gates remain |
 
 #### M5-1 — CLI, deployment, and service
 
@@ -176,7 +176,7 @@ Every task ID retains its specification in the [V3 coding blueprint](https://git
 | M5-1.a — Existing info/reference/pack commands | **100%** | Preserve compatibility |
 | M5-1.b — Strict verify command | **100%** | Published and verified |
 | M5-1.c — Reviewed M2 release builder/receipt | **100%** | Approved production flags |
-| M5-1.d — Integrated M2 build/deployment | **100% for `c27ce796`** | Rebuild/attest final current main during release qualification |
+| M5-1.d — Integrated M2 build/deployment | **100% for deployed `9676ca14`** | Receipt/hash match on all four nodes; rebuild/attest final current main during release qualification |
 | M5-1.e — Run/run-layer/benchmark/timing ledgers | **100%** | Physical commands and resource ledgers exist |
 | M5-1.f — OpenAI-compatible cluster endpoint | **100%** | 41 focused tests plus live `/v1/completions`, chat/SSE, idle, failure, and recovery gates pass |
 | M5-1.f1 — HTTP listener/lifecycle | **100%** | Listener and loopback tests pass |
@@ -211,8 +211,8 @@ Every task ID retains its specification in the [V3 coding blueprint](https://git
 | --- | ---: | --- |
 | M5-4.a — Fixed-shape graph partition/state-flow design | **40%** | Named QSA/GDN/HC/MoE stages exist; complete PLE/streamed-MoE/state-flow coverage |
 | M5-4.b — Core ML generation/conversion/runtime | **50%** | Registry and all linear layout exports exist; packed-expert and nonlinear/state artifacts remain |
-| M5-4.c — Proven ANE operation placement | **50%** | Thirteen linear stages prove ANE `ios16.linear`; every operation on every remaining graph must also report ANE |
-| M5-4.d — FP16 parity/determinism/discrete decisions | **50%** | Thirteen stages pass; HC attention-down 3/2560 and MLP-down 1/2560 fail the unchanged tolerance; distributed traces/decisions remain |
+| M5-4.c — Proven ANE operation placement | **50%** | Fourteen linear stages prove ANE `ios16.linear`; shared-expert DOWN and every nonlinear/state graph remain unqualified |
+| M5-4.d — FP16 parity/determinism/discrete decisions | **50%** | Fourteen stages pass; HC-down uses the owner-approved exact Metal path; distributed traces and complete decisions remain |
 | M5-4.e — Loaded 32K latency/memory | **0%** | All four nodes, zero swap, ≤5,120 MiB/node, complete workload |
 
 ### M6 — Post-Release & Cluster Scaling

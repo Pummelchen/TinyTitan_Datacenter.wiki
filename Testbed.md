@@ -22,7 +22,7 @@ All four cluster nodes are **hardware-identical**:
 
 ## Current GUI-Less Operations
 
-The latest qualified snapshot found no stray `ttdd` or `xctest` process, `0.00M` host swap, a validated TB4Net ring, and the `c27ce796` executable deployed on every node. The established GUI-less configuration is login window (`console=root`), Finder/Dock absent, autologin OFF, standalone Tailscale `nodeN-1`, manual fan target 4000 rpm, full ring, and Wi-Fi `en1` as internet/default route. Re-verify every item and memory/swap immediately before each distributed run.
+The latest qualified snapshot found no stray `ttdd` or `xctest` process, `0.00M` host swap, a validated TB4Net ring, and deployed executable `9676ca14` (SHA-256 `128f0f2e26a7419e495c31b7326ee81486fd12e1632c6b4843eb2c4f2b87495d`) on every node. The established GUI-less configuration is login window (`console=root`), Finder/Dock absent, autologin OFF, standalone Tailscale `nodeN-1`, manual fan target 4000 rpm, full ring, and Wi-Fi `en1` as internet/default route. Re-verify every item and memory/swap immediately before each distributed run.
 
 Before every distributed run, SSH to all four (allowing the SSH ring hook to run), then repeat the full ring/fan/Tailscale/Wi-Fi/memory/process checks. Pause rather than run a degraded three-node workload. Operator recovery runbooks with private addresses remain local and gitignored; do not run `guiboot` unless GUI restoration is explicitly requested.
 

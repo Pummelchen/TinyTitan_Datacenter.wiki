@@ -3,7 +3,7 @@
 # Architecture
 
 > [!IMPORTANT]
-> TTDD implements the **V3 clean-sheet architecture**, including a physical 48-layer TB4Net runner, four-manifest startup, checkpoint/resume, OpenAI serving, GPU MTP execution, and Metal I/O. M0–M4 are complete: K=0 reaches **2.789 tok/s** at **3,391 MiB/node** with zero swap and exact five-token EOS parity. M5 remains open for useful MTP acceptance, complete ANE-only prefill, and sustained 32K ≥20 tok/s qualification. See [current status](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-12-02-current-status.md).
+> TTDD implements the **V3 clean-sheet architecture**, including a physical 48-layer TB4Net runner, four-manifest startup, checkpoint/resume, qualified OpenAI serving, GPU MTP execution, and Metal I/O. M0–M4 are complete; exact five-token EOS parity is restored by `eba753fa` and reproduced by deployed `9676ca14`. The **2.789 tok/s / 3,391 MiB** K=0 ledger is pre-fix and needs current-main re-measurement. M5 remains open for useful warm-context MTP acceptance, production prefill integration, and sustained 32K ≥20 tok/s qualification. HC-down alone uses the owner-approved Metal exemption; other prefill projections remain ANE-only. See [current status](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-12-02-current-status.md).
 
 ## Proposed V3 hybrid decomposition (Lossless SSDAI Reshaping)
 
@@ -22,13 +22,13 @@ Read the complete [V3 architecture design](https://github.com/Pummelchen/TinyTit
 
 Production uses explicitly bound TB4Net UDP channels with CRC32C, XOR FEC, selective NACK/ARQ, SHA-256 integrity, bounded lifecycle, and exact sender/cluster/sequence/layer/hop/length checks. Legacy TCP is removed. Physical exact-output collective tests and latency/throughput ledgers are published; these do not prove model correctness.
 
-The physical 48-layer runner has a raw-token CLI, shared prefill/decode cache wiring, coordinated abort, whole-run watchdog, checkpoint identity, live journal recovery, and cross-rank resource reports. Persistent four-rank OpenAI serving and real GPU MTP K=1 execution exist. Metal Fast Resource Loading streams expert slices through `MTLIOCommandQueue`. MTP acceptance is still 0%; generalized ANE prefill scaffolding exists, and layer-3 rank-local QSA Q/K/V projections have real ANE placement evidence. Complete ANE-only prefill is not implemented. See [four-node evidence](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-12-02-four-node-qualification.md).
+The physical 48-layer runner has a raw-token CLI, shared prefill/decode cache wiring, coordinated abort, whole-run watchdog, checkpoint identity, live journal recovery, and cross-rank resource reports. The persistent four-rank OpenAI service is qualified, and real GPU MTP K=1 preserves the fixed target sequence; useful warm-context acceptance remains unmeasured. Metal Fast Resource Loading streams expert slices through `MTLIOCommandQueue`. Fourteen linear stages have zero-mismatch ANE evidence, with artifact-index loading and a fail-closed backend hook implemented. HC-down uses the owner-approved Metal exemption; shared-expert DOWN and nonlinear/state graphs remain open. Production prefill integration is not complete. See [four-node evidence](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-12-02-four-node-qualification.md).
 
 ## V3 empirical basis and projections (2026-11-29)
 
 - **Zero-SSD compute + network ceiling:** **`~48.8 ms/token` (`~20.5 tok/s`)** (`~32 ms` loaded Metal GPU + `~16.8 ms` loaded uniform `10 KiB` BI 2-hop ring), leaving `~51.2 ms/token` for exposed SSD under the 100 ms/token gate.
 - **V3 Phase A (demand-only LRU, `1.44 GiB/node` = 2,240 global experts, `41.5 GiB` disk):** **`~120–123 ms/token` (`~8.1–8.3 tok/s`)** before any prefetch or MTP.
-- **V3 Phase B (+ ~35% predictive slice prefetch):** **`~96 ms/token` (`10.4 tok/s`) projected**, not measured. BF16 and Q4 MTP artifacts and real K=1 execution exist, but 0% acceptance supplies no multiplier; predictive prefetch is disabled after measured contention.
+- **V3 Phase B (+ ~35% predictive slice prefetch):** **`~96 ms/token` (`10.4 tok/s`) projected**, not measured. BF16 and Q4 MTP artifacts and real K=1 execution exist, but no useful fixed-decode acceptance has been demonstrated; predictive prefetch is disabled after measured contention.
 
 ## Historical references
 
