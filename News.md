@@ -7,7 +7,12 @@ What has closed, what it cost and what it taught — **newest first**. The
 because a claim without its evidence is folklore, and because most of what this
 project has learned came from something going wrong.
 
-## 2026-12-04 (latest) — ANE HC/router prefill substitution qualified
+## 2026-12-04 (latest) — shared-expert gate/up ANE substitution qualified
+
+- `5fd0e6d5` integrates prefill-only shared-expert gate/up partitions. The independent node1 test compares two tokens and all 2,560 outputs per token within the unchanged FP16 tolerance, verifies the inactive Metal path, and proves empty-registry fail-closed behavior.
+- Shared DOWN and nonlinears remain on Metal; DOWN is still unqualified and no new exemption is granted. Evidence: `benchmark/results/2026-12-04/ane-shared-gate-up.json`.
+
+## 2026-12-04 — ANE HC/router prefill substitution qualified
 
 - `fcbb8ac0` adds prefill-only HC-MLP-up/router interception. Registry-present/inactive execution is bit-identical to Metal; ANE-enabled outputs pass the unchanged FP16 tolerance. Decode and MTP do not enable ANE.
 - All four rebuilt packages load **15/15 artifacts**. Layer-0 and layer-3 residual routers each pass 0/4,096 mismatches with ANE-only placement. The policy-compliant RuntimeTests selection passes **268/268**, including nine backend and five ANE engine regressions. Evidence: `benchmark/results/2026-12-04/ane-hotpath-integration.json` and `ane-registry-load-15.json`.
