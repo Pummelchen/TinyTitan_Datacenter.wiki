@@ -239,6 +239,7 @@ Every task ID retains its specification in the [V3 coding blueprint](https://git
 | Area | Current evidence | Next discriminator |
 | --- | --- | --- |
 | Fixed K=0 baseline | **2.392 warmup-excluded tok/s**, 47/47 steps, 4,070 MiB/node, zero swap (`a65d519f`) | Use this complete-window ledger for paired A/B; the 2.789/2.244 figures are not the current baseline |
+| Cache reservation | Undo log replaces full-cache COW snapshots; unique IDs + generation/LIFO guards; 29 focused tests and lifecycle review pass | Run paired output-invariant A/B against `80b84f56`; retain only reproducible zero-swap wins |
 | MTP Q4 storage | Q4/BF16 produce identical draft tokens; 26.3 ms/draft | Do not investigate Q4 first; compare BF16 forward conventions with TT |
 | MTP acceptance / acceleration | **Matched sweep complete; K=0 fastest** | 2,240 slots: K=0 2.273/2.386 tok/s; K=1 1.083 (20/42); K=2 1.055 (23/79); K=3 0.912 (23/118). Exact outputs, complete windows, zero swap. No speculative-K acceleration; next lever is cache/verification overhead, not deeper drafts |
 | GPU | 128.8 ms/tok in qualified K=0 run | Remaining CB synchronization and host marshaling |
