@@ -7,7 +7,11 @@ What has closed, what it cost and what it taught — **newest first**. The
 because a claim without its evidence is folklore, and because most of what this
 project has learned came from something going wrong.
 
-## 2026-12-03 (latest) — matched MTP sweep: K=0 wins; cache undo-log candidate qualified for A/B
+## 2026-12-03 (latest) — cache undo-log candidate rejected by paired A/B
+
+- Interleaved K=0 A/B at 2,240 slots gives old **2.294 / 2.414 / 2.393 tok/s** and new **2.398 / 2.259 tok/s**. The first pair favors new (+1.86%), the second favors old (−6.02%); means are 2.367 old versus 2.328 new. There is no reproducible win, so the candidate is reverted despite 29 passing focused tests and clean lifecycle review. Evidence: `cache-ab-r2-summary.json` and all 20 arm reports.
+
+## 2026-12-03 (earlier) — matched MTP sweep: K=0 wins; cache undo-log candidate qualified for A/B
 
 - The 2,240-slot interleaved sweep measures K=0 at **2.273/2.386 tok/s**, K=1 at **1.083** (20/42 accepted), K=2 at **1.055** (23/79), and K=3 at **0.912** (23/118). Every arm preserves identical 64-token outputs, completes the 47-step window, and uses zero swap. K=0 remains fastest; no speculative-K speedup exists.
 - The new cache-reservation undo log removes full-cache COW snapshots while preserving exact rollback state. Unique reservation IDs, an active LIFO stack, and generation checks reject stale/interleaved/out-of-order use. All **29 focused cache/executor/runner tests** pass on node2, and independent lifecycle review is clean. Physical A/B is the remaining performance gate.
