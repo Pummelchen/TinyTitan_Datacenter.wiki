@@ -16,13 +16,13 @@ Read [current status](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/ma
 | M4 — Phase A Runtime | Qualified K=0 execution, zero swap, checkpoint/resume; 2.789 tok/s / 3,391 MiB is a pre-fix ledger | **100%** |
 | M5-1 — CLI & OpenAI service | Unified commands, telemetry, persistent four-rank HTTP/SSE, live failure/recovery | **100% — service scope qualified** |
 | M5-2 — Predictive prefetch | Implemented, but disabled after measured contention | **60% — not part of current performance claim** |
-| M5-3 — MTP & final qualification | Warm K=1 accepts 20/42 (47.6%) with exact output; its 1,536-slot throughput is not directly comparable to 2,240-slot K=0 | **70% — matched-cache sweep and final gate remain** |
+| M5-3 — MTP & final qualification | Matched 2,240-slot K=0 is fastest (2.273/2.386) versus K=1 1.083, K=2 1.055, K=3 0.912; all outputs exact and zero-swap | **70% — useful acceleration and final gate remain** |
 | M5-4 — ANE prefill integration | 14 qualified linear stages, HC-down Metal exemption, shared-DOWN/nonlinear/integration gates | **50% — integration and 32K gates remain** |
 | M6 — Post-release | LAN control plane, eight-node study, vision-input investigation | **0% — planned** |
 
 ## M5 execution order
 
-1. **Run a matched-cache K=0/K=1/K=2/K=3 sweep.** Warm K=1 accepts 20/42 (47.6%) with exact output, but its 1.894 tok/s used 1,536 slots versus K=0's 2,240. Compare every arm at 2,240 slots before evaluating deeper drafts or overhead A/Bs; keep the resolved reduced-sidecar pre-FC investigation closed.
+1. **Benchmark cache and verification overhead by paired A/B.** The matched 2,240-slot sweep is complete: K=0 is fastest at 2.273/2.386 tok/s versus K=1 1.083, K=2 1.055, and K=3 0.912. Keep only reproducible output-invariant wins; keep the resolved reduced-sidecar pre-FC investigation closed.
 2. **Optimize by paired A/B.** Reduce measured GPU, NVMe, ring, and host overheads only through reproducible, output-invariant, zero-swap wins. The transient source-loss START failure is root-caused and physically recovered (`2845feb2`).
 3. **Complete M5-4 integration.** Resolve shared-expert DOWN, qualify nonlinear/state graphs, intercept the hot paths through the fail-closed registry, and pass distributed 32K gates. HC-down alone uses the owner-approved Metal exemption.
 4. **Qualify the release.** Rebuild/attest current `main`, run the policy-compliant integrated suite, then demonstrate sustained **≥20.0 tok/s at 32K** with verified correctness, zero swap, and ≤5,120 MiB/node in the same configuration.

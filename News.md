@@ -7,7 +7,12 @@ What has closed, what it cost and what it taught — **newest first**. The
 because a claim without its evidence is folklore, and because most of what this
 project has learned came from something going wrong.
 
-## 2026-12-03 (latest) — transient source-address loss is fixed and physically recovered
+## 2026-12-03 (latest) — matched MTP sweep: K=0 wins; cache undo-log candidate qualified for A/B
+
+- The 2,240-slot interleaved sweep measures K=0 at **2.273/2.386 tok/s**, K=1 at **1.083** (20/42 accepted), K=2 at **1.055** (23/79), and K=3 at **0.912** (23/118). Every arm preserves identical 64-token outputs, completes the 47-step window, and uses zero swap. K=0 remains fastest; no speculative-K speedup exists.
+- The new cache-reservation undo log removes full-cache COW snapshots while preserving exact rollback state. Unique reservation IDs, an active LIFO stack, and generation checks reject stale/interleaved/out-of-order use. All **29 focused cache/executor/runner tests** pass on node2, and independent lifecycle review is clean. Physical A/B is the remaining performance gate.
+
+## 2026-12-03 (earlier) — transient source-address loss is fixed and physically recovered
 
 - Root cause: reproduced fatal 88-byte START sends coincided with the bound source address disappearing from `getifaddrs` (`present=0`). DONE errors were recoverable, and one-second interface monitoring missed the sub-second absence.
 - `2845feb2` retries only `EADDRNOTAVAIL` using the existing condition variable, releasing the channel mutex and rechecking close/deadline before every send. Other errno mappings and successful-send behavior are unchanged. All **29 behavioral TB4Net tests** pass; independent re-review found no remaining Critical/Important issues.
