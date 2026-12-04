@@ -7,6 +7,11 @@ What has closed, what it cost and what it taught — **newest first**. The
 because a claim without its evidence is folklore, and because most of what this
 project has learned came from something going wrong.
 
+## 2026-12-04 — consolidated 20 tok/s hunt published
+
+- Full campaign record: **2.427 → 3.433 tok/s (+41.5%)** from raw-L2 transport, START+DATA pipelining, and cache 2,240→2,880, with exact output and zero swap. Every rejected lever is documented with its measurement: ring wakeups/QoS/shared events, split expert I/O, NVMe batching, 1.080× compression, QSA parallelism/CB merge (3.259), HC SiLU fusion (3.369), frequency cache, 3,200 slots, and MTP (1.395, dropped).
+- Per-layer budget shows expert I/O 1.546 ms and two rings ~1.60 ms against 1.042 ms at 20 tok/s and 2.083 ms at 10 tok/s; the routing dependency prevents I/O/ring overlap. Remaining routes are model/quantization, RAM, or a new architecture. See [20 tok/s hunt](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-12-04-20tok-hunt.md).
+
 ## 2026-12-04 — QSA CB merge rejected; expert-I/O floor measured
 
 - A parity-neutral QSA merge (GPU index half-copies + block pooling, async pre-attention commit, no host wait) produced the exact 64-token output but measured **3.259 vs 3.433 tok/s**; the added GPU dispatches cost more than the removed wait. Reverted.
