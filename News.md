@@ -7,6 +7,13 @@ What has closed, what it cost and what it taught — **newest first**. The
 because a claim without its evidence is folklore, and because most of what this
 project has learned came from something going wrong.
 
+## 2026-12-04 — decode cost model: ≥20 tok/s is infeasible on 4×M2 8 GB
+
+- **The 20 tok/s gate is measured infeasible and is now blocked on an owner decision.** Decode-only telemetry (ledger reset after prefill; opt-in Metal GPU timestamps) attributes the 2.427 tok/s baseline at **420.7 ms/token**: command-buffer wall 165.8 ms (GPU 98.2, host/launch 67.5) over 156.5 waits/token, expert NVMe 84.1 ms, 96 ring all-reduces 82.7 ms (measured 0.862 ms p50), other 88.1 ms (`0cbb325d`).
+- **The ring alone exceeds the whole budget.** 20 tok/s allows 50 ms/token; 96 × 0.862 ms = 82.7 ms caps decode at 12.09 tok/s even with zero compute, I/O, and host cost. GPU (98.2 ms) and demand-only expert NVMe (84.1 ms) each independently exceed 50 ms. Reaching the target needs a different partitioning/transport, more capable hardware, resident experts, or a revised target — not kernel micro-optimization.
+- **Predictive prefetch was re-tested and rejected**: same-binary depth 0 vs 6 was slower in both pairs (mean −0.1076 tok/s); 17,484 predictions produced **0 scheduled reads** because predicted routes are already resident while the misses are unpredicted. Demand-only remains qualified.
+- **Telemetry corrected**: the ledger had never been reset after prefill, so "last layer" GPU/NVMe figures included the 256 single-token prefill passes. Decode telemetry is now decode-only, and `TTDD_GPU_PROFILE=1` reports per-operation command-buffer counts, wall time, and real GPU time. The final code state re-attests the frozen 5/5 reference gate. Full arithmetic: [decode cost model](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-12-04-decode-cost-model.md).
+
 ## 2026-12-04 (later) — hardened transport binary deployed; GDN-only attention hybrid; routed-ANE verdict; cache capacity rejected
 
 - The deployed node executable is now **`b6c8f12b…`** (receipt commit `404faa53`): it includes the `2845feb2`/`80b84f56` transport hardening that the previous `9676ca14` deployment predated; it passed the frozen 5/5 reference gate (`gate-404faa53`) before any measurement (`3c276a43`).

@@ -1,6 +1,6 @@
 # TTDD Plan V3 — Milestone & Task Tracker
 
-- **Current source:** `main` [`c3e4d743`](https://github.com/Pummelchen/TinyTitan_Datacenter/commit/c3e4d743) (hardened-binary cache A/B verdict — 3,200 slots rejected; GDN-only attention hybrid `9fccc0f5`, routed-ANE sizing note `cfcbc40e`, MTP K=1 overhead decomposition `4cf0aa42`). See the [ANE integration plan](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-12-03-ane-integration-plan.md) and [handover doc](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-12-03-handover-prompt.md).
+- **Current source:** `main` [`0cbb325d`](https://github.com/Pummelchen/TinyTitan_Datacenter/commit/0cbb325d) (decode cost model and 20 tok/s feasibility verdict `0cbb325d`; hardened-binary cache A/B verdict `c3e4d743`; GDN-only attention hybrid `9fccc0f5`). See [decode cost model](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-12-04-decode-cost-model.md). See the [ANE integration plan](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-12-03-ane-integration-plan.md) and [handover doc](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-12-03-handover-prompt.md).
 - **Deployed node executable:** `b6c8f12b4ef53a22bcc7bb6fec3dc763e9c7178ed5568d632f172e0d9cfecb74` (receipt commit `404faa53`) at `~/Downloads/TTDD/bin/ttdd` on `node1`–`node4`; passed the frozen 5/5 reference gate (`gate-404faa53`, chain log 2026-12-04 04:12Z). Includes the `2845feb2`/`80b84f56` transport hardening. Earlier builds retained as `bin/ttdd-9676`, `bin/ttdd-eba753fa`, `ttdd-e11ecfc1`.
 - **Authoritative details:** [current status](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-12-02-current-status.md).
 - **Historical changes:** [News](News).
@@ -43,11 +43,11 @@ Start at the first incomplete gate. Only explicitly authorized disjoint work may
 | **Done** | Run the policy-compliant current-main integrated suite | **100%** | 445 behavioral passes on `684a3401` and re-run green on `eba753fa`; CPU-reference classes excluded by policy |
 | **Done** | Localize and fix the third-token decode regression | **100%** | Root cause `c797802e` fused-router norm rounding; fixed in `eba753fa`; exact 5/5 EOS parity on all ranks, deterministic, zero swap |
 | **Done** | Re-measure the fixed K=0 warmup-window baseline | **100%** | `a65d519f`: 2.392 tok/s, 47/47 steps, 4,070 MiB/node, zero swap, identical 64-token outputs, no I/O errors; harness regression test and four reports published (`558a2b5e`) |
-| **1** | Reduce GPU/NVMe/ring/host overhead and overlap Metal I/O | **70%** | Paired release A/B, invariant outputs, lower sustained K=0 time without resource regressions |
+| **1** | Reduce GPU/NVMe/ring/host overhead and overlap Metal I/O | **70%** | Decode-only cost model complete: 420.7 ms/token = CB wall 165.8 (GPU 98.2, host 67.5), expert NVMe 84.1, ring 82.7, other 88.1. Paired release A/B with invariant outputs still required for any change |
 | **2** | Establish useful MTP acceleration | **75%** | Matched 2,240-slot sweep is complete: K=0 2.273/2.386, K=1 1.083 (20/42), K=2 1.055 (23/79), K=3 0.912 (23/118), all exact/zero-swap. K=0 is fastest. Pre-FC attribution is closed; remaining: cache/verification overhead A/Bs and reproducible output-invariant speedup |
 | **Done** | Localize intermittent distributed `ioFailed(49)` | **100%** | Root-caused to sub-second bound-source loss (`present=0`) on fatal START. `2845feb2` retry passes 29 behavioral tests and four physical runs; run 4 naturally exercised START errno 49 and completed exact output with zero swap |
 | **3** | Generate/deploy/integrate all required ANE prefill partitions | **85%** | Four-rank pipeline loads 15/15; owner approved all narrow Metal exemptions on 2026-12-04. GDN attention hybrid is integrated (`9fccc0f5`); remaining hybrid/composed hot paths: routed gate/up interception, shared composed path, then 32K gates. No CPU compute, tolerance changes, or blanket fallback is permitted |
-| **4** | Final release qualification | **0%** | Fresh current-main build/receipt/full suite and sustained 32K ≥20 tok/s with zero swap and ≤5,120 MiB/node; fixed K=0 baseline is complete, final 32K measurement remains |
+| **4** | Final release qualification | **0% — speed target blocked** | Fresh current-main build/receipt/full suite with zero swap and ≤5,120 MiB/node remains. **≥20 tok/s is measured infeasible on 4×M2 8 GB**: 96 collectives × 0.862 ms = 82.7 ms against a 50 ms/token budget, and GPU 98.2 ms / expert NVMe 84.1 ms each exceed it. Owner decision required (architecture, transport/partitioning, hardware, or revised target) |
 | **5** | Owner-managed MacBook model cleanup | **100% — scheduled** | Owner removes local model copies after the ≥20 tok/s result; no agent deletion |
 | **6** | Post-release M6 work | **0%** | LAN control-plane, 8-node study, and vision-input investigation after release |
 
@@ -60,7 +60,7 @@ Start at the first incomplete gate. Only explicitly authorized disjoint work may
 | **M2 — Metal Kernels & Reference** | Twelve operators, reference parity, KV8 | **100%** | Done |
 | **M3 — Source & V3 Packer** | Source receipt, packing, distribution, functional execution | **100%** | Done; local cleanup owner-managed |
 | **M4 — Four-Node Phase A Runtime** | Cache/NVMe/state, layer/full runner, checkpoint/resume | **100%** | Done under Phase A gates |
-| **M5 — CLI, Service, ANE, MTP & Release** | OpenAI endpoint, prefetch, MTP, ANE prefill, final 32K gate | **75%** | OpenAI service qualified; placement decisions approved; hybrid/MTP/final gates remain |
+| **M5 — CLI, Service, ANE, MTP & Release** | OpenAI endpoint, prefetch, MTP, ANE prefill, final 32K gate | **75%** | OpenAI service qualified; placement decisions approved; prefetch investigated and rejected; decode cost model proves the ≥20 tok/s target infeasible on this configuration, so the release gate is blocked on an owner decision |
 | **M6 — Post-Release & Scaling** | LAN offload, 8-node study, vision input | **0%** | Planned |
 
 ## Task List
@@ -166,7 +166,7 @@ Every task ID retains its specification in the [V3 coding blueprint](https://git
 | ID | Task | Progress | Status / remaining gate |
 | --- | --- | ---: | --- |
 | **M5-1** | Unified CLI, deployment, ledgers, OpenAI endpoint | **100% for service scope** | 41 focused tests and live four-rank completion/failure/recovery pass; final current-main release build remains under M5-3.g |
-| **M5-2** | Predictive SSD prefetch | **60%** | Prefetch exists but is disabled in the current profile after measured contention |
+| **M5-2** | Predictive SSD prefetch | **100% — investigated, rejected** | Same-binary A/B: depth 6 slower in both pairs (mean −0.1076 tok/s). 17,484 predictions produced **0 scheduled reads** because predicted routes are already resident and misses are unpredicted. Demand-only stays |
 | **M5-3** | MTP execution and final ≥20 tok/s qualification | **70%** | Matched 2,240-slot sweep complete: K=0 2.273/2.386, K=1 1.083 (20/42), K=2 1.055 (23/79), K=3 0.912 (23/118), exact output and zero swap. K=0 is fastest; useful acceleration and final gate remain |
 | **M5-4** | Distributed prefill with exact owner-approved Metal exemptions | **85%** | Four-rank pipeline loads 15/15; all narrow placement decisions approved. Hybrid hot-path correctness, composed GDN/QSA/shared/routed integration, and 32K gates remain open |
 
@@ -191,8 +191,8 @@ Every task ID retains its specification in the [V3 coding blueprint](https://git
 | --- | ---: | --- |
 | M5-2.a — Predictive prefetch core | **100%** | Synthetic contracts pass |
 | M5-2.b — Runner/NVMe wiring | **100%** | Shared production cache wiring exists |
-| M5-2.c — Output invariance/memory qualification | **0% for enabled prefetch** | Current profile disables prefetch; qualify before re-enabling |
-| M5-2.d — Paired loaded performance | **50%** | Earlier 41% stall reduction conflicts with later contention; retain only reproducible end-to-end wins |
+| M5-2.c — Output invariance/memory qualification | **100% — not adopted** | Enabled-prefetch arm preserved exact 64-token output and zero swap; disqualifying factor is speed, not correctness |
+| M5-2.d — Paired loaded performance | **100% — rejected** | Both same-binary pairs slower (−0.1486, −0.0666 tok/s); expert load unchanged because 0 of 17,484 predictions were misses |
 
 #### M5-3 — MTP and final qualification
 
@@ -204,7 +204,7 @@ Every task ID retains its specification in the [V3 coding blueprint](https://git
 | M5-3.d — Four-node overlay verification | **100%** | BF16 and Q4 artifacts deployed |
 | M5-3.e — Real K=1 draft/acceptance correctness | **70%** | Warm K=1 acceptance is 20/42 with exact K=0 output and zero swap; useful acceleration is not shown |
 | M5-3.f — K=2–3 lossless acceptance | **40%** | Matched runs preserve exact output with zero swap: K=2 23/79 and K=3 23/118 accepted; both are slower than K=0, so useful acceleration and longer qualification remain open |
-| M5-3.g — Sustained ≥20 tok/s release qualification | **0%** | 32K correctness, ≤5,120 MiB/node, zero swap, and ≥20 tok/s in one configuration |
+| M5-3.g — Sustained ≥20 tok/s release qualification | **Blocked — infeasible on this configuration** | Measured ring floor 82.7 ms/token (99 collectives at 0.862 ms), GPU 98.2 ms, expert NVMe 84.1 ms against a 50 ms/token budget. Requires owner decision on architecture/transport/hardware or a revised target ([cost model](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-12-04-decode-cost-model.md)); 32K correctness, ≤5,120 MiB/node, and zero swap remain separately measurable |
 
 #### M5-4 — Required ANE-only prefill
 
@@ -244,6 +244,8 @@ Every task ID retains its specification in the [V3 coding blueprint](https://git
 | Area | Current evidence | Next discriminator |
 | --- | --- | --- |
 | Fixed K=0 baseline | **2.392 warmup-excluded tok/s**, 47/47 steps, 4,070 MiB/node, zero swap (`a65d519f`) | Use this complete-window ledger for paired A/B; the 2.789/2.244 figures are not the current baseline |
+| Decode cost model | **20 tok/s infeasible on 4×M2 8 GB** | 2.427 tok/s = 420.7 ms/token: CB wall 165.8 (GPU 98.2, host 67.5, 156.5 waits), expert NVMe 84.1, ring 82.7 (0.862 ms × 96), other 88.1. Ring alone caps at 12.09 tok/s; GPU and NVMe each exceed the 50 ms budget. Owner decision required (`0cbb325d`) |
+| GPU kernel headroom | Pure GEMV math ~18–20 ms/token at 67–90 GiB/s; measured GPU 98.2 ms | Gap is dispatch/round-trip and non-GEMV kernels (QSA score 30.2, GDN 28.6). Dispatch merging helps but cannot close 8× |
 | Cache reservation | **Rejected and reverted** | Correctness qualified (29 focused tests + lifecycle review), but A/B direction reverses: old 2.294/2.414/2.393 versus new 2.398/2.259 tok/s; paired deltas +1.86% / −6.02%. No performance credit (`cache-ab-r2-summary.json`) |
 | Cache capacity (2,240 vs 3,200 slots) | **Rejected — keep 2,240** | Complete 7-run A/B on attested `b6c8f12b` (receipt `404faa53`): B−A deltas −0.0424, −0.2287, −0.2003 tok/s (mean −0.1571) all beyond the 0.1421 fresh span. B cuts `experts.load` 2.26–2.90 s but adds 765 MiB/node and never improves throughput; exact output, 47/47 steps, zero swap in every run (`cache-capacity-ab-b6c8-1796356876-report.md`) |
 | MTP Q4 storage | Q4/BF16 produce identical draft tokens; 26.3 ms/draft | Do not investigate Q4 first; compare BF16 forward conventions with TT |
