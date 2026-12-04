@@ -7,6 +7,12 @@ What has closed, what it cost and what it taught — **newest first**. The
 because a claim without its evidence is folklore, and because most of what this
 project has learned came from something going wrong.
 
+## 2026-12-04 — expert-I/O floor measured: 72.9% hits, 74 ms, compression insufficient
+
+- Exact decode telemetry at 2,880 slots: **22,034 cache hits / 8,206 misses (72.9%)**, ~89 MB/node/token, 74 ms `experts.load`. Per-rank skew is only **0.6%**, so the straggler is not cache/SSD imbalance.
+- Fitting 50 ms of I/O needs ~82% hits (≤59.5 MB/token), beyond the 4.58 GB cache under the 5.12 GB cap. The real Q4 expert payload compresses only **1.080×** (zstd-19) or **1.003×** (lz4), so a lossless lower-byte store cannot close the gap. Stronger quantization changes parity and requires an owner quality decision.
+- Conclusion: with 8 GB nodes and exact Q4 parity, the serial expert-I/O floor alone precludes 10 tok/s; 20 tok/s is further out. The remaining routes are a model/working-set decision or nodes with more RAM.
+
 ## 2026-12-04 — ring/CB wakeup levers exhausted; per-layer floor quantified
 
 - Mutex spin (p50 843–917 µs), lock-free atomic spin (840–915 µs, p95 3.6 ms), and a shared-event CB wait (128.4 vs 147.2 µs, ~3 ms/token) were measured and all rejected.
