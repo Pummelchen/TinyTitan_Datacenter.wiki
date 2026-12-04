@@ -25,7 +25,7 @@ Read [current status](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/ma
 1. **Benchmark cache and verification overhead by paired A/B.** The matched 2,240-slot sweep is complete: K=0 is fastest at 2.273/2.386 tok/s versus K=1 1.083, K=2 1.055, and K=3 0.912. Keep only reproducible output-invariant wins; keep the resolved reduced-sidecar pre-FC investigation closed.
 2. **Optimize by paired A/B.** Reduce measured GPU, NVMe, ring, and host overheads only through reproducible, output-invariant, zero-swap wins. The transient source-loss START failure is root-caused and physically recovered (`2845feb2`).
 3. **Complete M5-4 integration.** Implement the approved hybrid placements through the fail-closed registry and pass composed/discrete correctness followed by distributed 32K gates. All narrow Metal exemptions are approved; no CPU compute, tolerance changes, blanket fallback, or decode/MTP ANE is permitted.
-4. **Pipelined raw L2 is shipped and deployed** (`fc9d218c`, 3.190 tok/s). Next: cut GPU/host dispatch (165.8 ms) and amortize expert I/O (84.1 ms); the L2 collective is already ~0.44 ms. Re-measure the ≥20 tok/s gate after those changes, and qualify 32K correctness with zero swap and ≤5,120 MiB/node separately.
+4. **Pipelined raw L2 is shipped and deployed** (`fc9d218c`, 3.190 tok/s). The QSA split attributes 23.0 ms/token to sparse attention; indexer-score parallelism gave no gain and a two-pass sparse rewrite failed token parity, so the next attempt must be a bit-exact sparse-attention change validated by the 64-token ledger. Then cut GPU/host dispatch (165.8 ms) and amortize expert I/O (84.1 ms); the L2 collective is already ~0.44 ms. Qualify 32K correctness with zero swap and ≤5,120 MiB/node separately.
 
 ## Performance honesty
 

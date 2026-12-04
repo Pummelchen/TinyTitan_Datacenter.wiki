@@ -7,6 +7,13 @@ What has closed, what it cost and what it taught — **newest first**. The
 because a claim without its evidence is folklore, and because most of what this
 project has learned came from something going wrong.
 
+## 2026-12-04 — QSA attribution: sparse attention is the hotspot; two kernel rewrites rejected
+
+- **The 30.2 ms QSA phase was misattributed.** An opt-in split (`TTDD_GPU_PROFILE_SPLIT=1`, default off) measured, per token: **sparse attention 23.0 ms**, pooled score 7.2 ms, out projection 3.1 ms, select 0.1 ms (`9330e9da`).
+- **Parallel indexer score: no gain.** A 128-thread threadgroup per pooled block with exact reduction order passed the 5/5 gate but measured 2.97 tok/s versus 3.190 and kept QSA GPU time near 29 ms. Reverted.
+- **Two-pass sparse attention: parity failure.** Parallel per-key dots plus the exact online-softmax recurrence reached 5.0–5.7 tok/s and passed the 12-token gate, but the 64-token ledger diverged at token 2 (`[5513, 12, 4394, …]` instead of `[5513, 6, 220, …]`). FP32 reassociation changes the trajectory; reverted. The 5-token gate is not sufficient for kernel changes.
+- **State unchanged:** production remains `fc9d218c` (receipt `fe45bca1`) at 3.190 tok/s, exact output, zero swap. Nodes were shut down gracefully after the runs; the raw split JSONs are on the nodes (`benchmark-results/qsa-split2-rank*.json`) and should be copied back when they return.
+
 ## 2026-12-04 — pipelined L2 ring deployed; 3.190 tok/s
 
 - **Pipelined L2 control path** (`fe45bca1`): START and DATA are sent immediately; the sender waits only for the integrity DONE. A peer that is still loading is handled by deadline-bounded START retry with one DATA replay. The 10 KiB all-reduce fell from **0.766 ms to ~0.44 ms p50** (zero errors/retransmits), and a dropped-DATA test was recovered by FEC.
