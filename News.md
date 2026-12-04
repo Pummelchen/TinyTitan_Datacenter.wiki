@@ -7,6 +7,10 @@ What has closed, what it cost and what it taught — **newest first**. The
 because a claim without its evidence is folklore, and because most of what this
 project has learned came from something going wrong.
 
+## 2026-12-04 — QSA CB merge rejected; expert-I/O floor measured
+
+- A parity-neutral QSA merge (GPU index half-copies + block pooling, async pre-attention commit, no host wait) produced the exact 64-token output but measured **3.259 vs 3.433 tok/s**; the added GPU dispatches cost more than the removed wait. Reverted.
+
 ## 2026-12-04 — expert-I/O floor measured: 72.9% hits, 74 ms, compression insufficient
 
 - Exact decode telemetry at 2,880 slots: **22,034 cache hits / 8,206 misses (72.9%)**, ~89 MB/node/token, 74 ms `experts.load`. Per-rank skew is only **0.6%**, so the straggler is not cache/SSD imbalance.
