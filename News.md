@@ -9,7 +9,7 @@ project has learned came from something going wrong.
 
 ## 2026-12-04 (latest) — cache analyzer hardened against false wins
 
-- `b21a59cb` requires frozen tokens, exact measurement identity, repeated-arm digest consistency, corroborated binary preflights, justified retries with all four rank logs, fresh A/B noise bounds, and improving expert load in every pair. The expanded suite passes **33/33** tests; the valid four-run prefix has zero unexpected validation errors.
+- `b21a59cb` requires frozen tokens, exact measurement identity, repeated-arm digest consistency, corroborated binary preflights, justified retries with all four rank logs, fresh A/B noise bounds, and improving expert load in every pair. `8363a11b` adds controlled rejection for `ranks:null`. The expanded suite passes **34/34** tests; the valid four-run prefix has zero unexpected validation errors.
 - This is validation tooling, not a cache verdict. The corrected retry2 launcher also fixes process-name detection for `ttdd-6d2c786a`.
 
 ## 2026-12-04 — routed gate/up qualified; DOWN and SiLU stay blocked
