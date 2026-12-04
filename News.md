@@ -7,13 +7,13 @@ What has closed, what it cost and what it taught — **newest first**. The
 because a claim without its evidence is folklore, and because most of what this
 project has learned came from something going wrong.
 
-## 2026-12-04 (later) — hardened transport binary deployed; GDN-only attention hybrid; routed-ANE sizing verdict
+## 2026-12-04 (later) — hardened transport binary deployed; GDN-only attention hybrid; routed-ANE verdict; cache capacity rejected
 
 - The deployed node executable is now **`b6c8f12b…`** (receipt commit `404faa53`): it includes the `2845feb2`/`80b84f56` transport hardening that the previous `9676ca14` deployment predated; it passed the frozen 5/5 reference gate (`gate-404faa53`) before any measurement (`3c276a43`).
 - **GDN-only attention hybrid landed (`9fccc0f5`)**: the owner-qualified ANE `hcAttnUp` composes inside the GDN HC block (Metal norm/down/SiLU-scale + ANE up + Metal read-mix), fail-closed before any state mutation, green on node4 (rank 3) and node1 (rank 0). The same composition in QSA drifted scores past the frozen `.qsaScore` tolerance (selections exact), so QSA keeps full-Metal HC by owner decision — documented as composed-negative evidence, no tolerance change (`ane-attention-hybrid.json`).
 - **Routed-expert ANE gate/up interception is documented as not viable** (`cfcbc40e`): dynamic top-4-of-8 selection needs per-(layer, expert) graphs (≈768 MB/rank of artifacts, disk-feasible) but E5RT arena residency (sister-TT evidence: ~1 GB/model, 6.7–37.5 s loads) makes per-layer swaps a likely net loss. The owner-approved Metal Q4 routed path stays.
 - **MTP K=1 verify overhead decomposed** (`4cf0aa42`): ~1500 ms/step wall vs ~451 ms K=0 despite only ~31% more GPU work — ≈1 s/step of unattributed non-GPU overhead (ring wait/host marshalling/snapshot-rollback) is the primary useful-acceleration target; `TTDD_RING_TRACE=1` instrumented run is the next discriminator and its runner is staged.
-- **Cache-capacity A/B rerunning on the hardened binary** (`cache-capacity-ab-b6c8-1796356876`): prior 9676ca14 attempt lost runs 5-7 to transport faults the old binary predates. Runs 1-2 validated (A 2.334, B 2.292 tok/s; B cuts `experts.load` ~3.2 s but costs +765 MiB/node); runs 3-7 launch automatically; verdict gate unchanged (all deltas positive, mean > max(0.119414, fresh spans), experts.load improving every pair).
+- **Cache-capacity A/B concluded on the hardened binary** (`cache-capacity-ab-b6c8-1796356876`): the complete seven-run set **rejects 3,200 slots**. B−A decode deltas are −0.0424, −0.2287, and −0.2003 tok/s (mean −0.1571 against a 0.1421 tok/s fresh span). B cuts `experts.load` by 2.26–2.90 s in every pair but never buys throughput and adds 765 MiB/node. Every run has exact frozen output, 47/47 steps, and zero swap, so the decision is clean. 2,240 slots stays; the `experts.load` reduction receives no performance credit. Evidence: `cache-capacity-ab-b6c8-1796356876-report.md` / `-summary.json`. The prior `9676ca14` attempt remains incomplete history.
 
 ## 2026-12-04 — GDN-only attention hybrid integrated; QSA composition rejected on frozen score tolerance
 
