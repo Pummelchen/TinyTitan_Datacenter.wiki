@@ -7,7 +7,12 @@ What has closed, what it cost and what it taught — **newest first**. The
 because a claim without its evidence is folklore, and because most of what this
 project has learned came from something going wrong.
 
-## 2026-12-04 (latest) — GDN A/B strict loading passes on every rank
+## 2026-12-04 (latest) — routed gate/up qualified; DOWN and SiLU stay blocked
+
+- `4609e6ff` adds real Q4 routed-expert export/qualification. Gate and UP each pass **0/1,536 mismatches** with deterministic repeated/padded-partial outputs and ANE-only `ios16.linear`. Routed DOWN fails strict placement on CPU and has no numerical qualification.
+- The production-shape `[128,320]` HC SiLU-scale probe also fails strict placement at `ios16.mul` on CPU. Owner decisions are limited to routed DOWN and SiLU-scale; gate/up receive no unnecessary exemption. Evidence: `ane-routed-q4.json` and `ane-silu-scale.json`.
+
+## 2026-12-04 — GDN A/B strict loading passes on every rank
 
 - `08a6c253` registers `gdnInProjA/B` and proves strict `ANEPrefillArtifactIndex` loading of 2/2 partitions on every node with exact batch/input/output descriptors and ANE-only `ios16.linear` placement. The pre-registration RED was the expected unmapped-stage error.
 - This is runtime-load validation only. All-rank numerical qualification, composed GDN, and hot-path integration remain open. Evidence: `benchmark/results/2026-12-04/ane-gdn-aux-loader.json`.
