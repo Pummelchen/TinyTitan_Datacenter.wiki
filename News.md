@@ -7,7 +7,12 @@ What has closed, what it cost and what it taught — **newest first**. The
 because a claim without its evidence is folklore, and because most of what this
 project has learned came from something going wrong.
 
-## 2026-12-04 (latest) — GDN A/B direct numerical qualification reaches all ranks
+## 2026-12-04 (latest) — hardened binary matches the original baseline
+
+- `6ab32f81` records exact token-array and run-digest equality between retry2 run1 and the original 2,240-slot baseline on every rank. Both have complete 47-step windows, zero swap, and memory within the cap; the new binary’s slowest-window rate differs by only **−0.133%**.
+- This confirms decode behavior, not a cache-capacity verdict. The first two hardened A/B pairs still favor 2,240 slots.
+
+## 2026-12-04 — GDN A/B direct numerical qualification reaches all ranks
 
 - `69c8d63c` publishes zero-mismatch direct numerical results for `gdnInProjA/B` on every rank, with deterministic repeated and padded-partial outputs and ANE-only `ios16.linear`. Strict 2/2 registry loading also passes on every rank.
 - This closes only the direct numerical and artifact-loading scopes. Composed GDN, hot-path integration, and 32K gates remain open. Evidence: `ane-gdn-aux-all-ranks.json`.
