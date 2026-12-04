@@ -7,6 +7,13 @@ What has closed, what it cost and what it taught — **newest first**. The
 because a claim without its evidence is folklore, and because most of what this
 project has learned came from something going wrong.
 
+## 2026-12-04 — post-reboot revalidation; MTP K=1 on L2; 20 tok/s ceiling quantified
+
+- After the graceful node shutdown/reboot, the deployed pipelined-L2 release revalidates at **2.969 tok/s** (exact 64 tokens, 4,072 MiB/node, zero swap) versus 3.190 before the reboot — normal run variance, same binary `fc9d218c`.
+- **MTP K=1 on the pipelined L2 release: 1.395 tok/s** (20/42 accepted, exact 64 tokens, zero swap), still below K=0. MTP is not yet an acceleration.
+- **The 20 tok/s ceiling is expert I/O.** 20 tok/s = 50 ms/token. Even with a free host and GPU, the ~78–84 ms/token expert-NVMe floor at 1.62 GiB/s per node caps decode at ~11.9–12.8 tok/s. Fitting expert I/O in 50 ms needs the hit rate to rise from ~60% to ~76% or RAM-resident experts (not possible in 8 GB). The ring is capable (~55–77 tok/s) and is not the blocker; a model/hardware/architecture decision is required for ≥20 tok/s.
+- Recovered the QSA split-attribution JSONs into `benchmark/results/2026-12-04/qsa-split-attribution-rank*.json`.
+
 ## 2026-12-04 — QSA attribution: sparse attention is the hotspot; two kernel rewrites rejected
 
 - **The 30.2 ms QSA phase was misattributed.** An opt-in split (`TTDD_GPU_PROFILE_SPLIT=1`, default off) measured, per token: **sparse attention 23.0 ms**, pooled score 7.2 ms, out projection 3.1 ms, select 0.1 ms (`9330e9da`).
