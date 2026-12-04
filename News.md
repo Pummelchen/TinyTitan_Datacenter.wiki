@@ -9,7 +9,7 @@ project has learned came from something going wrong.
 
 ## 2026-12-04 (latest) — owner approves narrow hybrid prefill placement
 
-- The owner approved every recommended narrow Metal exemption: composed GDN QKV/Z/out, six QSA projections, QSA score/selection/state, shared/routed DOWN, grouped RMSNorm, HC SiLU-scale, SwiGLU, routing softmax, GDN recurrence, and PLE-row state. Qualified HC-up/router/shared/routed gate/up remain ANE; GDN A/B require composed gates.
+- `3525868e` records the owner’s approval of every recommended narrow Metal exemption: composed GDN QKV/Z/out, six QSA projections, QSA score/selection/state, shared/routed DOWN, grouped RMSNorm, HC SiLU-scale, SwiGLU, routing softmax, GDN recurrence, and PLE-row state. Qualified HC-up/router/shared/routed gate/up remain ANE; GDN A/B require composed gates.
 - CPU compute, tolerance changes, blanket fallback, and decode/MTP ANE remain forbidden. Composed correctness, hot-path integration, and 32K gates remain open. See `docs/redesign/2026-12-04-ane-placement-decisions.md`.
 - `b54d2a41` implements shared-DOWN’s exemption with 5/5 engine tests and the real shared gate/up integration passing; missing gate/up still fails closed.
 
