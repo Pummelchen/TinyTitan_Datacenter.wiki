@@ -7,7 +7,12 @@ What has closed, what it cost and what it taught — **newest first**. The
 because a claim without its evidence is folklore, and because most of what this
 project has learned came from something going wrong.
 
-## 2026-12-04 (latest) — cache analyzer hardened against false wins
+## 2026-12-04 (latest) — GDN A/B direct numerical qualification reaches all ranks
+
+- `69c8d63c` publishes zero-mismatch direct numerical results for `gdnInProjA/B` on every rank, with deterministic repeated and padded-partial outputs and ANE-only `ios16.linear`. Strict 2/2 registry loading also passes on every rank.
+- This closes only the direct numerical and artifact-loading scopes. Composed GDN, hot-path integration, and 32K gates remain open. Evidence: `ane-gdn-aux-all-ranks.json`.
+
+## 2026-12-04 — cache analyzer hardened against false wins
 
 - `b21a59cb` requires frozen tokens, exact measurement identity, repeated-arm digest consistency, corroborated binary preflights, justified retries with all four rank logs, fresh A/B noise bounds, and improving expert load in every pair. `8363a11b` adds controlled rejection for `ranks:null`. The expanded suite passes **34/34** tests; the valid four-run prefix has zero unexpected validation errors.
 - This is validation tooling, not a cache verdict. The corrected retry2 launcher also fixes process-name detection for `ttdd-6d2c786a`.
