@@ -7,7 +7,12 @@ What has closed, what it cost and what it taught — **newest first**. The
 because a claim without its evidence is folklore, and because most of what this
 project has learned came from something going wrong.
 
-## 2026-12-04 (latest) — GDN A/B direct qualification and ANE decision coverage
+## 2026-12-04 (latest) — GDN A/B strict loading passes on every rank
+
+- `08a6c253` registers `gdnInProjA/B` and proves strict `ANEPrefillArtifactIndex` loading of 2/2 partitions on every node with exact batch/input/output descriptors and ANE-only `ios16.linear` placement. The pre-registration RED was the expected unmapped-stage error.
+- This is runtime-load validation only. All-rank numerical qualification, composed GDN, and hot-path integration remain open. Evidence: `benchmark/results/2026-12-04/ane-gdn-aux-loader.json`.
+
+## 2026-12-04 — GDN A/B direct qualification and ANE decision coverage
 
 - `71b25820` adds standalone export/qualification and four-rank packaging for `gdnInProjA/B`. Each passes **0/96 mismatches** on node2/rank1 with ANE-only `ios16.linear` and deterministic repeated/partial outputs. All-rank packages are schema/hash-validated only; runtime loading and composed GDN are not qualified.
 - The new owner-decision sheet records exact remaining choices for composed GDN/QSA, shared and routed experts, RMSNorm, SiLU-scale, SwiGLU, softmax, and state graphs. No new exemption is granted.
