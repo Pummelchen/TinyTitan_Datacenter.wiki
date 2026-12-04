@@ -7,6 +7,12 @@ What has closed, what it cost and what it taught — **newest first**. The
 because a claim without its evidence is folklore, and because most of what this
 project has learned came from something going wrong.
 
+## 2026-12-04 — capability inventory: every measured term exceeds the 20 tok/s budget
+
+- Full per-node/cluster inventory published: SoC bandwidth 100 GB/s/node (75.5 GiB/s RAM copy, 86.3 GiB/s Metal copy), 10 GPU cores, 8 CPU cores, 16 ANE cores (6.7 TOPS measured), two TB4 links at 21.7–29.6 Gb/s, SSD 1.53–1.58 GiB/s, 8 GB unified RAM, 41.48 GiB/node payload.
+- Against the 50 ms/token budget at 20 tok/s: expert NVMe **73–84 ms**, in-situ ring **76–81 ms**, GPU **98 ms**, host waits **67 ms** are each over the entire budget. Memory bandwidth (~20 GB/s used of 100) and FLOPs have headroom; 8 GB RAM cannot hold the experts. See [capability inventory](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-12-04-capability-inventory.md).
+- A 4-command-buffer NVMe read split was rejected (3.211 vs 3.433 tok/s).
+
 ## 2026-12-04 — cache refined to 2,880 slots; release e0782185 at 3.433 tok/s
 
 - Two further same-binary paired A/Bs refined capacity: 2,560→2,720 (+0.269/+0.226 tok/s) and 2,720→2,880 (+0.095/+0.093), with `experts.load` improving in every pair. All runs exact, zero swap, complete windows; 2,880 peaks at 4,584 MiB/node (cap 5,120). 3,200 remains rejected.
