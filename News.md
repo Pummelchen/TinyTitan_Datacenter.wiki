@@ -7,6 +7,12 @@ What has closed, what it cost and what it taught — **newest first**. The
 because a claim without its evidence is folklore, and because most of what this
 project has learned came from something going wrong.
 
+## 2026-12-04 — TT comparison: distribution overhead is the gap; MTP dropped
+
+- TT reports **5.5 tok/s** for the same 125B-A6B 4-bit family on one M3 24 GB; TTDD measures **3.433 tok/s** on four M2s with 4× compute/bandwidth. After subtracting the in-situ ring (~78 ms) and excess host waits (~35–40 ms), TTDD's compute+I/O is about one Mac's per-token budget — distribution overhead is consuming the hardware advantage. Full analysis and ranked plan: [TT vs TTDD gap](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-12-04-ttdd-vs-tt-gap.md).
+- Ranked path: ring tail (76–81→30–35 ms), host/CB waits (67→20–25), expert-I/O overlap (73–77→40–50), replicated HC/router/PLE (10–20), GPU kernels (~20). Target 10 tok/s first.
+- **MTP is dropped**: TT streaming evidence shows no benefit and TTDD K=1 on L2 is 1.395 tok/s vs 3.433 K=0. The tracker rows are closed as not pursued.
+
 ## 2026-12-04 — capability inventory: every measured term exceeds the 20 tok/s budget
 
 - Full per-node/cluster inventory published: SoC bandwidth 100 GB/s/node (75.5 GiB/s RAM copy, 86.3 GiB/s Metal copy), 10 GPU cores, 8 CPU cores, 16 ANE cores (6.7 TOPS measured), two TB4 links at 21.7–29.6 Gb/s, SSD 1.53–1.58 GiB/s, 8 GB unified RAM, 41.48 GiB/node payload.
