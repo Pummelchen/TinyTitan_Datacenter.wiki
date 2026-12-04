@@ -7,6 +7,14 @@ What has closed, what it cost and what it taught — **newest first**. The
 because a claim without its evidence is folklore, and because most of what this
 project has learned came from something going wrong.
 
+## 2026-12-04 — raw-L2 ring shipped; UDP removed; deployed 2.804 tok/s
+
+- **The ring is now raw L2 only.** `Sources/TB4NetC/TB4NetMessageChannel.c` uses BPF with EtherType `0x88B5` and the permanent per-USB-C-port NIC MAC table; the UDP socket path and the UDP bulk shim/Swift wrapper are deleted. TCP remains only for model download. Loopback tests use `AF_UNIX`, so no UDP remains anywhere.
+- **Deployed L2 release `44cae8e6…` (receipt `bb492e04`)** passes the exact frozen 5/5 reference gate on all four ranks and the 64-token production K=0 ledger: **2.804 warmup-excluded tok/s**, 47/47 window, exact 64 tokens, 4,072 MiB/node, zero swap. That is **+15.5%** over the UDP build (2.392/2.427), now retained as `bin/ttdd-udp-b6c8`.
+- **The L2 channel is 0.766 ms p50/collective**, versus 0.180–0.257 ms raw link RTT (166 µs min / 249 µs avg, 36.2 Gb/s). Removing one control round trip and busy-spinning the wait is the next transport step; 20 tok/s remains limited by GPU/host dispatch and expert I/O.
+- **Operational note:** BPF read/write access is required on the nodes (`sudo chmod 666 /dev/bpf*`, not persistent across reboot). The gate and ledger scripts now fail closed if BPF is inaccessible.
+- **Vision input** for Qwen 3.8 Flash Next is recorded as M6-3 (images required; video only if the checkpoint supports it).
+
 ## 2026-12-04 — decode cost model corrected: ring is capable; UDP adapter is the transport defect; vision recorded
 
 - **Correction: the ring is not the 20 tok/s blocker.** The required TB4Net transport is a raw **L2 dual-channel ring** — a 2-hop node receives data over both TB4 NICs from both sides simultaneously, so 2-hop speed equals 1-hop, with core capability up to ~77 tok/s. Raw L2 measures 180–257 µs round trip on these nodes and the repository's earlier native 2-hop ring measured 171.8 µs p50. The 82.7 ms/token figure in the cost model is TTDD's **current UDP adapter**, which also violates the no-TCP/UDP ring requirement; it must be replaced with the L2 core.

@@ -1,7 +1,7 @@
 # TTDD Plan V3 — Milestone & Task Tracker
 
-- **Current source:** `main` [`3086b51b`](https://github.com/Pummelchen/TinyTitan_Datacenter/commit/3086b51b) (ring correction: L2 dual-channel required, UDP adapter is the defect; vision requirement recorded; decode cost model `0cbb325d`; cache A/B `c3e4d743`). See [decode cost model](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-12-04-decode-cost-model.md) and [vision requirement](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-12-04-vision-input-requirement.md). See the [ANE integration plan](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-12-03-ane-integration-plan.md) and [handover doc](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-12-03-handover-prompt.md).
-- **Deployed node executable:** `b6c8f12b4ef53a22bcc7bb6fec3dc763e9c7178ed5568d632f172e0d9cfecb74` (receipt commit `404faa53`) at `~/Downloads/TTDD/bin/ttdd` on `node1`–`node4`; passed the frozen 5/5 reference gate (`gate-404faa53`, chain log 2026-12-04 04:12Z). Includes the `2845feb2`/`80b84f56` transport hardening. Earlier builds retained as `bin/ttdd-9676`, `bin/ttdd-eba753fa`, `ttdd-e11ecfc1`.
+- **Current source:** `main` [`2e43a077`](https://github.com/Pummelchen/TinyTitan_Datacenter/commit/2e43a077) (raw-L2 ring transport shipped and deployed `bb492e04`; UDP adapter and bulk shim removed; vision requirement recorded; decode cost model `0cbb325d`; cache A/B `c3e4d743`). See [decode cost model](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-12-04-decode-cost-model.md) and [vision requirement](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-12-04-vision-input-requirement.md). See the [ANE integration plan](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-12-03-ane-integration-plan.md) and [handover doc](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-12-03-handover-prompt.md).
+- **Deployed node executable:** `44cae8e64f2facebbeed4ee26fd476753e6911b833b23d964966477d41fc6019` (receipt commit `bb492e04`) at `~/Downloads/TTDD/bin/ttdd` on `node1`–`node4`; raw-L2 transport; passed the frozen 5/5 reference gate (`gate-l2-release`) and K=0 ledger (`l2-release-k0`, 2.804 tok/s, zero swap). UDP build `b6c8f12b…` retained as `bin/ttdd-udp-b6c8`; earlier builds remain.
 - **Authoritative details:** [current status](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-12-02-current-status.md).
 - **Historical changes:** [News](News).
 
@@ -13,7 +13,7 @@ M0–M4 are **100% complete** under their recorded Phase A gates. M5 is active. 
 | --- | --- |
 | K=0 decode | **2.392 warmup-excluded tok/s** on fixed-main `a65d519f`, 256-token prompt, 47/47 measured steps on every rank, `windowComplete: true`, identical 64-token outputs, no `TB4IO`/runtime errors (`ledger-warm-window-a65d519f-1`, reports published in `558a2b5e`). The 2.789 tok/s ledger is pre-fix history |
 | K=0 resources | **4,070 MiB/node** maximum (4,267,920,960 bytes), `0 B` swap, zero new swap-out pages in the current ledger; 3,391 MiB is pre-fix history |
-| GPU / NVMe / isolated ring | **128.8 / 92.0 / 80.9 ms/tok** |
+| GPU / NVMe / L2 ring | **98.2 / 84.1 / 73.5 ms/tok** (decode-only; L2 channel 0.766 ms/collective) |
 | Reference parity | **5/5 exact tokens through EOS**: `[3709,5513,4961,328,248044]` re-pinned on `eba753fa`. Historical caveat: between `c797802e` and `eba753fa` the distributed decode diverged at token 3; earlier passing figures came from pre-fusion binaries, and `QUALIFIED` never asserted token identity |
 | KV8 | 3/3 tests; cosine >0.9999, exact tested argmax, 102 MiB/node at 32K |
 | Checkpoint/recovery | Live four-rank journal checkpoint/resume, bit-identical continuation, zero swap |
@@ -43,11 +43,11 @@ Start at the first incomplete gate. Only explicitly authorized disjoint work may
 | **Done** | Run the policy-compliant current-main integrated suite | **100%** | 445 behavioral passes on `684a3401` and re-run green on `eba753fa`; CPU-reference classes excluded by policy |
 | **Done** | Localize and fix the third-token decode regression | **100%** | Root cause `c797802e` fused-router norm rounding; fixed in `eba753fa`; exact 5/5 EOS parity on all ranks, deterministic, zero swap |
 | **Done** | Re-measure the fixed K=0 warmup-window baseline | **100%** | `a65d519f`: 2.392 tok/s, 47/47 steps, 4,070 MiB/node, zero swap, identical 64-token outputs, no I/O errors; harness regression test and four reports published (`558a2b5e`) |
-| **1** | Reduce GPU/NVMe/ring/host overhead and overlap Metal I/O | **70%** | Decode-only cost model complete: 420.7 ms/token = CB wall 165.8 (GPU 98.2, host 67.5), expert NVMe 84.1, ring 82.7, other 88.1. Paired release A/B with invariant outputs still required for any change |
+| **1** | Reduce GPU/NVMe/ring/host overhead and overlap Metal I/O | **75%** | Raw-L2 transport shipped: 2.804 tok/s (+15.5% vs UDP), exact gate, zero swap. Remaining: L2 channel 0.766 ms/collective vs 0.18–0.26 raw (remove a control round trip), then CB/GPU 165.8 ms and expert NVMe 84.1 ms. Paired release A/B with invariant outputs still required |
 | **2** | Establish useful MTP acceleration | **75%** | Matched 2,240-slot sweep is complete: K=0 2.273/2.386, K=1 1.083 (20/42), K=2 1.055 (23/79), K=3 0.912 (23/118), all exact/zero-swap. K=0 is fastest. Pre-FC attribution is closed; remaining: cache/verification overhead A/Bs and reproducible output-invariant speedup |
 | **Done** | Localize intermittent distributed `ioFailed(49)` | **100%** | Root-caused to sub-second bound-source loss (`present=0`) on fatal START. `2845feb2` retry passes 29 behavioral tests and four physical runs; run 4 naturally exercised START errno 49 and completed exact output with zero swap |
 | **3** | Generate/deploy/integrate all required ANE prefill partitions | **85%** | Four-rank pipeline loads 15/15; owner approved all narrow Metal exemptions on 2026-12-04. GDN attention hybrid is integrated (`9fccc0f5`); remaining hybrid/composed hot paths: routed gate/up interception, shared composed path, then 32K gates. No CPU compute, tolerance changes, or blanket fallback is permitted |
-| **4** | Final release qualification | **0%** | Fresh current-main build/receipt/full suite with zero swap and ≤5,120 MiB/node remains. Replace the UDP ring adapter with the TB4Net L2 dual-channel core (no TCP/UDP; 2-hop equals 1-hop, ~77 tok/s ring capability), then reduce GPU/host dispatch and amortize expert I/O. 20 tok/s is unachieved but **not ring-bound** |
+| **4** | Final release qualification | **0%** | L2 release `44cae8e6` is deployed and attested (2.804 tok/s, exact gate, zero swap). Remaining: cut the L2 channel control round trip (0.766 → target <0.4 ms), reduce GPU/host dispatch (165.8 ms), amortize expert I/O (84.1 ms). 20 tok/s unachieved but **not ring-bound** |
 | **5** | Owner-managed MacBook model cleanup | **100% — scheduled** | Owner removes local model copies after the ≥20 tok/s result; no agent deletion |
 | **6** | Post-release M6 work | **0%** | LAN control-plane, 8-node study, and vision-input investigation after release |
 
@@ -60,7 +60,7 @@ Start at the first incomplete gate. Only explicitly authorized disjoint work may
 | **M2 — Metal Kernels & Reference** | Twelve operators, reference parity, KV8 | **100%** | Done |
 | **M3 — Source & V3 Packer** | Source receipt, packing, distribution, functional execution | **100%** | Done; local cleanup owner-managed |
 | **M4 — Four-Node Phase A Runtime** | Cache/NVMe/state, layer/full runner, checkpoint/resume | **100%** | Done under Phase A gates |
-| **M5 — CLI, Service, ANE, MTP & Release** | OpenAI endpoint, prefetch, MTP, ANE prefill, final 32K gate | **75%** | OpenAI service qualified; placement decisions approved; prefetch investigated and rejected; decode telemetry shows GPU/host dispatch and expert I/O as the gaps. The ring adapter is UDP today and must be replaced by the TB4Net L2 dual-channel core; 20 tok/s remains unachieved |
+| **M5 — CLI, Service, ANE, MTP & Release** | OpenAI endpoint, prefetch, MTP, ANE prefill, final 32K gate | **78%** | OpenAI service qualified; raw-L2 ring shipped (2.804 tok/s, +15.5%); placement decisions approved; prefetch rejected; remaining gaps are L2 control overhead, GPU/host dispatch, expert I/O. 20 tok/s unachieved |
 | **M6 — Post-Release & Scaling** | LAN offload, 8-node study, vision input | **0%** | Planned |
 
 ## Task List
@@ -167,7 +167,7 @@ Every task ID retains its specification in the [V3 coding blueprint](https://git
 | --- | --- | ---: | --- |
 | **M5-1** | Unified CLI, deployment, ledgers, OpenAI endpoint | **100% for service scope** | 41 focused tests and live four-rank completion/failure/recovery pass; final current-main release build remains under M5-3.g |
 | **M5-2** | Predictive SSD prefetch | **100% — investigated, rejected** | Same-binary A/B: depth 6 slower in both pairs (mean −0.1076 tok/s). 17,484 predictions produced **0 scheduled reads** because predicted routes are already resident and misses are unpredicted. Demand-only stays |
-| **M5-3** | MTP execution and final ≥20 tok/s qualification | **70%** | Matched 2,240-slot sweep complete: K=0 2.273/2.386, K=1 1.083 (20/42), K=2 1.055 (23/79), K=3 0.912 (23/118), exact output and zero swap. K=0 is fastest; useful acceleration and final gate remain |
+| **M5-3** | MTP execution and final ≥20 tok/s qualification | **70%** | K=0 now **2.804 tok/s** on the deployed L2 release (exact, zero swap); prior matched sweep K=1 1.083 (20/42), K=2 1.055, K=3 0.912. K=0 is fastest; useful MTP acceleration and the 20 tok/s gate remain |
 | **M5-4** | Distributed prefill with exact owner-approved Metal exemptions | **85%** | Four-rank pipeline loads 15/15; all narrow placement decisions approved. Hybrid hot-path correctness, composed GDN/QSA/shared/routed integration, and 32K gates remain open |
 
 #### M5-1 — CLI, deployment, and service
@@ -177,7 +177,7 @@ Every task ID retains its specification in the [V3 coding blueprint](https://git
 | M5-1.a — Existing info/reference/pack commands | **100%** | Preserve compatibility |
 | M5-1.b — Strict verify command | **100%** | Published and verified |
 | M5-1.c — Reviewed M2 release builder/receipt | **100%** | Approved production flags |
-| M5-1.d — Integrated M2 build/deployment | **100% for deployed `9676ca14`** | Receipt/hash match on all four nodes; rebuild/attest final current main during release qualification |
+| M5-1.d — Integrated M2 build/deployment | **100% for deployed L2 `44cae8e6`** | Receipt `bb492e04`/hash match on all four nodes; exact 5/5 gate and K=0 ledger pass |
 | M5-1.e — Run/run-layer/benchmark/timing ledgers | **100%** | Physical commands and resource ledgers exist |
 | M5-1.f — OpenAI-compatible cluster endpoint | **100%** | 41 focused tests plus live `/v1/completions`, chat/SSE, idle, failure, and recovery gates pass |
 | M5-1.f1 — HTTP listener/lifecycle | **100%** | Listener and loopback tests pass |
@@ -244,7 +244,8 @@ Every task ID retains its specification in the [V3 coding blueprint](https://git
 | Area | Current evidence | Next discriminator |
 | --- | --- | --- |
 | Fixed K=0 baseline | **2.392 warmup-excluded tok/s**, 47/47 steps, 4,070 MiB/node, zero swap (`a65d519f`) | Use this complete-window ledger for paired A/B; the 2.789/2.244 figures are not the current baseline |
-| Decode cost model | **20 tok/s unachieved; ring is capable** | 2.427 tok/s = 420.7 ms/token: CB wall 165.8 (GPU 98.2, host 67.5, 156.5 waits), expert NVMe 84.1, current UDP ring adapter 82.7 (0.862 ms × 96), other 88.1. Required L2 dual-channel ring does 2-hop at 1-hop speed (~77 tok/s). Replace the UDP adapter and cut GPU/host + expert I/O |
+| Raw-L2 transport | **Shipped and deployed** | BPF/EtherType `0x88B5`, hardcoded NIC MACs, no TCP/UDP on the ring; UDP bulk path removed. Exact 5/5 gate; **2.804 tok/s** production (2.819 diagnostic), 4,072 MiB/node, zero swap (`2e43a077`) |
+| Decode cost model | **20 tok/s unachieved; ring is capable** | Post-L2: CB wall 165.8 (GPU 98.2, host 67.5, 156.5 waits), expert NVMe 84.1, L2 channel 73.5 (0.766 ms × 96), other 88.1. Next: remove an L2 control round trip, cut GPU/host dispatch, amortize expert I/O |
 | GPU kernel headroom | Pure GEMV math ~18–20 ms/token at 67–90 GiB/s; measured GPU 98.2 ms | Gap is dispatch/round-trip and non-GEMV kernels (QSA score 30.2, GDN 28.6). Dispatch merging helps but cannot close 8× |
 | Cache reservation | **Rejected and reverted** | Correctness qualified (29 focused tests + lifecycle review), but A/B direction reverses: old 2.294/2.414/2.393 versus new 2.398/2.259 tok/s; paired deltas +1.86% / −6.02%. No performance credit (`cache-ab-r2-summary.json`) |
 | Cache capacity (2,240 vs 3,200 slots) | **Rejected — keep 2,240** | Complete 7-run A/B on attested `b6c8f12b` (receipt `404faa53`): B−A deltas −0.0424, −0.2287, −0.2003 tok/s (mean −0.1571) all beyond the 0.1421 fresh span. B cuts `experts.load` 2.26–2.90 s but adds 765 MiB/node and never improves throughput; exact output, 47/47 steps, zero swap in every run (`cache-capacity-ab-b6c8-1796356876-report.md`) |
