@@ -7,6 +7,14 @@ What has closed, what it cost and what it taught — **newest first**. The
 because a claim without its evidence is folklore, and because most of what this
 project has learned came from something going wrong.
 
+## 2026-12-04 (later) — hardened transport binary deployed; GDN-only attention hybrid; routed-ANE sizing verdict
+
+- The deployed node executable is now **`b6c8f12b…`** (receipt commit `404faa53`): it includes the `2845feb2`/`80b84f56` transport hardening that the previous `9676ca14` deployment predated; it passed the frozen 5/5 reference gate (`gate-404faa53`) before any measurement (`3c276a43`).
+- **GDN-only attention hybrid landed (`9fccc0f5`)**: the owner-qualified ANE `hcAttnUp` composes inside the GDN HC block (Metal norm/down/SiLU-scale + ANE up + Metal read-mix), fail-closed before any state mutation, green on node4 (rank 3) and node1 (rank 0). The same composition in QSA drifted scores past the frozen `.qsaScore` tolerance (selections exact), so QSA keeps full-Metal HC by owner decision — documented as composed-negative evidence, no tolerance change (`ane-attention-hybrid.json`).
+- **Routed-expert ANE gate/up interception is documented as not viable** (`cfcbc40e`): dynamic top-4-of-8 selection needs per-(layer, expert) graphs (≈768 MB/rank of artifacts, disk-feasible) but E5RT arena residency (sister-TT evidence: ~1 GB/model, 6.7–37.5 s loads) makes per-layer swaps a likely net loss. The owner-approved Metal Q4 routed path stays.
+- **MTP K=1 verify overhead decomposed** (`4cf0aa42`): ~1500 ms/step wall vs ~451 ms K=0 despite only ~31% more GPU work — ≈1 s/step of unattributed non-GPU overhead (ring wait/host marshalling/snapshot-rollback) is the primary useful-acceleration target; `TTDD_RING_TRACE=1` instrumented run is the next discriminator and its runner is staged.
+- **Cache-capacity A/B rerunning on the hardened binary** (`cache-capacity-ab-b6c8-1796356876`): prior 9676ca14 attempt lost runs 5-7 to transport faults the old binary predates. Runs 1-2 validated (A 2.334, B 2.292 tok/s; B cuts `experts.load` ~3.2 s but costs +765 MiB/node); runs 3-7 launch automatically; verdict gate unchanged (all deltas positive, mean > max(0.119414, fresh spans), experts.load improving every pair).
+
 ## 2026-12-04 — GDN-only attention hybrid integrated; QSA composition rejected on frozen score tolerance
 
 - `9fccc0f5`: the ANE hcAttnUp graph (owner-qualified, zero-mismatch) now composes inside the GDN HC block — Metal grouped norm/down/SiLU-scale, ANE up projection, Metal read-mix — with the partition resolved before any state write so a missing artifact fails closed without mutation. Two-step parity, fail-closed, and state-invariance pass on node4 (rank 3) and node1 (rank 0), ~30 s per run of real ANE work (`ane-attention-hybrid.json`).
