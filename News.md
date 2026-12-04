@@ -7,6 +7,12 @@ What has closed, what it cost and what it taught — **newest first**. The
 because a claim without its evidence is folklore, and because most of what this
 project has learned came from something going wrong.
 
+## 2026-12-04 — 2,560-slot cache adopted; release 02be071c at 3.165 tok/s
+
+- **Cache capacity 2,560 beats 2,240 in both paired runs.** Same-binary A/B: A 2.906837/2.893690 tok/s, B 3.156920/3.200925; deltas +0.250 and +0.307 tok/s (mean +0.279, +9.6%), with `experts.load` −0.342/−0.371 s per 64 tokens. Exact 64-token output, complete windows, zero swap, peak 4,327 MiB/node (cap 5,120). The 3,200-slot candidate remains rejected.
+- **Deployed release `02be071c…` (receipt `508c5657`)** uses 2,560 by default, passes the exact 5/5 gate and the production K=0 ledger at **3.165 tok/s**, 4,327 MiB/node, zero swap. Prior pipelined build retained as `bin/ttdd-l2-fc9d`.
+- Overall verified gain from the UDP baseline: 2.427 → 3.165 tok/s (+30.4%). 20 tok/s is still unmet.
+
 ## 2026-12-04 — cache-policy A/B rejected; per-step attribution; busy-spin rejected
 
 - **Frequency/aging cache policy rejected.** Same-binary paired A/B (LRU, frequency, LRU, frequency) at 2,240 slots: exact 64-token output and zero swap in all eight arm-runs. `experts.load` improved in both pairs (−0.228 s and −0.365 s per 64 tokens), but tok/s improved only in the second (−0.054, +0.291). LRU's own span (0.149 tok/s) exceeds the first delta, so the strict "both improve in every pair" rule rejects it; LRU remains the production policy and the candidate code was reverted (`beb6b6d7`).
