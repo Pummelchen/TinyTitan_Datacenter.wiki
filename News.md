@@ -7,7 +7,16 @@ What has closed, what it cost and what it taught — **newest first**. The
 because a claim without its evidence is folklore, and because most of what this
 project has learned came from something going wrong.
 
-## 2026-12-04 (latest) — composed GDN/QSA ANE experiment rejected
+## 2026-12-04 (latest) — GDN A/B direct qualification and ANE decision coverage
+
+- `71b25820` adds standalone export/qualification and four-rank packaging for `gdnInProjA/B`. Each passes **0/96 mismatches** on node2/rank1 with ANE-only `ios16.linear` and deterministic repeated/partial outputs. All-rank packages are schema/hash-validated only; runtime loading and composed GDN are not qualified.
+- The new owner-decision sheet records exact remaining choices for composed GDN/QSA, shared and routed experts, RMSNorm, SiLU-scale, SwiGLU, softmax, and state graphs. No new exemption is granted.
+
+## 2026-12-04 — strict cache-capacity A/B analyzer
+
+- `4b9da1e3` adds an independent analyzer that rejects incomplete runs, schema omissions, token/memory/swap violations, and irreproducible effects. The resumed run1/run2 data normalizes successfully; the analyzer currently refuses only the still-missing later arms.
+
+## 2026-12-04 — composed GDN/QSA ANE experiment rejected
 
 - `6d2c786a` records the negative gate: direct high+residual GDN/QSA projections pass their Metal oracles, but composed two-token GDN fails 4 outputs and QSA fails 22 assertions, including strict score errors. Four-way split-K worsens every tested projection and introduces an index-Q mismatch.
 - The experimental source was reverted after preserving logs and a patch. No tolerance change, split-K integration, or new Metal exemption is granted; GDN/QSA now require an owner placement decision. Evidence: `benchmark/results/2026-12-04/ane-attention-composed-negative.json`.
