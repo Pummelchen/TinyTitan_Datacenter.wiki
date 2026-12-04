@@ -1,6 +1,6 @@
 # TTDD Plan V3 — Milestone & Task Tracker
 
-- **Current source:** `main` [`df2f6845`](https://github.com/Pummelchen/TinyTitan_Datacenter/commit/df2f6845) (decode cost model and 20 tok/s feasibility verdict `0cbb325d` + compile fix `df2f6845`; hardened-binary cache A/B verdict `c3e4d743`; GDN-only attention hybrid `9fccc0f5`). See [decode cost model](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-12-04-decode-cost-model.md). See the [ANE integration plan](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-12-03-ane-integration-plan.md) and [handover doc](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-12-03-handover-prompt.md).
+- **Current source:** `main` [`3086b51b`](https://github.com/Pummelchen/TinyTitan_Datacenter/commit/3086b51b) (ring correction: L2 dual-channel required, UDP adapter is the defect; vision requirement recorded; decode cost model `0cbb325d`; cache A/B `c3e4d743`). See [decode cost model](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-12-04-decode-cost-model.md) and [vision requirement](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-12-04-vision-input-requirement.md). See the [ANE integration plan](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-12-03-ane-integration-plan.md) and [handover doc](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-12-03-handover-prompt.md).
 - **Deployed node executable:** `b6c8f12b4ef53a22bcc7bb6fec3dc763e9c7178ed5568d632f172e0d9cfecb74` (receipt commit `404faa53`) at `~/Downloads/TTDD/bin/ttdd` on `node1`–`node4`; passed the frozen 5/5 reference gate (`gate-404faa53`, chain log 2026-12-04 04:12Z). Includes the `2845feb2`/`80b84f56` transport hardening. Earlier builds retained as `bin/ttdd-9676`, `bin/ttdd-eba753fa`, `ttdd-e11ecfc1`.
 - **Authoritative details:** [current status](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-12-02-current-status.md).
 - **Historical changes:** [News](News).
@@ -47,7 +47,7 @@ Start at the first incomplete gate. Only explicitly authorized disjoint work may
 | **2** | Establish useful MTP acceleration | **75%** | Matched 2,240-slot sweep is complete: K=0 2.273/2.386, K=1 1.083 (20/42), K=2 1.055 (23/79), K=3 0.912 (23/118), all exact/zero-swap. K=0 is fastest. Pre-FC attribution is closed; remaining: cache/verification overhead A/Bs and reproducible output-invariant speedup |
 | **Done** | Localize intermittent distributed `ioFailed(49)` | **100%** | Root-caused to sub-second bound-source loss (`present=0`) on fatal START. `2845feb2` retry passes 29 behavioral tests and four physical runs; run 4 naturally exercised START errno 49 and completed exact output with zero swap |
 | **3** | Generate/deploy/integrate all required ANE prefill partitions | **85%** | Four-rank pipeline loads 15/15; owner approved all narrow Metal exemptions on 2026-12-04. GDN attention hybrid is integrated (`9fccc0f5`); remaining hybrid/composed hot paths: routed gate/up interception, shared composed path, then 32K gates. No CPU compute, tolerance changes, or blanket fallback is permitted |
-| **4** | Final release qualification | **0% — speed target blocked** | Fresh current-main build/receipt/full suite with zero swap and ≤5,120 MiB/node remains. **≥20 tok/s is measured infeasible on 4×M2 8 GB**: 96 collectives × 0.862 ms = 82.7 ms against a 50 ms/token budget, and GPU 98.2 ms / expert NVMe 84.1 ms each exceed it. Owner decision required (architecture, transport/partitioning, hardware, or revised target) |
+| **4** | Final release qualification | **0%** | Fresh current-main build/receipt/full suite with zero swap and ≤5,120 MiB/node remains. Replace the UDP ring adapter with the TB4Net L2 dual-channel core (no TCP/UDP; 2-hop equals 1-hop, ~77 tok/s ring capability), then reduce GPU/host dispatch and amortize expert I/O. 20 tok/s is unachieved but **not ring-bound** |
 | **5** | Owner-managed MacBook model cleanup | **100% — scheduled** | Owner removes local model copies after the ≥20 tok/s result; no agent deletion |
 | **6** | Post-release M6 work | **0%** | LAN control-plane, 8-node study, and vision-input investigation after release |
 
@@ -60,7 +60,7 @@ Start at the first incomplete gate. Only explicitly authorized disjoint work may
 | **M2 — Metal Kernels & Reference** | Twelve operators, reference parity, KV8 | **100%** | Done |
 | **M3 — Source & V3 Packer** | Source receipt, packing, distribution, functional execution | **100%** | Done; local cleanup owner-managed |
 | **M4 — Four-Node Phase A Runtime** | Cache/NVMe/state, layer/full runner, checkpoint/resume | **100%** | Done under Phase A gates |
-| **M5 — CLI, Service, ANE, MTP & Release** | OpenAI endpoint, prefetch, MTP, ANE prefill, final 32K gate | **75%** | OpenAI service qualified; placement decisions approved; prefetch investigated and rejected; decode cost model proves the ≥20 tok/s target infeasible on this configuration, so the release gate is blocked on an owner decision |
+| **M5 — CLI, Service, ANE, MTP & Release** | OpenAI endpoint, prefetch, MTP, ANE prefill, final 32K gate | **75%** | OpenAI service qualified; placement decisions approved; prefetch investigated and rejected; decode telemetry shows GPU/host dispatch and expert I/O as the gaps. The ring adapter is UDP today and must be replaced by the TB4Net L2 dual-channel core; 20 tok/s remains unachieved |
 | **M6 — Post-Release & Scaling** | LAN offload, 8-node study, vision input | **0%** | Planned |
 
 ## Task List
@@ -204,7 +204,7 @@ Every task ID retains its specification in the [V3 coding blueprint](https://git
 | M5-3.d — Four-node overlay verification | **100%** | BF16 and Q4 artifacts deployed |
 | M5-3.e — Real K=1 draft/acceptance correctness | **70%** | Warm K=1 acceptance is 20/42 with exact K=0 output and zero swap; useful acceleration is not shown |
 | M5-3.f — K=2–3 lossless acceptance | **40%** | Matched runs preserve exact output with zero swap: K=2 23/79 and K=3 23/118 accepted; both are slower than K=0, so useful acceleration and longer qualification remain open |
-| M5-3.g — Sustained ≥20 tok/s release qualification | **Blocked — infeasible on this configuration** | Measured ring floor 82.7 ms/token (99 collectives at 0.862 ms), GPU 98.2 ms, expert NVMe 84.1 ms against a 50 ms/token budget. Requires owner decision on architecture/transport/hardware or a revised target ([cost model](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-12-04-decode-cost-model.md)); 32K correctness, ≤5,120 MiB/node, and zero swap remain separately measurable |
+| M5-3.g — Sustained ≥20 tok/s release qualification | **0% — unachieved, not ring-bound** | Measured 420.7 ms/token: CB/GPU 165.8 (98.2 GPU + 67.5 host), expert NVMe 84.1, current UDP ring adapter 82.7, other 88.1. Required L2 dual-channel ring does 2-hop at 1-hop speed (~77 tok/s capability). Next: replace UDP adapter with the L2 core, cut GPU/host dispatch, amortize expert I/O. 32K correctness, ≤5,120 MiB/node, zero swap remain separately measurable ([cost model](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-12-04-decode-cost-model.md)) |
 
 #### M5-4 — Required ANE-only prefill
 
@@ -222,7 +222,7 @@ Every task ID retains its specification in the [V3 coding blueprint](https://git
 | --- | --- | ---: | --- |
 | **M6-1** | Dedicated-switch LAN control-plane offload | **0%** | Planned post-release measurement |
 | **M6-2** | Eight-node scaling investigation | **0%** | Quantitative go/no-go study |
-| **M6-3** | Vision input for capable supported models | **0%** | Identify vision encoders, then preprocessing/API/parity tests |
+| **M6-3** | Vision input for Qwen 3.8 Flash Next | **0% — requirement recorded** | Images required; video only if the checkpoint supports temporal input. Needs verified vision tensors in source/package receipts, deterministic preprocessing, encoder/projector placement under the compute policy, OpenAI `image_url` content parts, four-rank parity, zero swap, ≤5,120 MiB/node. Explicit unsupported-video rejection if absent ([requirement](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-12-04-vision-input-requirement.md)) |
 
 ## Active diagnostics
 
@@ -244,7 +244,7 @@ Every task ID retains its specification in the [V3 coding blueprint](https://git
 | Area | Current evidence | Next discriminator |
 | --- | --- | --- |
 | Fixed K=0 baseline | **2.392 warmup-excluded tok/s**, 47/47 steps, 4,070 MiB/node, zero swap (`a65d519f`) | Use this complete-window ledger for paired A/B; the 2.789/2.244 figures are not the current baseline |
-| Decode cost model | **20 tok/s infeasible on 4×M2 8 GB** | 2.427 tok/s = 420.7 ms/token: CB wall 165.8 (GPU 98.2, host 67.5, 156.5 waits), expert NVMe 84.1, ring 82.7 (0.862 ms × 96), other 88.1. Ring alone caps at 12.09 tok/s; GPU and NVMe each exceed the 50 ms budget. Owner decision required (`0cbb325d`) |
+| Decode cost model | **20 tok/s unachieved; ring is capable** | 2.427 tok/s = 420.7 ms/token: CB wall 165.8 (GPU 98.2, host 67.5, 156.5 waits), expert NVMe 84.1, current UDP ring adapter 82.7 (0.862 ms × 96), other 88.1. Required L2 dual-channel ring does 2-hop at 1-hop speed (~77 tok/s). Replace the UDP adapter and cut GPU/host + expert I/O |
 | GPU kernel headroom | Pure GEMV math ~18–20 ms/token at 67–90 GiB/s; measured GPU 98.2 ms | Gap is dispatch/round-trip and non-GEMV kernels (QSA score 30.2, GDN 28.6). Dispatch merging helps but cannot close 8× |
 | Cache reservation | **Rejected and reverted** | Correctness qualified (29 focused tests + lifecycle review), but A/B direction reverses: old 2.294/2.414/2.393 versus new 2.398/2.259 tok/s; paired deltas +1.86% / −6.02%. No performance credit (`cache-ab-r2-summary.json`) |
 | Cache capacity (2,240 vs 3,200 slots) | **Rejected — keep 2,240** | Complete 7-run A/B on attested `b6c8f12b` (receipt `404faa53`): B−A deltas −0.0424, −0.2287, −0.2003 tok/s (mean −0.1571) all beyond the 0.1421 fresh span. B cuts `experts.load` 2.26–2.90 s but adds 765 MiB/node and never improves throughput; exact output, 47/47 steps, zero swap in every run (`cache-capacity-ab-b6c8-1796356876-report.md`) |
