@@ -7,7 +7,13 @@ What has closed, what it cost and what it taught — **newest first**. The
 because a claim without its evidence is folklore, and because most of what this
 project has learned came from something going wrong.
 
-## 2026-12-04 (latest) — hardened binary matches the original baseline
+## 2026-12-04 (latest) — owner approves narrow hybrid prefill placement
+
+- The owner approved every recommended narrow Metal exemption: composed GDN QKV/Z/out, six QSA projections, QSA score/selection/state, shared/routed DOWN, grouped RMSNorm, HC SiLU-scale, SwiGLU, routing softmax, GDN recurrence, and PLE-row state. Qualified HC-up/router/shared/routed gate/up remain ANE; GDN A/B require composed gates.
+- CPU compute, tolerance changes, blanket fallback, and decode/MTP ANE remain forbidden. Composed correctness, hot-path integration, and 32K gates remain open. See `docs/redesign/2026-12-04-ane-placement-decisions.md`.
+- `b54d2a41` implements shared-DOWN’s exemption with 5/5 engine tests and the real shared gate/up integration passing; missing gate/up still fails closed.
+
+## 2026-12-04 — hardened binary matches the original baseline
 
 - `6ab32f81` records exact token-array and run-digest equality between retry2 run1 and the original 2,240-slot baseline on every rank. Both have complete 47-step windows, zero swap, and memory within the cap; the new binary’s slowest-window rate differs by only **−0.133%**.
 - This confirms decode behavior, not a cache-capacity verdict. The first two hardened A/B pairs still favor 2,240 slots.

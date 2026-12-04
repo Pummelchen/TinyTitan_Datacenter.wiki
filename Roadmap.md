@@ -17,14 +17,14 @@ Read [current status](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/ma
 | M5-1 — CLI & OpenAI service | Unified commands, telemetry, persistent four-rank HTTP/SSE, live failure/recovery | **100% — service scope qualified** |
 | M5-2 — Predictive prefetch | Implemented, but disabled after measured contention | **60% — not part of current performance claim** |
 | M5-3 — MTP & final qualification | Matched 2,240-slot K=0 is fastest (2.273/2.386) versus K=1 1.083, K=2 1.055, K=3 0.912; all outputs exact and zero-swap | **70% — useful acceleration and final gate remain** |
-| M5-4 — ANE prefill integration | Four-rank pipeline loads 15/15 artifacts; HC-MLP-up/router and shared gate/up substitution pass; composed-GDN/QSA rejected pending owner placement decision; shared-DOWN/nonlinear decisions and 32K gates remain | **80% — remaining integration and 32K gates** |
+| M5-4 — Hybrid prefill integration | Four-rank pipeline loads 15/15 artifacts; all narrow Metal exemptions approved; composed GDN/QSA/shared/routed integration and 32K gates remain | **85% — implementation and 32K gates remain** |
 | M6 — Post-release | LAN control plane, eight-node study, vision-input investigation | **0% — planned** |
 
 ## M5 execution order
 
 1. **Benchmark cache and verification overhead by paired A/B.** The matched 2,240-slot sweep is complete: K=0 is fastest at 2.273/2.386 tok/s versus K=1 1.083, K=2 1.055, and K=3 0.912. Keep only reproducible output-invariant wins; keep the resolved reduced-sidecar pre-FC investigation closed.
 2. **Optimize by paired A/B.** Reduce measured GPU, NVMe, ring, and host overheads only through reproducible, output-invariant, zero-swap wins. The transient source-loss START failure is root-caused and physically recovered (`2845feb2`).
-3. **Complete M5-4 integration.** First obtain owner placement decisions for rejected composed GDN/QSA, shared-expert DOWN, and nonlinear/state graphs; then intercept the remaining hot paths through the fail-closed registry and pass distributed 32K gates. Only HC-down currently has an owner-approved Metal exemption.
+3. **Complete M5-4 integration.** Implement the approved hybrid placements through the fail-closed registry and pass composed/discrete correctness followed by distributed 32K gates. All narrow Metal exemptions are approved; no CPU compute, tolerance changes, blanket fallback, or decode/MTP ANE is permitted.
 4. **Qualify the release.** Rebuild/attest current `main`, run the policy-compliant integrated suite, then demonstrate sustained **≥20.0 tok/s at 32K** with verified correctness, zero swap, and ≤5,120 MiB/node in the same configuration.
 
 ## Performance honesty
