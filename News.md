@@ -7,6 +7,13 @@ What has closed, what it cost and what it taught — **newest first**. The
 because a claim without its evidence is folklore, and because most of what this
 project has learned came from something going wrong.
 
+## 2026-12-04 — cache-policy A/B rejected; per-step attribution; busy-spin rejected
+
+- **Frequency/aging cache policy rejected.** Same-binary paired A/B (LRU, frequency, LRU, frequency) at 2,240 slots: exact 64-token output and zero swap in all eight arm-runs. `experts.load` improved in both pairs (−0.228 s and −0.365 s per 64 tokens), but tok/s improved only in the second (−0.054, +0.291). LRU's own span (0.149 tok/s) exceeds the first delta, so the strict "both improve in every pair" rule rejects it; LRU remains the production policy and the candidate code was reverted (`beb6b6d7`).
+- **Per-step wall attribution added.** Decode-only step timings sum exactly to decode time: `cacheLoad` 84–88 ms/token, `qsa` 46, `moeAllReduce` 39–44, `gdn` 42, `attentionAllReduce` 37, `routerTop10` 33, `routedQ4Partial` 31. The two ring phases cost 76–81 ms/token in situ, matching the benchmark p95 rather than p50 (`776e4f75`).
+- **L2 busy-spin rejected.** Spinning before the condition wait contends with the receiver thread for the channel mutex and regressed ring p50 from 432–451 µs to 843–917 µs. Reverted (`f9a361d1`).
+- Deployed production remains `fc9d218c` at 3.190 tok/s (2.969 post-reboot), exact 5/5, zero swap. 20 tok/s is still unmet.
+
 ## 2026-12-04 — post-reboot revalidation; MTP K=1 on L2; 20 tok/s ceiling quantified
 
 - After the graceful node shutdown/reboot, the deployed pipelined-L2 release revalidates at **2.969 tok/s** (exact 64 tokens, 4,072 MiB/node, zero swap) versus 3.190 before the reboot — normal run variance, same binary `fc9d218c`.
