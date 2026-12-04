@@ -7,6 +7,11 @@ What has closed, what it cost and what it taught — **newest first**. The
 because a claim without its evidence is folklore, and because most of what this
 project has learned came from something going wrong.
 
+## 2026-12-04 — ring/CB wakeup levers exhausted; per-layer floor quantified
+
+- Mutex spin (p50 843–917 µs), lock-free atomic spin (840–915 µs, p95 3.6 ms), and a shared-event CB wait (128.4 vs 147.2 µs, ~3 ms/token) were measured and all rejected.
+- With ring and host at their measured floors, 96 collectives ≈42 ms and 156 waits ≈22 ms; expert I/O (73 ms) and GPU (98 ms) already exceed 100 ms/token **before overlap**. Expert I/O cannot overlap within a layer because routing is only known after the attention ring. Reaching 10 tok/s needs ~75% cache hit rate or RAM-resident experts (8 GB nodes cannot), plus GPU/ring work — a model/hardware/architecture change, not micro-tuning.
+
 ## 2026-12-04 — TT comparison: distribution overhead is the gap; MTP dropped
 
 - TT reports **5.5 tok/s** for the same 125B-A6B 4-bit family on one M3 24 GB; TTDD measures **3.433 tok/s** on four M2s with 4× compute/bandwidth. After subtracting the in-situ ring (~78 ms) and excess host waits (~35–40 ms), TTDD's compute+I/O is about one Mac's per-token budget — distribution overhead is consuming the hardware advantage. Full analysis and ranked plan: [TT vs TTDD gap](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-12-04-ttdd-vs-tt-gap.md).
