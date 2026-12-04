@@ -7,7 +7,12 @@ What has closed, what it cost and what it taught — **newest first**. The
 because a claim without its evidence is folklore, and because most of what this
 project has learned came from something going wrong.
 
-## 2026-12-04 (latest) — routed gate/up qualified; DOWN and SiLU stay blocked
+## 2026-12-04 (latest) — cache analyzer hardened against false wins
+
+- `b21a59cb` requires frozen tokens, exact measurement identity, repeated-arm digest consistency, corroborated binary preflights, justified retries with all four rank logs, fresh A/B noise bounds, and improving expert load in every pair. The expanded suite passes **33/33** tests; the valid four-run prefix has zero unexpected validation errors.
+- This is validation tooling, not a cache verdict. The corrected retry2 launcher also fixes process-name detection for `ttdd-6d2c786a`.
+
+## 2026-12-04 — routed gate/up qualified; DOWN and SiLU stay blocked
 
 - `4609e6ff` adds real Q4 routed-expert export/qualification. Gate and UP each pass **0/1,536 mismatches** with deterministic repeated/padded-partial outputs and ANE-only `ios16.linear`. Routed DOWN fails strict placement on CPU and has no numerical qualification.
 - The production-shape `[128,320]` HC SiLU-scale probe also fails strict placement at `ios16.mul` on CPU. Owner decisions are limited to routed DOWN and SiLU-scale; gate/up receive no unnecessary exemption. Evidence: `ane-routed-q4.json` and `ane-silu-scale.json`.
