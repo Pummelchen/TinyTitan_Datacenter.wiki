@@ -7,7 +7,13 @@ What has closed, what it cost and what it taught — **newest first**. The
 because a claim without its evidence is folklore, and because most of what this
 project has learned came from something going wrong.
 
-## 2026-12-04 — raw-L2 ring shipped; UDP removed; deployed 2.804 tok/s
+## 2026-12-04 — pipelined L2 ring deployed; 3.190 tok/s
+
+- **Pipelined L2 control path** (`fe45bca1`): START and DATA are sent immediately; the sender waits only for the integrity DONE. A peer that is still loading is handled by deadline-bounded START retry with one DATA replay. The 10 KiB all-reduce fell from **0.766 ms to ~0.44 ms p50** (zero errors/retransmits), and a dropped-DATA test was recovered by FEC.
+- **Deployed release `fc9d218c…` (receipt `fe45bca1`)** passes the exact frozen 5/5 gate and the 64-token production K=0 ledger: **3.190 warmup-excluded tok/s**, 4,072 MiB/node, zero swap, exact output — **+31.4%** over the 2.427 UDP baseline. The first L2 release is retained as `bin/ttdd-l2-44cae8`.
+- Remaining 20 tok/s gaps: GPU/host dispatch (165.8 ms), expert NVMe (84.1 ms, ~78 ms floor), L2 ~42 ms, other 88.1 ms. Vision input remains recorded as M6-3.
+
+## 2026-12-04 — raw-L2 ring shipped; UDP removed; first L2 release 2.804 tok/s
 
 - **The ring is now raw L2 only.** `Sources/TB4NetC/TB4NetMessageChannel.c` uses BPF with EtherType `0x88B5` and the permanent per-USB-C-port NIC MAC table; the UDP socket path and the UDP bulk shim/Swift wrapper are deleted. TCP remains only for model download. Loopback tests use `AF_UNIX`, so no UDP remains anywhere.
 - **Deployed L2 release `44cae8e6…` (receipt `bb492e04`)** passes the exact frozen 5/5 reference gate on all four ranks and the 64-token production K=0 ledger: **2.804 warmup-excluded tok/s**, 47/47 window, exact 64 tokens, 4,072 MiB/node, zero swap. That is **+15.5%** over the UDP build (2.392/2.427), now retained as `bin/ttdd-udp-b6c8`.

@@ -16,7 +16,7 @@ Read [current status](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/ma
 | M4 — Phase A Runtime | Qualified K=0 execution, zero swap, checkpoint/resume; 2.789 tok/s / 3,391 MiB is a pre-fix ledger | **100%** |
 | M5-1 — CLI & OpenAI service | Unified commands, telemetry, persistent four-rank HTTP/SSE, live failure/recovery | **100% — service scope qualified** |
 | M5-2 — Predictive prefetch | Implemented, but disabled after measured contention | **60% — not part of current performance claim** |
-| M5-3 — MTP & final qualification | Raw-L2 transport deployed; K=0 now **2.804 tok/s** (exact, zero swap). Prior MTP sweep: K=1 1.083, K=2 1.055, K=3 0.912. Gaps: L2 control overhead, GPU/host dispatch, expert I/O | **70% — 20 tok/s unachieved, not ring-bound** |
+| M5-3 — MTP & final qualification | Pipelined raw-L2 deployed; K=0 now **3.190 tok/s** (exact, zero swap). Prior MTP sweep: K=1 1.083, K=2 1.055, K=3 0.912. Gaps: GPU/host dispatch, expert I/O | **72% — 20 tok/s unachieved, not ring-bound** |
 | M5-4 — Hybrid prefill integration | Four-rank pipeline loads 15/15 artifacts; all narrow Metal exemptions approved; composed GDN/QSA/shared/routed integration and 32K gates remain | **85% — implementation and 32K gates remain** |
 | M6 — Post-release | LAN control plane, eight-node study, vision-input investigation | **0% — planned** |
 
@@ -25,7 +25,7 @@ Read [current status](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/ma
 1. **Benchmark cache and verification overhead by paired A/B.** The matched 2,240-slot sweep is complete: K=0 is fastest at 2.273/2.386 tok/s versus K=1 1.083, K=2 1.055, and K=3 0.912. Keep only reproducible output-invariant wins; keep the resolved reduced-sidecar pre-FC investigation closed.
 2. **Optimize by paired A/B.** Reduce measured GPU, NVMe, ring, and host overheads only through reproducible, output-invariant, zero-swap wins. The transient source-loss START failure is root-caused and physically recovered (`2845feb2`).
 3. **Complete M5-4 integration.** Implement the approved hybrid placements through the fail-closed registry and pass composed/discrete correctness followed by distributed 32K gates. All narrow Metal exemptions are approved; no CPU compute, tolerance changes, blanket fallback, or decode/MTP ANE is permitted.
-4. **Raw L2 is shipped and deployed** (`44cae8e6`, 2.804 tok/s). Next: remove one L2 control round trip (0.766 ms → target <0.4 ms), cut GPU/host dispatch (165.8 ms), and amortize expert I/O (84.1 ms) before re-measuring the ≥20 tok/s gate. Qualify 32K correctness with zero swap and ≤5,120 MiB/node separately.
+4. **Pipelined raw L2 is shipped and deployed** (`fc9d218c`, 3.190 tok/s). Next: cut GPU/host dispatch (165.8 ms) and amortize expert I/O (84.1 ms); the L2 collective is already ~0.44 ms. Re-measure the ≥20 tok/s gate after those changes, and qualify 32K correctness with zero swap and ≤5,120 MiB/node separately.
 
 ## Performance honesty
 
