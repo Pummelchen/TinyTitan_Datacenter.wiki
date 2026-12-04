@@ -7,6 +7,12 @@ What has closed, what it cost and what it taught — **newest first**. The
 because a claim without its evidence is folklore, and because most of what this
 project has learned came from something going wrong.
 
+## 2026-12-04 — GDN-only attention hybrid integrated; QSA composition rejected on frozen score tolerance
+
+- `9fccc0f5`: the ANE hcAttnUp graph (owner-qualified, zero-mismatch) now composes inside the GDN HC block — Metal grouped norm/down/SiLU-scale, ANE up projection, Metal read-mix — with the partition resolved before any state write so a missing artifact fails closed without mutation. Two-step parity, fail-closed, and state-invariance pass on node4 (rank 3) and node1 (rank 0), ~30 s per run of real ANE work (`ane-attention-hybrid.json`).
+- The same composition inside the QSA path kept every discrete selection exact but drifted scores to 131.48254 vs 131.49539 (delta 0.01285 against the frozen `.qsaScore` bound 0.00226) — consistent with the earlier composed-negative experiment. The owner approved the **GDN-only** hybrid; QSA layers keep the complete fused Metal HC block, and the QSA test is now a documented skip pointing at the evidence. No tolerance changed.
+- Deployment note: layer-0 hcAttnUp artifacts were exported from the per-rank mirrors and deployed into the rank0/rank1/rank2 trees on node1-3; node4 rank3 already carried it.
+
 ## 2026-12-04 (latest) — owner approves narrow hybrid prefill placement
 
 - `3525868e` records the owner’s approval of every recommended narrow Metal exemption: composed GDN QKV/Z/out, six QSA projections, QSA score/selection/state, shared/routed DOWN, grouped RMSNorm, HC SiLU-scale, SwiGLU, routing softmax, GDN recurrence, and PLE-row state. Qualified HC-up/router/shared/routed gate/up remain ANE; GDN A/B require composed gates.
