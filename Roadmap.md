@@ -17,7 +17,7 @@ Read [current status](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/ma
 | M5-1 — CLI & OpenAI service | Unified commands, telemetry, persistent four-rank HTTP/SSE, live failure/recovery | **100% — service scope qualified** |
 | M5-2 — Predictive prefetch | Implemented, but disabled after measured contention | **60% — not part of current performance claim** |
 | M5-3 — MTP & final qualification | Matched 2,240-slot K=0 is fastest (2.273/2.386) versus K=1 1.083, K=2 1.055, K=3 0.912; all outputs exact and zero-swap | **70% — useful acceleration and final gate remain** |
-| M5-4 — ANE prefill integration | Four-rank pipeline loads 15/15 artifacts; HC-MLP-up/router and shared gate/up substitution pass; GDN/QSA/attention-HC, shared-DOWN/nonlinear decisions, and 32K gates remain | **80% — remaining integration and 32K gates** |
+| M5-4 — ANE prefill integration | Four-rank pipeline loads 15/15 artifacts; HC-MLP-up/router and shared gate/up substitution pass; composed-GDN/QSA rejected pending owner placement decision; shared-DOWN/nonlinear decisions and 32K gates remain | **80% — remaining integration and 32K gates** |
 | M6 — Post-release | LAN control plane, eight-node study, vision-input investigation | **0% — planned** |
 
 ## M5 execution order

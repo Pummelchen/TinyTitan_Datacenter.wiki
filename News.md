@@ -7,7 +7,12 @@ What has closed, what it cost and what it taught — **newest first**. The
 because a claim without its evidence is folklore, and because most of what this
 project has learned came from something going wrong.
 
-## 2026-12-04 (latest) — shared-expert gate/up ANE substitution qualified
+## 2026-12-04 (latest) — composed GDN/QSA ANE experiment rejected
+
+- `6d2c786a` records the negative gate: direct high+residual GDN/QSA projections pass their Metal oracles, but composed two-token GDN fails 4 outputs and QSA fails 22 assertions, including strict score errors. Four-way split-K worsens every tested projection and introduces an index-Q mismatch.
+- The experimental source was reverted after preserving logs and a patch. No tolerance change, split-K integration, or new Metal exemption is granted; GDN/QSA now require an owner placement decision. Evidence: `benchmark/results/2026-12-04/ane-attention-composed-negative.json`.
+
+## 2026-12-04 — shared-expert gate/up ANE substitution qualified
 
 - `5fd0e6d5` integrates prefill-only shared-expert gate/up partitions. The independent node1 test compares two tokens and all 2,560 outputs per token within the unchanged FP16 tolerance, verifies the inactive Metal path, and proves empty-registry fail-closed behavior.
 - Shared DOWN and nonlinears remain on Metal; DOWN is still unqualified and no new exemption is granted. Evidence: `benchmark/results/2026-12-04/ane-shared-gate-up.json`.
