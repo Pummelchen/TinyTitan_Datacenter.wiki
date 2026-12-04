@@ -7,6 +7,12 @@ What has closed, what it cost and what it taught — **newest first**. The
 because a claim without its evidence is folklore, and because most of what this
 project has learned came from something going wrong.
 
+## 2026-12-04 — cache refined to 2,880 slots; release e0782185 at 3.433 tok/s
+
+- Two further same-binary paired A/Bs refined capacity: 2,560→2,720 (+0.269/+0.226 tok/s) and 2,720→2,880 (+0.095/+0.093), with `experts.load` improving in every pair. All runs exact, zero swap, complete windows; 2,880 peaks at 4,584 MiB/node (cap 5,120). 3,200 remains rejected.
+- **Deployed release `e0782185…` (receipt `a036d869`)** uses 2,880 by default, passes the exact 5/5 gate and the K=0 ledger at **3.433 tok/s**, 4,584 MiB/node, zero swap. The 2,560 release is retained as `bin/ttdd-l2-02be`.
+- Cumulative verified gain from the UDP baseline: **2.427 → 3.433 tok/s (+41.5%)**. 20 tok/s is still unmet.
+
 ## 2026-12-04 — 2,560-slot cache adopted; release 02be071c at 3.165 tok/s
 
 - **Cache capacity 2,560 beats 2,240 in both paired runs.** Same-binary A/B: A 2.906837/2.893690 tok/s, B 3.156920/3.200925; deltas +0.250 and +0.307 tok/s (mean +0.279, +9.6%), with `experts.load` −0.342/−0.371 s per 64 tokens. Exact 64-token output, complete windows, zero swap, peak 4,327 MiB/node (cap 5,120). The 3,200-slot candidate remains rejected.

@@ -1,7 +1,7 @@
 # TTDD Plan V3 — Milestone & Task Tracker
 
-- **Current source:** `main` [`485caf01`](https://github.com/Pummelchen/TinyTitan_Datacenter/commit/485caf01) (2,560-slot cache adopted, release `02be071c`; per-step attribution; frequency cache and busy-spin rejected; pipelined raw-L2). See [decode cost model](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-12-04-decode-cost-model.md) and [vision requirement](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-12-04-vision-input-requirement.md). See the [ANE integration plan](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-12-03-ane-integration-plan.md) and [handover doc](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-12-03-handover-prompt.md).
-- **Deployed node executable:** `02be071c2dedbdafe1a9d909ecdc61c5aabda5c8ac0883404fa503d0fa3c6fa6` (receipt commit `508c5657`) at `~/Downloads/TTDD/bin/ttdd` on `node1`–`node4`; pipelined raw-L2 with 2,560-slot cache; passed the frozen 5/5 gate (`gate-cap-release`) and K=0 ledger (`ledger-cap-release-k0`, **3.165 tok/s**, 4,327 MiB/node, zero swap). Prior pipelined build retained as `bin/ttdd-l2-fc9d`; first L2 as `bin/ttdd-l2-44cae8`; UDP as `bin/ttdd-udp-b6c8`.
+- **Current source:** `main` [`a3eb2aaf`](https://github.com/Pummelchen/TinyTitan_Datacenter/commit/a3eb2aaf) (2,880-slot cache adopted, release `e0782185` at 3.433 tok/s; capacity refinement A/Bs; pipelined raw-L2). See [decode cost model](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-12-04-decode-cost-model.md) and [vision requirement](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-12-04-vision-input-requirement.md). See the [ANE integration plan](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-12-03-ane-integration-plan.md) and [handover doc](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-12-03-handover-prompt.md).
+- **Deployed node executable:** `e0782185733b686b08a0e927731ac438ea2b9304642b14503460521c92d86548` (receipt commit `a036d869`) at `~/Downloads/TTDD/bin/ttdd` on `node1`–`node4`; pipelined raw-L2 with 2,880-slot cache; passed the frozen 5/5 gate (`gate-cap2880-release`) and K=0 ledger (`ledger-cap2880-release-k0`, **3.433 tok/s**, 4,584 MiB/node, zero swap). 2,560 build retained as `bin/ttdd-l2-02be`; earlier builds remain.
 - **Authoritative details:** [current status](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-12-02-current-status.md).
 - **Historical changes:** [News](News).
 
@@ -167,7 +167,7 @@ Every task ID retains its specification in the [V3 coding blueprint](https://git
 | --- | --- | ---: | --- |
 | **M5-1** | Unified CLI, deployment, ledgers, OpenAI endpoint | **100% for service scope** | 41 focused tests and live four-rank completion/failure/recovery pass; final current-main release build remains under M5-3.g |
 | **M5-2** | Predictive SSD prefetch | **100% — investigated, rejected** | Same-binary A/B: depth 6 slower in both pairs (mean −0.1076 tok/s). 17,484 predictions produced **0 scheduled reads** because predicted routes are already resident and misses are unpredicted. Demand-only stays |
-| **M5-3** | MTP execution and final ≥20 tok/s qualification | **73%** | K=0 now **3.165 tok/s** on the deployed 2,560-slot L2 release (exact, zero swap); prior matched sweep K=1 1.083 (20/42), K=2 1.055, K=3 0.912. K=0 is fastest; useful MTP acceleration and the 20 tok/s gate remain |
+| **M5-3** | MTP execution and final ≥20 tok/s qualification | **75%** | K=0 now **3.433 tok/s** on the deployed 2,880-slot L2 release (exact, zero swap); prior matched sweep K=1 1.083 (20/42), K=2 1.055, K=3 0.912. K=0 is fastest; useful MTP acceleration and the 20 tok/s gate remain |
 | **M5-4** | Distributed prefill with exact owner-approved Metal exemptions | **85%** | Four-rank pipeline loads 15/15; all narrow placement decisions approved. Hybrid hot-path correctness, composed GDN/QSA/shared/routed integration, and 32K gates remain open |
 
 #### M5-1 — CLI, deployment, and service
@@ -177,7 +177,7 @@ Every task ID retains its specification in the [V3 coding blueprint](https://git
 | M5-1.a — Existing info/reference/pack commands | **100%** | Preserve compatibility |
 | M5-1.b — Strict verify command | **100%** | Published and verified |
 | M5-1.c — Reviewed M2 release builder/receipt | **100%** | Approved production flags |
-| M5-1.d — Integrated M2 build/deployment | **100% for deployed L2 `02be071c`** | Receipt `508c5657`/hash match on all four nodes; exact 5/5 gate and 3.165 tok/s K=0 ledger at 2,560 slots |
+| M5-1.d — Integrated M2 build/deployment | **100% for deployed L2 `e0782185`** | Receipt `a036d869`/hash match on all four nodes; exact 5/5 gate and 3.433 tok/s K=0 ledger at 2,880 slots |
 | M5-1.e — Run/run-layer/benchmark/timing ledgers | **100%** | Physical commands and resource ledgers exist |
 | M5-1.f — OpenAI-compatible cluster endpoint | **100%** | 41 focused tests plus live `/v1/completions`, chat/SSE, idle, failure, and recovery gates pass |
 | M5-1.f1 — HTTP listener/lifecycle | **100%** | Listener and loopback tests pass |
@@ -252,7 +252,7 @@ Every task ID retains its specification in the [V3 coding blueprint](https://git
 | GPU kernel headroom | Pure GEMV math ~18–20 ms/token at 67–90 GiB/s; measured GPU 98.2 ms | Gap is dispatch/round-trip and non-GEMV kernels (QSA score 30.2, GDN 28.6). Dispatch merging helps but cannot close 8× |
 | Cache reservation | **Rejected and reverted** | Correctness qualified (29 focused tests + lifecycle review), but A/B direction reverses: old 2.294/2.414/2.393 versus new 2.398/2.259 tok/s; paired deltas +1.86% / −6.02%. No performance credit (`cache-ab-r2-summary.json`) |
 | Cache capacity (2,240 vs 3,200) | **3,200 rejected** | 7-run A/B on `b6c8f12b`: all B−A deltas negative (mean −0.1571 tok/s) despite lower `experts.load`; 3,200 adds 765 MiB/node without throughput (`cache-capacity-ab-b6c8-1796356876-report.md`) |
-| Cache capacity (2,240 vs 2,560) | **Adopted 2,560** | Same-binary paired A/B: tok/s +0.250/+0.307 (+9.6% mean) and `experts.load` −0.342/−0.371 s per 64 tokens in **both** pairs; exact output, zero swap, 4,327 MiB/node. Release `02be071c` (`508c5657`) |
+| Cache capacity refinement | **Adopted 2,880** | 2,240→2,560: +0.279 tok/s; 2,560→2,720: +0.247; 2,720→2,880: +0.094. Every pair improved `experts.load` too; exact output, zero swap, 4,584 MiB/node. Release `e0782185` (`a036d869`); 3,200 remains rejected |
 | MTP Q4 storage | Q4/BF16 produce identical draft tokens; 26.3 ms/draft | Do not investigate Q4 first; compare BF16 forward conventions with TT |
 | MTP acceptance / acceleration | **Matched sweep complete; K=0 fastest** | 2,240 slots: K=0 2.273/2.386 tok/s; K=1 1.083 (20/42); K=2 1.055 (23/79); K=3 0.912 (23/118). Exact outputs, complete windows, zero swap. No speculative-K acceleration; next lever is cache/verification overhead, not deeper drafts |
 | GPU | 128.8 ms/tok in qualified K=0 run | Remaining CB synchronization and host marshaling |
