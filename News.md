@@ -7,6 +7,12 @@ What has closed, what it cost and what it taught — **newest first**. The
 because a claim without its evidence is folklore, and because most of what this
 project has learned came from something going wrong.
 
+## 2026-12-07 — Swift UDP/TCP controls qualify all four Thunderbolt links
+
+- `29e2b265` adds a standalone Swift UDP/TCP client/server probe and all-link runner for hardware/network isolation, not production fallback.
+- The finished probe uses exact payload and peer validation, bounded UDP retries, duplicate handling, fresh nonblocking TCP connection attempts, `getpeername` confirmation, partial-I/O loops, `SIGPIPE` suppression, and 15-second command watchdogs.
+- Final matrices pass **100/100 UDP and TCP request/response rounds on every link**, with zero failures. Normal IP delivery is therefore available as a control while raw-L2 failures are investigated separately.
+
 ## 2026-12-07 — inline burst FIFO corruption root-caused and fixed
 
 - Exact sequence mismatches were traced to a 16-slot inline sender versus an 8-message receiver queue. Queue-full drops were followed by acceptance of later transfer IDs ahead of the missing frame, explaining expected 888/948 versus actual 898/900/953.
