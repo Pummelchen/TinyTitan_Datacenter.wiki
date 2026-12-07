@@ -7,6 +7,10 @@ What has closed, what it cost and what it taught — **newest first**. The
 because a claim without its evidence is folklore, and because most of what this
 project has learned came from something going wrong.
 
+## 2026-12-07 — Swift test transport recovers a lost first frame
+
+`8020ec70` brings deadline-bounded retries to Swift ping and saturation. Each of the eight directed Thunderbolt links delivered a verified 1 MiB after its receiver started late. [Physical qualification](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/8020ec70/docs/redesign/2026-12-07-tb4net-layer-probe.md#swift-late-peer-qualification).
+
 ## 2026-12-07 — four-node raw-L2 handshake recovery
 
 `051f6a43` fixes an inline send that could wait until timeout when its peer opened BPF after the first write. The staged candidate passed the delayed-peer regression three times, two full-ring benchmarks, and the frozen five-token model gate on all four nodes. The independent Swift probe retains every matching BPF record and passed its small-frame and jumbo checks. [Qualification report](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/051f6a43/docs/redesign/2026-12-07-tb4net-layer-probe.md#late-peer-qualification).
