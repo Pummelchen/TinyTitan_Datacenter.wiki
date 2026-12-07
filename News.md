@@ -17,6 +17,7 @@ project has learned came from something going wrong.
 
 - Exact sequence mismatches were traced to a 16-slot inline sender versus an 8-message receiver queue. Queue-full drops were followed by acceptance of later transfer IDs ahead of the missing frame, explaining expected 888/948 versus actual 898/900/953.
 - `d3b7a589` enforces exact next-transfer acceptance with wraparound and raises the default receive queue to 32. Focused ordering and existing backpressure/duplicate/wrong-transfer/bidirectional tests pass; independent review is clean.
+- `e7a466c3` ports the same duplicate, next-ID, wraparound, queue-full, and 32-message capacity behavior to `TB4NetSwift`. Five queue regressions were red before implementation; all 18 Swift tests pass on node4. There is no separate C++ TB4Net tree; the original implementation is C99.
 - A 32-frame physical burst probe is included, but the separate total raw-L2 outage still prevents end-to-end requalification. Production is not declared recovered.
 
 ## 2026-12-07 — layered TB4Net probe isolates post-reboot raw-L2 outage
