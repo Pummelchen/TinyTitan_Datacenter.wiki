@@ -7,6 +7,10 @@ What has closed, what it cost and what it taught — **newest first**. The
 because a claim without its evidence is folklore, and because most of what this
 project has learned came from something going wrong.
 
+## 2026-12-07 — TB4Net passes the payload and traffic matrix; two limits recorded
+
+`258a17e9` verifies `0e53730a` on all four nodes: 8 B–4 MiB ring payloads, the 8,800/8,804 inline boundary, 70/70 fresh ring starts, full-duplex layer probes, and 1 GiB streaming over all eight directed links. Every payload is exact with zero protocol errors; production-size payloads are retransmission-free and the 1 GiB stream has zero retransmits. Single 1–4 MiB messages recover exactly but pay heavy retransmission/FEC cost, and the direct-duplex diagnostic needs a ~100 ms startup settle. Unit suites are green after fixing two test-contract defects. [Verification report](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/258a17e9/docs/redesign/2026-12-07-tb4net-verification.md).
+
 ## 2026-12-07 — Swift test transport recovers a lost first frame
 
 `8020ec70` brings deadline-bounded retries to Swift ping and saturation. Each of the eight directed Thunderbolt links delivered a verified 1 MiB after its receiver started late. [Physical qualification](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/8020ec70/docs/redesign/2026-12-07-tb4net-layer-probe.md#swift-late-peer-qualification).
