@@ -7,6 +7,12 @@ What has closed, what it cost and what it taught — **newest first**. The
 because a claim without its evidence is folklore, and because most of what this
 project has learned came from something going wrong.
 
+## 2026-12-07 — inline burst FIFO corruption root-caused and fixed
+
+- Exact sequence mismatches were traced to a 16-slot inline sender versus an 8-message receiver queue. Queue-full drops were followed by acceptance of later transfer IDs ahead of the missing frame, explaining expected 888/948 versus actual 898/900/953.
+- `d3b7a589` enforces exact next-transfer acceptance with wraparound and raises the default receive queue to 32. Focused ordering and existing backpressure/duplicate/wrong-transfer/bidirectional tests pass; independent review is clean.
+- A 32-frame physical burst probe is included, but the separate total raw-L2 outage still prevents end-to-end requalification. Production is not declared recovered.
+
 ## 2026-12-07 — layered TB4Net probe isolates post-reboot raw-L2 outage
 
 - After all four nodes rebooted, current and retained TTDD builds timed out during the raw-L2 handshake. Direct Thunderbolt IPv4 links passed with zero loss, but the C channel probe failed inline receive and multi-frame DONE on all ranks.
