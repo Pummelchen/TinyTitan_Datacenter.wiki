@@ -7,6 +7,10 @@ What has closed, what it cost and what it taught — **newest first**. The
 because a claim without its evidence is folklore, and because most of what this
 project has learned came from something going wrong.
 
+## 2026-12-07 — four-node raw-L2 handshake recovery
+
+`051f6a43` fixes an inline send that could wait until timeout when its peer opened BPF after the first write. The staged candidate passed the delayed-peer regression three times, two full-ring benchmarks, and the frozen five-token model gate on all four nodes. The independent Swift probe retains every matching BPF record and passed its small-frame and jumbo checks. [Qualification report](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/051f6a43/docs/redesign/2026-12-07-tb4net-layer-probe.md#late-peer-qualification).
+
 ## 2026-12-07 — all-node UDP/TCP size matrix passes
 
 - `92fba6f7` adds `tools/swift_ip_size_matrix.sh` and configurable payload/round support to the Swift probe.
