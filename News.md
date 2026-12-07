@@ -7,6 +7,12 @@ What has closed, what it cost and what it taught — **newest first**. The
 because a claim without its evidence is folklore, and because most of what this
 project has learned came from something going wrong.
 
+## 2026-12-07 — layered TB4Net probe isolates post-reboot raw-L2 outage
+
+- After all four nodes rebooted, current and retained TTDD builds timed out during the raw-L2 handshake. Direct Thunderbolt IPv4 links passed with zero loss, but the C channel probe failed inline receive and multi-frame DONE on all ranks.
+- A vendor raw-L2 probe initially passed node1→node2 at 189 µs minimum RTT, then later failed too while IP remained healthy. This rules out a newest-binary-only explanation; the exact kernel/driver mechanism remains open and production inference is paused.
+- Added `tools/tb4net_layer_probe.c` and the [full evidence report](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-12-07-tb4net-layer-probe.md) in `3210b085`. Next gate: privileged interface reset or coordinated reboot, then vendor probe, C probe, and `bench-ring`.
+
 ## 2026-12-04 — consolidated 20 tok/s hunt published
 
 - Full campaign record: **2.427 → 3.433 tok/s (+41.5%)** from raw-L2 transport, START+DATA pipelining, and cache 2,240→2,880, with exact output and zero swap. Every rejected lever is documented with its measurement: ring wakeups/QoS/shared events, split expert I/O, NVMe batching, 1.080× compression, QSA parallelism/CB merge (3.259), HC SiLU fusion (3.369), frequency cache, 3,200 slots, and MTP (1.395, dropped).
