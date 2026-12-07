@@ -11,7 +11,8 @@ project has learned came from something going wrong.
 
 - After all four nodes rebooted, current and retained TTDD builds timed out during the raw-L2 handshake. Direct Thunderbolt IPv4 links passed with zero loss, but the C channel probe failed inline receive and multi-frame DONE on all ranks.
 - A vendor raw-L2 probe initially passed node1→node2 at 189 µs minimum RTT, then later failed too while IP remained healthy. This rules out a newest-binary-only explanation; the exact kernel/driver mechanism remains open and production inference is paused.
-- Added `tools/tb4net_layer_probe.c` and the [full evidence report](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-12-07-tb4net-layer-probe.md) in `3210b085`. Next gate: privileged interface reset or coordinated reboot, then vendor probe, C probe, and `bench-ring`.
+- Added `tools/tb4net_layer_probe.c` and the [full evidence report](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-12-07-tb4net-layer-probe.md) in `3210b085`.
+- Follow-up root recovery tests found no fix: interface reset, two-node reboot, root BPF, and root AF_NDRV all failed. BPF also misses ordinary ICMP while ping succeeds, implicating the Skywalk/channel-I/O data path. SIP blocks the attempted Skywalk/configd recovery controls; no security bypass or forbidden UDP/TCP fallback was used.
 
 ## 2026-12-04 — consolidated 20 tok/s hunt published
 
