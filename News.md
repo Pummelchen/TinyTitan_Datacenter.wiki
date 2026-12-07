@@ -7,6 +7,12 @@ What has closed, what it cost and what it taught — **newest first**. The
 because a claim without its evidence is folklore, and because most of what this
 project has learned came from something going wrong.
 
+## 2026-12-07 — TB4Net bulk windows and explicit startup readiness
+
+`50f08e01` fixes the two residual transport limits. Bulk messages now use bounded, whole-FEC-stripe windows with indexed FIN/NACK credit and selective replay; the 1 MiB/4 MiB ring matrix is exact with **zero retransmits, FEC, or protocol errors**. Inline handshake phases and the duplex probe wait for DONE, while `--start-stdin` and Swift receiver-ready markers replace arbitrary startup sleeps.
+
+The four-node gate passes **100/100 synchronized duplex starts** with zero retries, **70/70 fresh production starts** (three separately classified pre-launch SSH retries), and the repeated 100-round benchmark. C and Swift each match all eight directed 1 GiB sender/receiver SHA-256 pairs: C has zero recovery; Swift completes with 132 recovered retries. Node-side suites pass 49 TB4Net (two source-inventory skips), 23 Swift, and 21 Transport tests in both wire modes. Six clean interleaved old/new 10 KiB pairs show mixed directions (+2.385 µs reduce, +0.802 µs gather mean), so no speedup is claimed. [Verification report](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-12-07-tb4net-verification.md).
+
 ## 2026-12-07 — independent C/Swift saturation cross-check
 
 `63bf93c1` adds a separate sender/receiver cross-check: all eight directed C and Swift 1 GiB streams match SHA-256. C bulk streaming has zero recovery events; Swift recovers through 150 retries without failure. C small inline traffic records 2,416 retransmits; Swift small traffic has zero. This supplements the primary matrix and does not replace its qualification. [Report](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-12-07-tb4net-saturation-verification.md).
