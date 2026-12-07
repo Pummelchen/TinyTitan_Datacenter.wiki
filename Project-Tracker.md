@@ -229,7 +229,7 @@ Every task ID retains its specification in the [V3 coding blueprint](https://git
 | --- | --- | ---: | --- |
 | **M6-1** | Dedicated-switch LAN control-plane offload | **0%** | Planned post-release measurement |
 | **M6-2** | Eight-node scaling investigation | **0%** | Quantitative go/no-go study |
-| **M6-3** | Vision input for Qwen 3.8 Flash Next | **0% — requirement recorded** | Images required; video only if the checkpoint supports temporal input. Needs verified vision tensors in source/package receipts, deterministic preprocessing, encoder/projector placement under the compute policy, OpenAI `image_url` content parts, four-rank parity, zero swap, ≤5,120 MiB/node. Explicit unsupported-video rejection if absent ([requirement](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-12-04-vision-input-requirement.md)) |
+| **M6-3** | Vision input for Qwen 3.8 Flash Next | **0% — requirement recorded; fixture ready** | Images required; video only if the checkpoint supports temporal input. Needs verified vision tensors in source/package receipts, deterministic preprocessing, encoder/projector placement under the compute policy, OpenAI `image_url` content parts, four-rank parity, zero swap, ≤5,120 MiB/node. Explicit unsupported-video rejection if absent. The 25-subject JPEG/PDF/MP4 corpus is now committed under `media_test/` for future client tests only; no vision path is implemented ([requirement](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-12-04-vision-input-requirement.md)) |
 
 ## Active diagnostics
 
