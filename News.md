@@ -7,6 +7,10 @@ What has closed, what it cost and what it taught — **newest first**. The
 because a claim without its evidence is folklore, and because most of what this
 project has learned came from something going wrong.
 
+## 2026-12-07 — independent C/Swift saturation cross-check
+
+`63bf93c1` adds a separate sender/receiver cross-check: all eight directed C and Swift 1 GiB streams match SHA-256. C bulk streaming has zero recovery events; Swift recovers through 150 retries without failure. C small inline traffic records 2,416 retransmits; Swift small traffic has zero. This supplements the primary matrix and does not replace its qualification. [Report](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-12-07-tb4net-saturation-verification.md).
+
 ## 2026-12-07 — TB4Net passes the payload and traffic matrix; two limits recorded
 
 `258a17e9` verifies `0e53730a` on all four nodes: 8 B–4 MiB ring payloads, the 8,800/8,804 inline boundary, 70/70 fresh ring starts, full-duplex layer probes, and 1 GiB streaming over all eight directed links. Every payload is exact with zero protocol errors; production-size payloads are retransmission-free and the 1 GiB stream has zero retransmits. Single 1–4 MiB messages recover exactly but pay heavy retransmission/FEC cost, and the direct-duplex diagnostic needs a ~100 ms startup settle. Unit suites are green after fixing two test-contract defects. [Verification report](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/258a17e9/docs/redesign/2026-12-07-tb4net-verification.md).
