@@ -7,6 +7,12 @@ What has closed, what it cost and what it taught — **newest first**. The
 because a claim without its evidence is folklore, and because most of what this
 project has learned came from something going wrong.
 
+## 2026-12-07 — all-node UDP/TCP size matrix passes
+
+- `92fba6f7` adds `tools/swift_ip_size_matrix.sh` and configurable payload/round support to the Swift probe.
+- Final matrix: every link passes 100 small UDP/TCP exchanges, 8 KiB UDP, 1 MiB TCP, exact 16 MiB chunked UDP streams, and 16 MiB TCP messages. Zero failures; independent review is clean.
+- A maximum 65,507-byte UDP datagram returns `EMSGSIZE` on all links, so large UDP uses verified 8 KiB chunks. Earlier timeouts are not presented as hardware proof; the final matrix is green. This provides a normal-IP control for raw-L2 failures.
+
 ## 2026-12-07 — Swift UDP/TCP controls qualify all four Thunderbolt links
 
 - `29e2b265` adds a standalone Swift UDP/TCP client/server probe and all-link runner for hardware/network isolation, not production fallback.
