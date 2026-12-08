@@ -7,6 +7,10 @@ What has closed, what it cost and what it taught — **newest first**. The
 because a claim without its evidence is folklore, and because most of what this
 project has learned came from something going wrong.
 
+## 2026-12-08 — OpenAI Responses and Anthropic Messages surfaces
+
+TTDD now serves the two APIs the terminal coding clients use: `POST /v1/responses` (Codex) and `POST /v1/messages` plus `/v1/messages/count_tokens` (Claude Code), mapped onto the same image/PDF/video prompt path as chat completions. Request decoding follows the published schemas; response objects and streaming use the documented event sets; errors use each vendor's envelope. Responses accepts `input_text`, `input_image`, `input_file`, `input_video`; Anthropic accepts string/blocks content, `image`, `document` (base64 PDF or text), `tool_result` text and `stop_sequences`. Tool definitions are accepted but not executed, since the cluster model does not emit tool calls. OpenAIServerTests: **23/23**, including video input, count_tokens and stop-sequence truncation. Media turns remain prefill-bound on the current cluster. [Commit](https://github.com/Pummelchen/TinyTitan_Datacenter/commit/02e5771a).
+
 ## 2026-12-08 — media input runs on the GPU: 75/75 corpus files
 
 The committed `media_test/` corpus (25 subjects × JPEG, one-page PDF, five-second H.264 clip) now completes through the Metal vision tower: **75/75 files**, backend `metal` on every rank, **486 MiB** peak, 24,174 media tokens. GPU vs CPU oracle on `cat.jpg` differs by **1.08e-05** (bound 1e-4). The 333-tensor BF16 sidecar is extracted from the pinned `Qwen/Qwen3.8-Flash-Next` revision and shape-checked against `vision_config`; the deployed container is sha256 `6eb9e554…` after a per-tensor comparison with the extracted file.
