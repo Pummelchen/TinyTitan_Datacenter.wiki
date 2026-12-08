@@ -7,6 +7,10 @@ What has closed, what it cost and what it taught — **newest first**. The
 because a claim without its evidence is folklore, and because most of what this
 project has learned came from something going wrong.
 
+## 2026-12-09 — +300 MiB cache: no gain, over budget on rank 0
+
+Raising the cache budget by 377 slots (3,392 → 3,769, 4,070 → 4,523 slots) uses ~300 MiB more RAM per node but does not improve the chapter prompt: TTFT 6.143→6.083 s, prefill 6.075→6.012 s, decode 9.869→9.832 tok/s. Rank 0 reaches **5,129 MB** and swap rises by **77.6 MB**, over the 5,120 MiB budget; nodes 2–4 stay at 5,031–5,034 MB with unchanged swap. The 3,392 budget remains the ceiling. [Recording](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-12-08-prompt-ttft-recording.md).
+
 ## 2026-12-08 — chapter prompt timing on the receipted node1 release
 
 The prompt `difference swift and c++ in detail in 10 chapters` ran on all four ranks with the release built **on node1** (commit `2d0997bc`, artifact `2f36414b…`, receipted `-O`/`-O2`; TB4NetC’s response file carries `-Os … -O2`). At a 3,392 budget (4,070 slots): 64 prompt tokens, **TTFT 6.157 s**, server **prefill 6.085 s = 10.52 tok/s**, **decode 9.80 tok/s** over 512 tokens (52.1 s), 8.79 tok/s end-to-end. TTFT is ~99% prefill; the prefill path is running at decode-like speed. [Recording](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-12-08-prompt-ttft-recording.md).
