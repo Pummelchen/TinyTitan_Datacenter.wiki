@@ -7,6 +7,12 @@ What has closed, what it cost and what it taught — **newest first**. The
 because a claim without its evidence is folklore, and because most of what this
 project has learned came from something going wrong.
 
+## 2026-12-08 — Metal trace labels added; serving overhead excluded
+
+`72c92625` adds opt-in `TTDD_METAL_TRACE_LABELS=1` command-buffer labels for GDN, QSA, MoE, speculative-router, and final operations. The earlier attached trace attributes about **2.03 ms/token** to the final LM-head command; Shader Timeline is unsupported on the M2, so no instruction-level claim is made. Traced wall time is discarded.
+
+The OpenAI callback already dispatches detokenization and SSE writes away from decode. A node1 proxy of its lock/check/enqueue path measured **1.857 µs/token**, excluding serving backpressure as a material target. Release build and both real-backend loopback tests pass with labels enabled. Decode remains **11.31–11.37 tok/s**, so the 12 tok/s goal is still open. [Campaign evidence](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-12-08-decode-12tok-campaign.md).
+
 ## 2026-12-08 — paired BPF receive-spin win reaches 11.37 tok/s by default
 
 `62e00355` restores a 2,500 µs default BPF receiver spin after paired four-node evidence showed that the zero-spin stall-recovery default left avoidable kernel wakeups in the decode ring. Decode improved in both pairs: **96.08→88.92** and **96.09→87.88 ms/token**, with identical response SHA-256. Attention and MoE ring time each fell by roughly 3 ms/token. Two no-override default runs confirmed **11.31 and 11.37 tok/s** at the 3,392-slot budget.
