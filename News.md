@@ -7,6 +7,12 @@ What has closed, what it cost and what it taught — **newest first**. The
 because a claim without its evidence is folklore, and because most of what this
 project has learned came from something going wrong.
 
+## 2026-12-08 — paired BPF receive-spin win reaches 11.37 tok/s by default
+
+`62e00355` restores a 2,500 µs default BPF receiver spin after paired four-node evidence showed that the zero-spin stall-recovery default left avoidable kernel wakeups in the decode ring. Decode improved in both pairs: **96.08→88.92** and **96.09→87.88 ms/token**, with identical response SHA-256. Attention and MoE ring time each fell by roughly 3 ms/token. Two no-override default runs confirmed **11.31 and 11.37 tok/s** at the 3,392-slot budget.
+
+The C change preserves `TTDD_BPF_SPIN_US=0` as an opt-out. Its updated regression was red before and green after the change; TB4NetTests passed 55 executed with two skips, and TransportTests passed 22/22 in both wire modes. The ledger records rejected kernel, prefetch, longer-spin, piggyback-ACK, and demand-worker experiments without promoting mixed results. **The 12 tok/s target remains open.** [Campaign evidence](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-12-08-decode-12tok-campaign.md).
+
 ## 2026-12-08 — long TTDD generation fixed; C99 transport uses O2
 
 `9221535a` fixes incremental Unicode detokenization by withholding an incomplete UTF-8 replacement character until later tokens resolve it, then performing a canonical final flush. Root failures and the listening marker are now flushed to logs, and TB4NetC compiles with explicit `-O2` after verifying it overrides the earlier `-Os` flag.
