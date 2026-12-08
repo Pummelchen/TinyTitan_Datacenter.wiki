@@ -7,11 +7,11 @@ What has closed, what it cost and what it taught — **newest first**. The
 because a claim without its evidence is folklore, and because most of what this
 project has learned came from something going wrong.
 
-## 2026-12-08 — Metal trace labels added; serving overhead excluded
+## 2026-12-08 — Metal GPU attribution; larger cache rejected
 
-`72c92625` adds opt-in `TTDD_METAL_TRACE_LABELS=1` command-buffer labels for GDN, QSA, MoE, speculative-router, and final operations. The earlier attached trace attributes about **2.03 ms/token** to the final LM-head command; Shader Timeline is unsupported on the M2, so no instruction-level claim is made. Traced wall time is discarded.
+`72c92625` adds opt-in `TTDD_METAL_TRACE_LABELS=1` command-buffer labels; `43aafe6a` publishes the corrected 55-token attribution. GPU busy time is approximately **13.97 ms/token GDN**, **8.38 ms router+shared**, **5.61 ms QSA**, **4.98 ms speculative routers**, and **2.03 ms final LM head**. Command encoding is only about 15–20 µs/command. Shader Timeline is unsupported on the M2, and traced wall time is discarded.
 
-The OpenAI callback already dispatches detokenization and SSE writes away from decode. A node1 proxy of its lock/check/enqueue path measured **1.857 µs/token**, excluding serving backpressure as a material target. Release build and both real-backend loopback tests pass with labels enabled. Decode remains **11.31–11.37 tok/s**, so the 12 tok/s goal is still open. [Campaign evidence](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-12-08-decode-12tok-campaign.md).
+A 3,648-slot cache reduced rank0 misses by 872 and miss-path MoE by about 2.5 ms/token, but lost **3.05 and 4.76 ms/token** in paired order-alternating runs; TTFT also worsened in both pairs. Outputs retained the frozen SHA-256 and swap was unchanged, so 3,392 remains the default. The OpenAI callback's measured lock/check/enqueue proxy is only **1.857 µs/token**. Decode remains **11.31–11.37 tok/s**, so the 12 tok/s goal is still open. [Campaign evidence](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-12-08-decode-12tok-campaign.md).
 
 ## 2026-12-08 — paired BPF receive-spin win reaches 11.37 tok/s by default
 
