@@ -7,6 +7,10 @@ What has closed, what it cost and what it taught — **newest first**. The
 because a claim without its evidence is folklore, and because most of what this
 project has learned came from something going wrong.
 
+## 2026-12-08 — chapter prompt timing on the receipted node1 release
+
+The prompt `difference swift and c++ in detail in 10 chapters` ran on all four ranks with the release built **on node1** (commit `2d0997bc`, artifact `2f36414b…`, receipted `-O`/`-O2`; TB4NetC’s response file carries `-Os … -O2`). At a 3,392 budget (4,070 slots): 64 prompt tokens, **TTFT 6.157 s**, server **prefill 6.085 s = 10.52 tok/s**, **decode 9.80 tok/s** over 512 tokens (52.1 s), 8.79 tok/s end-to-end. TTFT is ~99% prefill; the prefill path is running at decode-like speed. [Recording](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-12-08-prompt-ttft-recording.md).
+
 ## 2026-12-08 — OpenAI Responses and Anthropic Messages surfaces
 
 TTDD now serves the two APIs the terminal coding clients use: `POST /v1/responses` (Codex) and `POST /v1/messages` plus `/v1/messages/count_tokens` (Claude Code), mapped onto the same image/PDF/video prompt path as chat completions. Request decoding follows the published schemas; response objects and streaming use the documented event sets; errors use each vendor's envelope. Responses accepts `input_text`, `input_image`, `input_file`, `input_video`; Anthropic accepts string/blocks content, `image`, `document` (base64 PDF or text), `tool_result` text and `stop_sequences`. Tool definitions are accepted but not executed, since the cluster model does not emit tool calls. OpenAIServerTests: **23/23**, including video input, count_tokens and stop-sequence truncation. Media turns remain prefill-bound on the current cluster. [Commit](https://github.com/Pummelchen/TinyTitan_Datacenter/commit/02e5771a).
