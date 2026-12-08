@@ -7,6 +7,12 @@ What has closed, what it cost and what it taught — **newest first**. The
 because a claim without its evidence is folklore, and because most of what this
 project has learned came from something going wrong.
 
+## 2026-12-08 — long TTDD generation fixed; C99 transport uses O2
+
+`9221535a` fixes incremental Unicode detokenization by withholding an incomplete UTF-8 replacement character until later tokens resolve it, then performing a canonical final flush. Root failures and the listening marker are now flushed to logs, and TB4NetC compiles with explicit `-O2` after verifying it overrides the earlier `-Os` flag.
+
+The Swift/C++ prompt completes 4,096 tokens with no detokenization or TB4Net error. Audited timing is 2.181 s TTFT, 2.158 s prefill, and 9.87 tok/s decode. Increasing the cache budget by 512 MiB (2,880→3,392; 4,070 allocated slots) reaches **10.58 tok/s** with zero new swap on every node. Two unrelated pre-existing serving-test failures are disclosed in [the report](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-12-08-swift-cpp-qualification.md).
+
 ## 2026-12-08 — TB4Net stalls removed; recovery errors made explicit
 
 `7b828404` disables default BPF spinning, services timers during opt-in spin, pipelines split relay halves independently, propagates replay-write errno, and removes avoidable FIN waits. A review-caught eager-FIN/DONE race now rechecks completion under the mutex before writing. No stale-sender restart was added because FIN continuously refreshes active inbound state.
