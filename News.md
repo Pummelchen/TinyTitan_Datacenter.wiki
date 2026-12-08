@@ -7,6 +7,12 @@ What has closed, what it cost and what it taught — **newest first**. The
 because a claim without its evidence is folklore, and because most of what this
 project has learned came from something going wrong.
 
+## 2026-12-08 — media input runs on the GPU: 75/75 corpus files
+
+The committed `media_test/` corpus (25 subjects × JPEG, one-page PDF, five-second H.264 clip) now completes through the Metal vision tower: **75/75 files**, backend `metal` on every rank, **486 MiB** peak, 24,174 media tokens. GPU vs CPU oracle on `cat.jpg` differs by **1.08e-05** (bound 1e-4). The 333-tensor BF16 sidecar is extracted from the pinned `Qwen/Qwen3.8-Flash-Next` revision and shape-checked against `vision_config`; the deployed container is sha256 `6eb9e554…` after a per-tensor comparison with the extracted file.
+
+Serving fixes landed with it: `/v1/models` now advertises context and input modalities; the HTTP reader no longer mistakes any body over 128 KiB for headers (a 200 KB regression test); images decode through a bounded ImageIO thumbnail; a clip AVFoundation refuses is re-encoded once (`avconvert Preset640x480`, ffmpeg fallback) — `tree.mp4` is that case; media without a template placeholder is appended, and audio/remote URLs are rejected explicitly. `ttdd media-check` and `tools/media_matrix.sh` reproduce the matrix. [Qualification record](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-12-08-media-input-qualification.md).
+
 ## 2026-12-08 — per-layer miss audit checkpoint
 
 `24ca72ff` adds nonzero `layerMiss=layer:count` totals to `TTDD_FAST_AUDIT=1`, without changing routing or cache decisions. The new regression was red before implementation and green afterward; the node1 release build passes. No physical model run or new decode result was taken before the session stopped.

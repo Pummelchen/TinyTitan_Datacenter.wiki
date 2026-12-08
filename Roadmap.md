@@ -18,7 +18,8 @@ Read [current status](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/ma
 | M5-2 — Predictive prefetch | Implemented, but disabled after measured contention | **60% — not part of current performance claim** |
 | M5-3 — MTP & final qualification | Pipelined raw-L2 with 2,880-slot cache deployed; K=0 now **3.433 tok/s** (exact, zero swap). Prior MTP sweep: K=1 1.083, K=2 1.055, K=3 0.912. Gaps: GPU/host dispatch, expert I/O | **72% — 20 tok/s unachieved, not ring-bound** |
 | M5-4 — Hybrid prefill integration | Four-rank pipeline loads 15/15 artifacts; all narrow Metal exemptions approved; composed GDN/QSA/shared/routed integration and 32K gates remain | **85% — implementation and 32K gates remain** |
-| M6 — Post-release | LAN control plane, eight-node study, vision-input investigation | **0% — planned** |
+| M6-3 — Vision input | 75/75 JPEG/PDF/MP4 on the Metal tower, GPU/CPU parity 1.08e-05, four-rank serving turns | **Qualified — media on the pipeline path and reference-logit parity remain follow-ups** |
+| M6 — Post-release | LAN control plane, eight-node study | **0% — planned** |
 
 ## M5 execution order
 
