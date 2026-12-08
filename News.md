@@ -7,6 +7,14 @@ What has closed, what it cost and what it taught — **newest first**. The
 because a claim without its evidence is folklore, and because most of what this
 project has learned came from something going wrong.
 
+## 2026-12-08 — TB4Net stalls removed; recovery errors made explicit
+
+`7b828404` disables default BPF spinning, services timers during opt-in spin, pipelines split relay halves independently, propagates replay-write errno, and removes avoidable FIN waits. A review-caught eager-FIN/DONE race now rechecks completion under the mutex before writing. No stale-sender restart was added because FIN continuously refreshes active inbound state.
+
+All four nodes pass the exact 8 B–4 MiB matrix, 100/100 synchronized duplex starts, 70/70 fresh starts with zero control retries, and C 8×1 GiB streams with matching SHA-256 and zero recovery. Clean old/new p50 improves by 13.205/46.457 µs (default reduce/gather) and 47.937/43.413 µs (FP32), while 1–4 MiB p50 falls to roughly 6.2–6.6/23.8–26.7 ms. Node suites: 55 TB4Net (two inventory skips), 23 Swift, 22 Transport in both wire modes.
+
+Two production K=0 pairs preserve identical output and zero swap but reverse direction (+0.112 and −0.697 tok/s); no model-speed claim is made. [Full report](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-12-08-tb4net-stall-recovery.md).
+
 ## 2026-12-07 — TB4Net bulk windows and explicit startup readiness
 
 `50f08e01` fixes the two residual transport limits. Bulk messages now use bounded, whole-FEC-stripe windows with indexed FIN/NACK credit and selective replay; the 1 MiB/4 MiB ring matrix is exact with **zero retransmits, FEC, or protocol errors**. Inline handshake phases and the duplex probe wait for DONE, while `--start-stdin` and Swift receiver-ready markers replace arbitrary startup sleeps.
