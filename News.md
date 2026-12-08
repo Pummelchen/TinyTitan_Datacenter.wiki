@@ -7,6 +7,12 @@ What has closed, what it cost and what it taught — **newest first**. The
 because a claim without its evidence is folklore, and because most of what this
 project has learned came from something going wrong.
 
+## 2026-12-08 — per-layer miss audit checkpoint
+
+`24ca72ff` adds nonzero `layerMiss=layer:count` totals to `TTDD_FAST_AUDIT=1`, without changing routing or cache decisions. The new regression was red before implementation and green afterward; the node1 release build passes. No physical model run or new decode result was taken before the session stopped.
+
+The 15-test executor filter also exposed two loopback/non-finite failures: `testFourLoopbackTransportAdaptersReduceDistinctNonassociativeInputs` and `testRankDivergentMoEOverflowCoordinatesAllReduceFailureTrace`. The new test and 13 others passed; those two failures remain open for later investigation. [Campaign checkpoint](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-12-08-decode-12tok-campaign.md).
+
 ## 2026-12-08 — Metal GPU attribution; larger cache rejected
 
 `72c92625` adds opt-in `TTDD_METAL_TRACE_LABELS=1` command-buffer labels; `43aafe6a` publishes the corrected 55-token attribution. GPU busy time is approximately **13.97 ms/token GDN**, **8.38 ms router+shared**, **5.61 ms QSA**, **4.98 ms speculative routers**, and **2.03 ms final LM head**. Command encoding is only about 15–20 µs/command. Shader Timeline is unsupported on the M2, and traced wall time is discarded.
