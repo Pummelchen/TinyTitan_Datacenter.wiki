@@ -7,6 +7,10 @@ What has closed, what it cost and what it taught — **newest first**. The
 because a claim without its evidence is folklore, and because most of what this
 project has learned came from something going wrong.
 
+## 2026-12-09 — ticket-buffer sync adopted after host-wait screening
+
+A screening of host-wait switches at 3,700 found ticket-buffer sync as the only candidate: two order-alternating pairs measured **9.780 vs 9.652** and **9.806 vs 9.765 tok/s**, with TTFT improved in both (6.134→6.035 s, 6.050→6.025 s). Status spin was worse (9.194); async harvest, LFU-off, MoE 2-row-off and concurrent-enc-off were within noise; prefetch workers 8 was worse. The frozen 5/5 gate remains exact on all ranks. `TTDD_TICKET_SYNC` is now default-on, opt-out with `=0`. [Findings](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-12-09-host-kernel-ring-findings.md).
+
 ## 2026-12-09 — ring, kernel, fusion findings; MTP dropped
 
 Ring verification: all four ranks validate, every link reports **0 errors / 0 retransmissions / 0 FEC**; at 10 KiB, all-reduce p50 is 177–230 µs and all-gather 522–576 µs, with a p99 tail of 1.3–2.4 ms. GDN `VEC4` (9.678 tok/s) and QSA batch 8 (9.756) are within noise of the ~9.7 baseline and are rejected; focused GDN/QSA kernel tests pass **23/23**. Disabling the router+shared fusion produced 9.943 and 9.644 versus 9.728 fused — mixed, so fusion stays. **MTP is dropped**: no TT/TTDD Mac run has shown a speedup and K=1–3 were slower than K=0. Media fixtures were replaced by the new hash-named set (`ab835d56`). [Findings](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-12-09-host-kernel-ring-findings.md).
