@@ -177,7 +177,7 @@ Every task ID retains its specification in the [V3 coding blueprint](https://git
 | --- | --- | ---: | --- |
 | **M5-1** | Unified CLI, deployment, ledgers, OpenAI endpoint | **100% for service scope** | 41 focused tests and live four-rank completion/failure/recovery pass; final current-main release build remains under M5-3.g |
 | **M5-2** | Predictive SSD prefetch | **100% — investigated, rejected** | Same-binary A/B: depth 6 slower in both pairs (mean −0.1076 tok/s). 17,484 predictions produced **0 scheduled reads** because predicted routes are already resident and misses are unpredicted. Demand-only stays |
-| **M5-3** | MTP execution and final ≥20 tok/s qualification | **75%** | K=0 now **3.433 tok/s** on the deployed 2,880-slot L2 release (exact, zero swap). **MTP is dropped**: TT streaming evidence shows no benefit and L2 K=1 measures 1.395 tok/s (20/42) vs 3.433 K=0. The remaining work is the distribution-overhead path in the TT-gap plan |
+| **M5-3** | MTP execution and final ≥20 tok/s qualification | **75% — MTP dropped** | K=0 now **3.433 tok/s** on the deployed 2,880-slot L2 release (exact, zero swap). **MTP is dropped**: TT streaming evidence shows no benefit and L2 K=1 measures 1.395 tok/s (20/42) vs 3.433 K=0. The remaining work is the distribution-overhead path in the TT-gap plan |
 | **M5-4** | Distributed prefill with exact owner-approved Metal exemptions | **85%** | Four-rank pipeline loads 15/15; all narrow placement decisions approved. Hybrid hot-path correctness, composed GDN/QSA/shared/routed integration, and 32K gates remain open |
 
 #### M5-1 — CLI, deployment, and service

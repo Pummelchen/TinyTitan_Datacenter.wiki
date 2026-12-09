@@ -7,6 +7,10 @@ What has closed, what it cost and what it taught — **newest first**. The
 because a claim without its evidence is folklore, and because most of what this
 project has learned came from something going wrong.
 
+## 2026-12-09 — ring, kernel, fusion findings; MTP dropped
+
+Ring verification: all four ranks validate, every link reports **0 errors / 0 retransmissions / 0 FEC**; at 10 KiB, all-reduce p50 is 177–230 µs and all-gather 522–576 µs, with a p99 tail of 1.3–2.4 ms. GDN `VEC4` (9.678 tok/s) and QSA batch 8 (9.756) are within noise of the ~9.7 baseline and are rejected; focused GDN/QSA kernel tests pass **23/23**. Disabling the router+shared fusion produced 9.943 and 9.644 versus 9.728 fused — mixed, so fusion stays. **MTP is dropped**: no TT/TTDD Mac run has shown a speedup and K=1–3 were slower than K=0. Media fixtures were replaced by the new hash-named set (`ab835d56`). [Findings](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-12-09-host-kernel-ring-findings.md).
+
 ## 2026-12-09 — +300 MiB cache: no gain, over budget on rank 0
 
 Raising the cache budget by 377 slots (3,392 → 3,769, 4,070 → 4,523 slots) uses ~300 MiB more RAM per node but does not improve the chapter prompt: TTFT 6.143→6.083 s, prefill 6.075→6.012 s, decode 9.869→9.832 tok/s. Rank 0 reaches **5,129 MB** and swap rises by **77.6 MB**, over the 5,120 MiB budget; nodes 2–4 stay at 5,031–5,034 MB with unchanged swap. The 3,392 budget remains the ceiling. [Recording](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-12-08-prompt-ttft-recording.md).
