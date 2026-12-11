@@ -7,6 +7,16 @@ What has closed, what it cost and what it taught — **newest first**. The
 because a claim without its evidence is folklore, and because most of what this
 project has learned came from something going wrong.
 
+## 2026-12-12 — promoted bf16 dispatch finished; misreads now fail closed
+
+All eight promoted dense stems are wired end to end. The last three fused projections — GDN `[q|k|v|z|a|b]`, QSA `[q|k|v|index_q|index_k]` and PLE `[key|value]` — now split their promoted members out of the Q8 tile buffer and dispatch them through the bf16 kernels, writing the **same output offsets**, so no downstream consumer changed. Unpromoted packages take the identical Q8 path: same rows, tile offsets, rounding boundary and dispatch count.
+
+Two guards make the staging safe. Storage precision is a **closed vocabulary at load** (`invalidStoragePrecision`), and every inline-Q8 reader now refuses a promoted record (`promotedRecordReadAsQ8`) at the single choke point all Q8 tile reads pass through. A consumer that has not been wired can therefore no longer reinterpret bf16 bytes as Q8 tiles and decode silently wrong; it stops. A package that promotes only half a pair (`in_proj_a` without `in_proj_b`, `index_q` without `index_k`) is rejected as mixed rather than composed.
+
+**Nothing is patched and nothing is measured.** No package carries a `BF16` placement, `tools/patch_promoted_bf16.py` has never run against a real package, and the ANE prefill sidecars still bake the Q8 weights behind the package digest — promotion requires regenerating them first, or prefill and decode would compute those projections at different precision. `PromotedBF16WeightsTests` (9 tests on node1) covers the guards and per-stem promoted/unpromoted dispatch against independent Q8 and bf16 oracles; the full RuntimeTests suite is the regression gate for the untouched Q8 path.
+
+Also recorded: the deployed node binary is now `ec369820…` (receipt `34c5f8e7`, built 2026-12-11 14:08), not the `fa5d4627…` in the previous entry. node1 carries ~34 MiB of pre-existing swap, so resource gates report `allRanksWithinMemoryAndSwapLimits: false` with `hostPagesSwappedOut: 0`, and a 32K attempt on that binary ended in `run failed: contextOverflow`. [Design and gate](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-12-12-promoted-bf16-weights.md).
+
 ## 2026-12-11 — analyzers run, Phase 5 fixed, final verdicts on `fa5d4627…`
 
 Both offline tools finally ran on the captured 4-rank trace. The **cache-policy replay closes D3 with no change**: every policy is within 0.15 % on misses/token, and the rotation-class policies remove partial residency entirely (435 → 0 slots) for only a 0.45 % critical-path gain — far below the ~4 ms/token run-to-run band. The **causal analyzer** attributes the 98.16 ms/token as GPU busy 48.78, unhidden NVMe 16.01, CPU submit/scheduling 15.14, collective arrival skew 10.62, post-ready transport 7.15 and CPU explicit 0.47, and estimates Phase 4's recoverable ceiling at **2.54 ms/token** — which is exactly why the miss-wave and early-prefetch switches could not win. It also shows partial residency is only 0.35 % and that **35 % of scheduled speculative reads (15,642 of 44,682) are evicted unused**.

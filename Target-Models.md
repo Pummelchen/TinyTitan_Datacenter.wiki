@@ -32,7 +32,7 @@ TTDD Plan V3 targets a single flagship model family for its first release: **Qwe
 
 - **Disk per node (`41.48 GiB`):** `15.84 GiB` 4-way sliced routed experts (`544`/`816 KiB` 16 KiB-aligned records) + `23.84 GiB` PLE table (4 heads) + `1.79 GiB` dense/embed/LM head.
 - **Resident RAM floor (`2.287 GiB`):** `1.637 GiB` weights (`embed_tokens` streamed from SSD) + `0.250 GiB` 32K state + `0.400 GiB` scratch/network/staging.
-- **Synchronized global expert cache (`1.31–1.51 GiB/node`):** `~2,035–2,345` global sliced experts cached within the **≤ 5,120 MiB (5,368,709,120 bytes)** zero-swap limit. The `a65d519f` ledger (2.392 warmup-excluded tok/s, 4,070 MiB/node, zero swap, complete 47-step window) is a historical baseline, not the current result; `eba753fa`/`9676ca14` restore exact five-token parity. The current qualified single-stream TP4 result is **11.31–11.37 tok/s** at the `3,392` budget (`4,070` dual-stride slots/node). Final sustained 32K qualification remains open, and the 2.789 tok/s / 3,391 MiB ledger is pre-fix history.
+- **Synchronized global expert cache (`1.31–1.51 GiB/node`):** `~2,035–2,345` global sliced experts cached within the **≤ 5,222.4 MiB (5,476,083,302 bytes)** zero-swap limit. The `a65d519f` ledger (2.392 warmup-excluded tok/s, 4,070 MiB/node, zero swap, complete 47-step window) is a historical baseline, not the current result; `eba753fa` restores exact five-token parity. The current qualified single-stream TP4 result is **11.31–11.37 tok/s** at the `3,392` budget (`4,070` dual-stride slots/node). Final sustained 32K qualification remains open, and the 2.789 tok/s / 3,391 MiB ledger is pre-fix history.
 
 ---
 
