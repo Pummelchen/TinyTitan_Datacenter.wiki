@@ -15,6 +15,8 @@ Two serving defects were found by running a real 10-chapter prompt. The 1,500- a
 
 Distribution between nodes moved off Wi-Fi: the ring links already carry IP on `10.44.12/23/34/41.x`, so node1→node2/node4 and node2→node3 push the 15.6 MB binary in **0.24–0.33 s** (~65 MB/s) versus ~0.2 MB/s over the LAN. A stale rank from an interrupted gate produced `unexpectedMessageType(expected: 1, actual: 3)` on the next run; `pkill -9 -x ttdd` on all four clears it.
 
+The canonical prompt then completed in one request on `8013d806…`: **8,205 tokens, `finish_reason=stop`, 1,102.6 s** (~7.5 tok/s for this single long generation, cold cache — not comparable to the qualified 11.31–11.37 tok/s short-generation ledger), producing all ten chapters plus a closing summary. The model mislabelled its ninth chapter as a second "Chapter 8"; the text is archived under `benchmark-results/2026-12-12-swift-vs-cpp-10chapters-8013d806.{txt,json}`.
+
 ## 2026-12-12 — capture artifact paths no longer depend on how a root is spelled
 
 The interrupted full-suite run exposed a real defect, not flakiness: the capture loaders derived each artifact's relative name with `url.path.dropFirst(root.path.count + 1)`. macOS's directory enumerator returns `/private/var/…` while the caller's root says `/var/…`, so the arithmetic cut the wrong number of characters and the artifact list filled with garbage — a path ending in a fragment of the root's own name. `TinyTitanCaptureStreamLoaderTests` went red for it, and the same arithmetic had been copied into both test fixtures, which is why a correct loader still could not find `capture-run.json`.
