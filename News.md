@@ -7,6 +7,27 @@ What has closed, what it cost and what it taught — **newest first**. The
 because a claim without its evidence is folklore, and because most of what this
 project has learned came from something going wrong.
 
+## 2026-12-12 — promoted bf16 measured: reference, footprint, and a 15 % decode cost
+
+Four measurements close most of the promotion question.
+
+**Reference.** The promoted install is deterministic: its own frozen sequence is `[3709, 27, 91, 316, 52933, 91, 29, 837, 198, 262, 364, 803]`, identical on 2/2 runs and 4/4 ranks. `reference_gate.sh` now accepts `TTDD_EXPECTED`, so each install configuration can carry the sequence it was qualified against — the Q8 lock `[3709, 5513, 4961, 328, 248044]` stays the Q8 reference.
+
+**Paired A/B (128 tokens, interleaved, 3 pairs, same binary `0106a8e9`, cache 3,392):**
+
+| Pair | Q8 ms/tok | bf16 ms/tok | Δ |
+| --- | ---: | ---: | ---: |
+| 1 | 93.12 (10.74 tok/s) | 107.11 (9.34) | +13.99 |
+| 2 | 91.15 (10.97) | 110.75 (9.03) | +19.60 |
+| 3 | 91.26 (10.96) | 107.45 (9.31) | +16.19 |
+| **median** | **91.26 (10.96)** | **107.45 (9.31)** | **+16.2 ms/token (−15 %)** |
+
+The promoted install is slower in **3/3 pairs**. The split is not bandwidth: `gdn` 18.5→28.7 ms, `qsa` 6.7→10.0, `attnAR` 6.5→8.8 — the bf16 GEMV path plus the extra dispatches that the a/b and indexer splits introduce. Prefill is a tie within spread (median 2,031 vs 2,114 ms).
+
+**Footprint.** Peak per rank: Q8 4,298–4,303 MiB, promoted **4,396–4,401 MiB** (+~97 MiB), both under the 5,222.4 MiB ceiling. `hostPagesSwappedOut` is 0, but pre-existing swap (76–91 MiB) keeps `allRanksWithinMemoryAndSwapLimits` false — the T5/D11 trap, unrelated to the weights.
+
+**Decision.** The promotion fails the project's own retention rule: no reproducible speed win, and no quality evidence that would justify a 15 % decode regression. It stays available as a side-by-side configuration with its own reference; the default remains the Q8 install. ANE prefill for the promoted digest remains absent (fail-closed) and needs the batch re-export.
+
 ## 2026-12-12 — promoted bf16 packages built, resealed, and running
 
 The eight promoted stems are now real data, not a plan: the range fetcher pulled **232 MiB** of the 176 GB checkpoint (289 tensors, nothing else), the converter lifted them with `--promote router,hc,gdn,ple,qsa`, and `patch_promoted_bf16.py` rewrote every node package side-by-side — **289 `BF16` placements per node, dense.bin 1,781.0 → 1,883.4 MiB (+102.4 MiB)**, exactly the raised allowance.
