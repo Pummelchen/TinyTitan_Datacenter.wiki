@@ -20,6 +20,16 @@ All four cluster nodes are **hardware-identical**:
 | OS & Toolchain | `macOS 27.2.1`, `Apple Swift 6.4.2` |
 | Project root | `~/Downloads/TTDD` (all node-side packages, binaries, and benchmarks stay strictly under this directory) |
 
+## Cross-node administration
+
+Cross-node SSH uses the **management network** (`en1`, `10.43.x`): every node's
+`~/.ssh/config` pins `node1`–`node4` to their management addresses
+(`10.43.1.103`, `10.43.1.178`, `10.43.0.41`, `10.43.0.130`). The earlier
+ring-link pinning only resolved along directly connected Thunderbolt links — from
+`node1`, `node4` pointed at the `node3`–`node4` link address and timed out, and
+`node4`'s own `node1` entry pointed at itself. Pre-change configurations are
+preserved on every node as `~/.ssh/config.bak-*`.
+
 ## Current GUI-Less Operations
 
 The 2026-12-11 read-only probe found the same deployed executable on every node: `bin/ttdd` SHA-256 `b2edbe08ac2deca13721c3f6ec59e32d5187bd8a33cb1670726d383cdf1e6712`, receipt commit `e79eb123`, built 2026-12-11 01:33. It has **not** been re-measured; earlier campaign binaries are retained node-locally under `.runtime/verify-tb4net-reliability/` (for example `ttdd-bpf-spin-default`). Process, swap, and ring state were not re-verified in that probe and must be checked before any run. The established GUI-less configuration is login window (`console=root`), Finder/Dock absent, autologin OFF, standalone Tailscale `nodeN-1`, manual fan target 4000 rpm, full ring, and Wi-Fi `en1` as internet/default route. Re-verify every item and memory/swap immediately before each distributed run.
