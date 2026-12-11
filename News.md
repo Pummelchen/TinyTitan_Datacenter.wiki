@@ -7,6 +7,12 @@ What has closed, what it cost and what it taught — **newest first**. The
 because a claim without its evidence is folklore, and because most of what this
 project has learned came from something going wrong.
 
+## 2026-12-12 — 02aa1899 gated, deployed, and serving
+
+The release built from `5351d2ff` passed the frozen gate on all four ranks (`[3709, 5513, 4961, 328, 248044]`, evidence `gate-02aa1899`) and was promoted to `bin/ttdd` on every node, with `ec369820…` preserved as `bin/ttdd-ec369820`. The cluster runs `serve --cache-capacity 3392` with rank 0 listening on `0.0.0.0:8080`; `/v1/models` advertises the 262,144-token context and text/image/pdf/video input.
+
+Two serving defects were found by running a real 10-chapter prompt: a 1,500-token cap truncated the answer, and a second 4,096-token attempt returned HTTP 500 at exactly 300 s because `serve` wrapped each request in a whole-execution watchdog with a 300 s default (`518692ce` raises it to one day; `--timeout` still bounds it). The promotion still carries the promoted-bf16 dispatch layer, which is inert on the installed pure-Q8 packages.
+
 ## 2026-12-12 — capture artifact paths no longer depend on how a root is spelled
 
 The interrupted full-suite run exposed a real defect, not flakiness: the capture loaders derived each artifact's relative name with `url.path.dropFirst(root.path.count + 1)`. macOS's directory enumerator returns `/private/var/…` while the caller's root says `/var/…`, so the arithmetic cut the wrong number of characters and the artifact list filled with garbage — a path ending in a fragment of the root's own name. `TinyTitanCaptureStreamLoaderTests` went red for it, and the same arithmetic had been copied into both test fixtures, which is why a correct loader still could not find `capture-run.json`.
