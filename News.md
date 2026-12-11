@@ -11,7 +11,9 @@ project has learned came from something going wrong.
 
 The release built from `5351d2ff` passed the frozen gate on all four ranks (`[3709, 5513, 4961, 328, 248044]`, evidence `gate-02aa1899`) and was promoted to `bin/ttdd` on every node, with `ec369820…` preserved as `bin/ttdd-ec369820`. The cluster runs `serve --cache-capacity 3392` with rank 0 listening on `0.0.0.0:8080`; `/v1/models` advertises the 262,144-token context and text/image/pdf/video input.
 
-Two serving defects were found by running a real 10-chapter prompt: a 1,500-token cap truncated the answer, and a second 4,096-token attempt returned HTTP 500 at exactly 300 s because `serve` wrapped each request in a whole-execution watchdog with a 300 s default (`518692ce` raises it to one day; `--timeout` still bounds it). The promotion still carries the promoted-bf16 dispatch layer, which is inert on the installed pure-Q8 packages.
+Two serving defects were found by running a real 10-chapter prompt. The 1,500- and 4,096-token truncations were client `max_tokens` arguments — the server already treats an omitted `max_tokens` as the full 262,144-token context. The HTTP 500 at exactly 300 s was real: `serve` wrapped every request in a whole-execution watchdog with a 300 s default. `189339fc` makes that watchdog **opt-in** (`--timeout <seconds>`; `0`/absent runs to EOS), and the resulting build `8013d806…` is gated (`gate-8013d806b`, exact on all four ranks) and deployed.
+
+Distribution between nodes moved off Wi-Fi: the ring links already carry IP on `10.44.12/23/34/41.x`, so node1→node2/node4 and node2→node3 push the 15.6 MB binary in **0.24–0.33 s** (~65 MB/s) versus ~0.2 MB/s over the LAN. A stale rank from an interrupted gate produced `unexpectedMessageType(expected: 1, actual: 3)` on the next run; `pkill -9 -x ttdd` on all four clears it.
 
 ## 2026-12-12 — capture artifact paths no longer depend on how a root is spelled
 
