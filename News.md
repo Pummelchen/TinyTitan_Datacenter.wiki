@@ -7,6 +7,12 @@ What has closed, what it cost and what it taught — **newest first**. The
 because a claim without its evidence is folklore, and because most of what this
 project has learned came from something going wrong.
 
+## 2026-12-11 — post-LZMESH verdicts: LZMESH default-on, three candidates rejected
+
+The A/B runs behind the 2026-12-09/10 commits were recovered from node logs and re-run where they were unclear. Ticket-buffer sync on the cache-flush-fixed path is **slower in 4/4 pairs** (+5.72/+7.16 ms/token at 128 tokens, +2.24/+4.43 at 512, prefill also slower), so the `99b971ec` default-on adoption does not carry over and the switch stays opt-in. Miss-wave dispatch was mixed and lost its clean confirmation (+1.56 ms/token). Early miss-layer prefetch only looked like a win inside a degraded series (`gdn≈21.5` against `≈18.2`); a clean re-test gave +0.09 and −4.40 ms/token against a 4.28 ms control spread, so it is rejected. The causal profiler's overhead sits below the control spread, and it stays an opt-in diagnostic.
+
+Prefill-only LZMESH is now the **default** expert path (`a7b6bcc8`; `TTDD_EXPERT_LZMESH=0` opts out). The frozen gate is exact `[3709, 5513, 4961, 328, 248044]` on all four ranks with both sidecars active, and LZMESH-on beat LZMESH-off in both paired runs (−67.5/−70.8 ms prefill, −0.87/−3.76 ms/token). All nine arms produced identical generated text (`d4fdc41a…`) and ended with `0.00M` swap on every node. The deployed binary is `3825eb50…`; the default configuration measures 89.84–89.96 ms/token (11.12–11.13 tok/s) at the campaign workload. [Experiments](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-12-11-post-lzmesh-experiments.md).
+
 ## 2026-12-11 — main state reconciled; ticket-sync default corrected
 
 Four commits (`fa7fe46c`, `39c298d5`, `631ab835`, `e79eb123`) landed on 2026-12-09/10 with no documentation. The reconciliation records what they actually do: a GPU sync-mode enum that made ticket-buffer sync **opt-in again**, reverting the `99b971ec` default-on adoption without a measurement; an AGX multi-core cache-flush correctness fix whose 1 MiB visibility regression was red on `fa7fe46c` and green 5/5 on node1; a zero-allocation causal profiler (`TTDD_CAUSAL_PROFILE=1`) with an offline critical-path and residency analyzer; and an offline 4-rank cache-policy replay tool plus two opt-in runtime switches (`TTDD_MISS_WAVE`, `TTDD_MISS_EARLY_PF`). Every new switch is opt-in and unmeasured.
