@@ -17,6 +17,17 @@ Distribution between nodes moved off Wi-Fi: the ring links already carry IP on `
 
 The canonical prompt then completed in one request on `8013d806…`: **8,205 tokens, `finish_reason=stop`, 1,102.6 s** (~7.5 tok/s for this single long generation, cold cache — not comparable to the qualified 11.31–11.37 tok/s short-generation ledger), producing all ten chapters plus a closing summary. The model mislabelled its ninth chapter as a second "Chapter 8"; the text is archived under `benchmark-results/2026-12-12-swift-vs-cpp-10chapters-8013d806.{txt,json}`.
 
+Recorded on that deployed binary with `TTDD_FAST_AUDIT=1`, canonical 12-token prompt, cache 3,392:
+
+| Measurement | Value |
+| --- | --- |
+| TTFT / prefill, cold (first request after start) | **2,040.69 ms** |
+| Decode, 128 tokens | **93.44 ms/token = 10.70 tok/s** |
+| TTFT / prefill, warm (next request) | **1,003.44 ms** (client first byte 1.65 s) |
+| Uncapped 8,205-token run | 1,102.6 s and 1,138.7 s in two runs (~7.5 / ~7.2 tok/s), identical output both times |
+
+The 128-token figure is the comparable one; the long-run rate is lower because a single 8k-token generation holds the cold expert working set and pays every miss once.
+
 ## 2026-12-12 — capture artifact paths no longer depend on how a root is spelled
 
 The interrupted full-suite run exposed a real defect, not flakiness: the capture loaders derived each artifact's relative name with `url.path.dropFirst(root.path.count + 1)`. macOS's directory enumerator returns `/private/var/…` while the caller's root says `/var/…`, so the arithmetic cut the wrong number of characters and the artifact list filled with garbage — a path ending in a fragment of the root's own name. `TinyTitanCaptureStreamLoaderTests` went red for it, and the same arithmetic had been copied into both test fixtures, which is why a correct loader still could not find `capture-run.json`.
