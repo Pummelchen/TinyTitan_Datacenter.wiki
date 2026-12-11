@@ -7,6 +7,14 @@ What has closed, what it cost and what it taught — **newest first**. The
 because a claim without its evidence is folklore, and because most of what this
 project has learned came from something going wrong.
 
+## 2026-12-12 — ANE artifacts regenerated for the promoted digest
+
+The exporters now read promoted bf16 records (`93d30b3e`), and both ANE sets were rebuilt for the promoted package digests on all four ranks: the curated **15-model base set** (router, shared gate, QSA indexer q/k now sourced from bf16; the rest byte-identical but re-stamped for the new digest) and the **2-model GDN aux set** (layer-0 `in_proj_a/b`). Each artifact carries the correct `ttdd.rank`/`ttdd.packageDigest`/`ttdd.tensor`, was verified against the package manifest, and was distributed over the Thunderbolt links (227 MB per rank base set, 284 KB aux). The GDN aux set also gained the packager it never had (`package_ane_gdn_aux.py`).
+
+Toolchain note: coremltools 9.0's native extensions do not load under Python 3.15 (`BlobWriter not loaded`), so conversion runs under Python 3.12 (`python@3.12` is keg-only; use `/opt/homebrew/opt/python@3.12/bin/python3.12`).
+
+**The full-model ANE run still fails — identically on the Q8 install.** Both packages stop at `anePartitionMissing(layer: 0, stage: "attn_hyper_connection.input_mix_weight_up.weight")`: the curated ANE set covers HC-up only at layer 3, so ANE prefill is partial by design (M5-4, 85 %). This is a pre-existing integration gap, not a consequence of the promotion: the Q8 install with its own original artifacts reproduces the same error on all four ranks.
+
 ## 2026-12-12 — promoted bf16 measured: reference, footprint, and a 15 % decode cost
 
 Four measurements close most of the promotion question.
