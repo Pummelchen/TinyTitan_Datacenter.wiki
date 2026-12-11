@@ -7,6 +7,14 @@ What has closed, what it cost and what it taught — **newest first**. The
 because a claim without its evidence is folklore, and because most of what this
 project has learned came from something going wrong.
 
+## 2026-12-11 — analyzers run, Phase 5 fixed, final verdicts on `fa5d4627…`
+
+Both offline tools finally ran on the captured 4-rank trace. The **cache-policy replay closes D3 with no change**: every policy is within 0.15 % on misses/token, and the rotation-class policies remove partial residency entirely (435 → 0 slots) for only a 0.45 % critical-path gain — far below the ~4 ms/token run-to-run band. The **causal analyzer** attributes the 98.16 ms/token as GPU busy 48.78, unhidden NVMe 16.01, CPU submit/scheduling 15.14, collective arrival skew 10.62, post-ready transport 7.15 and CPU explicit 0.47, and estimates Phase 4's recoverable ceiling at **2.54 ms/token** — which is exactly why the miss-wave and early-prefetch switches could not win. It also shows partial residency is only 0.35 % and that **35 % of scheduled speculative reads (15,642 of 44,682) are evicted unused**.
+
+**Phase 5** is fixed: `reduceBufferInPlace` and `reduce` never mapped the transport's `allReduceFP32.nonFinite` failure to `nonFiniteOutput`, so a rank-divergent overflow surfaced as a generic `stageFailed`. The second long-red test was environmental — the ring defaults to an FP16 wire, so the loopback test's `1e20` partials overflowed before reduction; the transport now takes an explicit `forceFP32Wire` option. `DistributedLayerExecutorTests` is **15/15 green**.
+
+Re-run on the final binary: miss-wave is still mixed (+5.21 / −0.54 ms/token, candidate arms swinging 5.2 ms), and early miss-layer prefetch is a 0.1–0.2 % tie at both the 128-token and 512-token workloads. Both stay rejected. The frozen gate is exact on all four ranks with `fa5d4627…`. [Experiments](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-12-11-post-lzmesh-experiments.md).
+
 ## 2026-12-11 — post-LZMESH verdicts: LZMESH default-on, three candidates rejected
 
 The A/B runs behind the 2026-12-09/10 commits were recovered from node logs and re-run where they were unclear. Ticket-buffer sync on the cache-flush-fixed path is **slower in 4/4 pairs** (+5.72/+7.16 ms/token at 128 tokens, +2.24/+4.43 at 512, prefill also slower), so the `99b971ec` default-on adoption does not carry over and the switch stays opt-in. Miss-wave dispatch was mixed and lost its clean confirmation (+1.56 ms/token). Early miss-layer prefetch only looked like a win inside a degraded series (`gdn≈21.5` against `≈18.2`); a clean re-test gave +0.09 and −4.40 ms/token against a 4.28 ms control spread, so it is rejected. The causal profiler's overhead sits below the control spread, and it stays an opt-in diagnostic.
