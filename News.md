@@ -7,9 +7,17 @@ What has closed, what it cost and what it taught — **newest first**. The
 because a claim without its evidence is folklore, and because most of what this
 project has learned came from something going wrong.
 
+## 2026-12-11 — main state reconciled; ticket-sync default corrected
+
+Four commits (`fa7fe46c`, `39c298d5`, `631ab835`, `e79eb123`) landed on 2026-12-09/10 with no documentation. The reconciliation records what they actually do: a GPU sync-mode enum that made ticket-buffer sync **opt-in again**, reverting the `99b971ec` default-on adoption without a measurement; an AGX multi-core cache-flush correctness fix whose 1 MiB visibility regression was red on `fa7fe46c` and green 5/5 on node1; a zero-allocation causal profiler (`TTDD_CAUSAL_PROFILE=1`) with an offline critical-path and residency analyzer; and an offline 4-rank cache-policy replay tool plus two opt-in runtime switches (`TTDD_MISS_WAVE`, `TTDD_MISS_EARLY_PF`). Every new switch is opt-in and unmeasured.
+
+A read-only probe found all four nodes running `bin/ttdd` `b2edbe08…`, built from `e79eb123` on 2026-12-11 01:33 — a binary that has **not** been re-measured. The qualified 11.31–11.37 tok/s result comes from earlier binaries retained node-locally under `.runtime/verify-tb4net-reliability/`. Documentation contradictions were corrected across `AGENTS.md`, the docs index, and this wiki: ticket-sync default, deployed executable, UDP-versus-raw-L2 transport, MTP status, vision scope, cache-policy description, and the `ttdd run` / `ttdd serve` cache-capacity defaults. The node sudo password that had been committed in plaintext was removed from `main` and must be rotated; it remains in git history. [Reconciliation](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-12-11-main-state-reconciliation.md).
+
 ## 2026-12-09 — ticket-buffer sync adopted after host-wait screening
 
 A screening of host-wait switches at 3,700 found ticket-buffer sync as the only candidate: two order-alternating pairs measured **9.780 vs 9.652** and **9.806 vs 9.765 tok/s**, with TTFT improved in both (6.134→6.035 s, 6.050→6.025 s). Status spin was worse (9.194); async harvest, LFU-off, MoE 2-row-off and concurrent-enc-off were within noise; prefetch workers 8 was worse. The frozen 5/5 gate remains exact on all ranks. `TTDD_TICKET_SYNC` is now default-on, opt-out with `=0`. [Findings](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-12-09-host-kernel-ring-findings.md).
+
+**Correction (2026-12-11):** `fa7fe46c` reworked this path and made it opt-in again — the default is now `.sharedEvent`, pinned by `testEnvironmentSelectionParsesAllModesAndDefaultsToSharedEvent`. This adoption is therefore **not in effect** on current `main`; re-adoption requires a fresh paired A/B on the `39c298d5` cache-flush-fixed path.
 
 ## 2026-12-09 — ring, kernel, fusion findings; MTP dropped
 

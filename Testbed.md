@@ -16,13 +16,13 @@ All four cluster nodes are **hardware-identical**:
 | CPU | 8 cores (4 Performance + 4 Efficiency) |
 | GPU | Apple M2 unified memory (`recommendedMaxWorkingSetSize = 5.333 GiB`, `maxBufferLength = 4.000 GiB`) |
 | RAM | `8 GiB` unified (`~1.6 GiB` wired by idle macOS; **≤ 5.0 GiB** zero-swap TTDD budget) |
-| Storage | `APPLE SSD AP0256Z` (`251 GB` NVMe, `245.1 GB` APFS container, approximately `119–126 GiB` free at the latest readiness snapshot, FileVault off) |
+| Storage | `APPLE SSD AP0256Z` (`251 GB` NVMe, `245.1 GB` APFS container, `36 GiB` free on `node1` and `46 GiB` on `node2`–`node4` at the 2026-12-11 snapshot with the LZMESH sidecars installed, FileVault off) |
 | OS & Toolchain | `macOS 27.2.1`, `Apple Swift 6.4.2` |
 | Project root | `~/Downloads/TTDD` (all node-side packages, binaries, and benchmarks stay strictly under this directory) |
 
 ## Current GUI-Less Operations
 
-The latest qualified snapshot found no stray `ttdd` or `xctest` process, `0.00M` host swap, a validated TB4Net ring, and deployed executable `9676ca14` (SHA-256 `128f0f2e26a7419e495c31b7326ee81486fd12e1632c6b4843eb2c4f2b87495d`) on every node. The established GUI-less configuration is login window (`console=root`), Finder/Dock absent, autologin OFF, standalone Tailscale `nodeN-1`, manual fan target 4000 rpm, full ring, and Wi-Fi `en1` as internet/default route. Re-verify every item and memory/swap immediately before each distributed run.
+The 2026-12-11 read-only probe found the same deployed executable on every node: `bin/ttdd` SHA-256 `b2edbe08ac2deca13721c3f6ec59e32d5187bd8a33cb1670726d383cdf1e6712`, receipt commit `e79eb123`, built 2026-12-11 01:33. It has **not** been re-measured; earlier campaign binaries are retained node-locally under `.runtime/verify-tb4net-reliability/` (for example `ttdd-bpf-spin-default`). Process, swap, and ring state were not re-verified in that probe and must be checked before any run. The established GUI-less configuration is login window (`console=root`), Finder/Dock absent, autologin OFF, standalone Tailscale `nodeN-1`, manual fan target 4000 rpm, full ring, and Wi-Fi `en1` as internet/default route. Re-verify every item and memory/swap immediately before each distributed run.
 
 Before every distributed run, SSH to all four (allowing the SSH ring hook to run), then repeat the full ring/fan/Tailscale/Wi-Fi/memory/process checks. Pause rather than run a degraded three-node workload. Operator recovery runbooks with private addresses remain local and gitignored; do not run `guiboot` unless GUI restoration is explicitly requested.
 

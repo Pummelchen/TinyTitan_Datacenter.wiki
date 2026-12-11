@@ -16,7 +16,7 @@ TTDD Plan V3 targets a single flagship model family for its first release: **Qwe
 | PLE n-gram table (`ngram_table.bin`) | **16-bit FP16** | — | `16` prime-sized heads, `320,001,446 × 160` = `95.37 GiB` total |
 | Dense backbone (`GDN`, `QSA`, `HC`, `PLE proj`, `indexer`, `router`, `shared_expert`, `embed_tokens`, `lm_head`) | **8-bit affine** | 64 | Copied directly with zero re-quantization in V3 baseline |
 | Norms, `conv1d`, `A_log`, `dt_bias` | **BF16** | — | `linear_attn.norm.weight` verified `BF16 [128]` (per V-head) |
-| MTP draft head (`mtp.*`) | BF16, preserved | 31 | Verified source and four base-bound BF16 overlays are deployed. Real GPU K=1 execution and 1.32 GiB Q4 expert overlays exist; Q4 is exonerated, but 0% acceptance and final qualification remain open |
+| MTP draft head (`mtp.*`) | BF16, preserved | 31 | Verified source and four base-bound BF16 overlays are deployed. Real GPU K=1 execution and 1.32 GiB Q4 expert overlays exist; Q4 is exonerated. **MTP is dropped** — every measured K=1/K=2/K=3 configuration was slower than K=0 — and the code, overlays, and historical measurements remain. |
 
 ### Verified Architecture Geometry
 
@@ -32,10 +32,10 @@ TTDD Plan V3 targets a single flagship model family for its first release: **Qwe
 
 - **Disk per node (`41.48 GiB`):** `15.84 GiB` 4-way sliced routed experts (`544`/`816 KiB` 16 KiB-aligned records) + `23.84 GiB` PLE table (4 heads) + `1.79 GiB` dense/embed/LM head.
 - **Resident RAM floor (`2.287 GiB`):** `1.637 GiB` weights (`embed_tokens` streamed from SSD) + `0.250 GiB` 32K state + `0.400 GiB` scratch/network/staging.
-- **Synchronized global expert cache (`1.31–1.51 GiB/node`):** `~2,035–2,345` global sliced experts cached within the **≤ 5,120 MiB (5,368,709,120 bytes)** zero-swap limit. The current fixed-main K=0 ledger (`a65d519f`, 256-token prompt) measures 2.392 warmup-excluded tok/s at 4,070 MiB/node with zero swap and a complete 47-step window; `eba753fa`/`9676ca14` restore exact five-token parity. Final sustained 32K qualification remains open, and the 2.789 tok/s / 3,391 MiB ledger is pre-fix history.
+- **Synchronized global expert cache (`1.31–1.51 GiB/node`):** `~2,035–2,345` global sliced experts cached within the **≤ 5,120 MiB (5,368,709,120 bytes)** zero-swap limit. The `a65d519f` ledger (2.392 warmup-excluded tok/s, 4,070 MiB/node, zero swap, complete 47-step window) is a historical baseline, not the current result; `eba753fa`/`9676ca14` restore exact five-token parity. The current qualified single-stream TP4 result is **11.31–11.37 tok/s** at the `3,392` budget (`4,070` dual-stride slots/node). Final sustained 32K qualification remains open, and the 2.789 tok/s / 3,391 MiB ledger is pre-fix history.
 
 ---
 
 ## Out of Scope for First Release
 
-Multi-model generalization, vision/audio towers, training, continuous batching, and 262K context are deferred until Qwen 3.8 Flash Next passes all V3 32K correctness, zero-swap memory, and ≥ 20.0 tok/s performance gates.
+Multi-model generalization, audio towers, training, continuous batching, and 262K context are deferred until Qwen 3.8 Flash Next passes all V3 32K correctness, zero-swap memory, and ≥ 20.0 tok/s performance gates. **Vision input is no longer deferred:** images, PDF, and video are implemented and qualified 75/75 on the Metal vision tower.
