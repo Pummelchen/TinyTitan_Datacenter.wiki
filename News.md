@@ -7,6 +7,17 @@ What has closed, what it cost and what it taught — **newest first**. The
 because a claim without its evidence is folklore, and because most of what this
 project has learned came from something going wrong.
 
+## 2026-12-12 — +150 MiB cache (4,301 slots) rejected: slower and swaps
+
+Raising the budget from 3,392 to 3,584 resolves to **4,301 slots** (2,856.0 MiB, +153.3 MiB; exact 4,300 is not representable — the packer jumps 4,299 → 4,301). Two interleaved serve pairs at 128 tokens:
+
+| Capacity | ms/token | tok/s | Hit rate | `moeMiss` |
+| ---: | ---: | ---: | ---: | ---: |
+| 3,392 (4,070) | 91.54 / 91.07 | 10.92 / 10.98 | 82.2 % | 25.55 / 24.94 |
+| 3,584 (4,301) | **95.17 / 95.37** | **10.51 / 10.49** | 83.6 % | 22.11 / 22.05 |
+
+Both orders agree: **−4.2 % decode** for the larger cache. The hit rate rises 1.4 points and expert misses drop ~3 ms, but GDN rises (18.45 → 21.04 ms) and the extra slab costs more than the misses it saves. Peak footprint at 3,584 is **4,859 MiB with ~90 MiB swap** (all ranks), against 4,300 MiB and zero swap at the lower budget — on 8 GB nodes that is the more dangerous difference. Rejected; 3,392 stays.
+
 ## 2026-12-12 — ANE artifacts regenerated for the promoted digest
 
 The exporters now read promoted bf16 records (`93d30b3e`), and both ANE sets were rebuilt for the promoted package digests on all four ranks: the curated **15-model base set** (router, shared gate, QSA indexer q/k now sourced from bf16; the rest byte-identical but re-stamped for the new digest) and the **2-model GDN aux set** (layer-0 `in_proj_a/b`). Each artifact carries the correct `ttdd.rank`/`ttdd.packageDigest`/`ttdd.tensor`, was verified against the package manifest, and was distributed over the Thunderbolt links (227 MB per rank base set, 284 KB aux). The GDN aux set also gained the packager it never had (`package_ane_gdn_aux.py`).
