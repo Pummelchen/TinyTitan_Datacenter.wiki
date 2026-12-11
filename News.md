@@ -7,6 +7,22 @@ What has closed, what it cost and what it taught — **newest first**. The
 because a claim without its evidence is folklore, and because most of what this
 project has learned came from something going wrong.
 
+## 2026-12-12 — decode scales with context, not with the weights
+
+The "50 % decode loss" is a context effect. Measured on the promoted default at 3,392 with the validated decode window (`run --decode-warmup 4 --decode-window 32`, slowest rank):
+
+| Context | tok/s | Peak / rank |
+| ---: | ---: | ---: |
+| 128 (serve) | **9.31** | 4,300 MiB |
+| 1,000 | 6.85 | 4,849 MiB |
+| 4,000 | 5.46 | 4,853 MiB |
+| 8,000 | 4.99 | 4,900 MiB |
+| 32,640 | 5.06 | 4,998 MiB |
+
+Decode drops from ~9.3 at short context to ~5 from 4K upward and then **plateaus** — the added per-token cost is attention over the visible keys plus the KV read, not the +102.4 MiB of promoted weights (which measured −15 % at a fixed 128-token context). Peak stays under the 5,222.4 MiB ceiling at every point, with no new page-outs.
+
+Prefill, separately, is the reason agent-sized prompts feel slow: **~50 ms per prompt token** (1K → 50.9 s, 4K → 202.5 s, 8K → ~400 s).
+
 ## 2026-12-12 — promoted bf16 install adopted as the default (owner direction)
 
 By explicit owner direction the five promoted dense groups are now the default, not an option: the promoted package tree was renamed into `models/qwen38-flash-next-hybrid` on all four nodes (**289 `BF16` placements** each, `dense.bin` 1,883.4 MiB) and the Q8 install is preserved as `models/qwen38-flash-next-hybrid-q8` (tokenizer/vision symlinked across). `bin/ttdd` = `0106a8e9` serves it at `--cache-capacity 3392`.
