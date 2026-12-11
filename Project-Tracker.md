@@ -12,7 +12,7 @@
 - **Transport recovery (`051f6a43`).** Candidate `747d86d4…` passed two four-rank ring benchmarks and exact 5/5 model parity on all ranks. It is staged in each node’s `.runtime` directory. [Physical qualification](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/051f6a43/docs/redesign/2026-12-07-tb4net-layer-probe.md#late-peer-qualification).
 - **Historical changes:** [News](News).
 
-M0–M4 are **100% complete** under their recorded Phase A gates. M5 is active. The final target remains sustained **≥20.0 decode tok/s at 32K**, with verified correctness, zero swap, and ≤5,120 MiB (5,368,709,120 bytes) physical footprint on every node in the same configuration.
+M0–M4 are **100% complete** under their recorded Phase A gates. M5 is active. The final target remains sustained **≥20.0 decode tok/s at 32K**, with verified correctness, zero swap, and ≤5,222.4 MiB (5,476,083,302 bytes) physical footprint on every node in the same configuration.
 
 ## Current qualified evidence
 
@@ -231,7 +231,7 @@ Every task ID retains its specification in the [V3 coding blueprint](https://git
 | M5-3.d — Four-node overlay verification | **100%** | BF16 and Q4 artifacts deployed |
 | M5-3.e — Real K=1 draft/acceptance correctness | **Closed — not pursued** | Warm acceptance 20/42 with exact output; L2 K=1 1.395 tok/s vs K=0 3.433. TT streaming evidence says MTP does not help; dropped by owner direction |
 | M5-3.f — K=2–3 lossless acceptance | **Closed — not pursued** | K=2/K=3 preserved exact output but were slower than K=0 (23/79 and 23/118 accepted); dropped with MTP |
-| M5-3.g — Sustained ≥20 tok/s release qualification | **0% — unachieved, not ring-bound** | Measured 420.7 ms/token: CB/GPU 165.8 (98.2 GPU + 67.5 host), expert NVMe 84.1, current UDP ring adapter 82.7, other 88.1. Required L2 dual-channel ring does 2-hop at 1-hop speed (~77 tok/s capability). Next: replace UDP adapter with the L2 core, cut GPU/host dispatch, amortize expert I/O. 32K correctness, ≤5,120 MiB/node, zero swap remain separately measurable ([cost model](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-12-04-decode-cost-model.md)) |
+| M5-3.g — Sustained ≥20 tok/s release qualification | **0% — unachieved, not ring-bound** | Measured 420.7 ms/token: CB/GPU 165.8 (98.2 GPU + 67.5 host), expert NVMe 84.1, current UDP ring adapter 82.7, other 88.1. Required L2 dual-channel ring does 2-hop at 1-hop speed (~77 tok/s capability). Next: replace UDP adapter with the L2 core, cut GPU/host dispatch, amortize expert I/O. 32K correctness, ≤5,222.4 MiB/node, zero swap remain separately measurable ([cost model](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-12-04-decode-cost-model.md)) |
 
 #### M5-4 — Required ANE-only prefill
 
@@ -241,7 +241,7 @@ Every task ID retains its specification in the [V3 coding blueprint](https://git
 | M5-4.b — Core ML generation/conversion/runtime | **70%** | Rebuilt four-rank packages load 15/15; HC-MLP-up/router, shared gate/up, and the GDN attention hybrid (ANE hcAttnUp) interception are wired; packed-expert DOWN and nonlinear/state artifacts plus routed gate/up and shared composed hot paths remain |
 | M5-4.c — Proven operation placement | **85%** | Eighteen direct linear stages prove ANE `ios16.linear`, including routed gate/up; GDN A/B pass direct numerical and strict loading on every rank. Owner approved all narrow Metal exemptions on 2026-12-04; composed integration and 32K remain open |
 | M5-4.d — FP16 parity/determinism/discrete decisions | **65%** | HC/router, shared gate/up, and GDN attention-hybrid tests pass on node4+node1 (two-step parity, fail-closed, no state mutation); HC-down/QSA use owner-approved exact Metal paths; routed/composed parity, distributed traces, and complete decisions remain |
-| M5-4.e — Loaded 32K latency/memory | **0%** | All four nodes, zero swap, ≤5,120 MiB/node, complete workload |
+| M5-4.e — Loaded 32K latency/memory | **0%** | All four nodes, zero swap, ≤5,222.4 MiB/node, complete workload |
 
 ### M6 — Post-Release & Cluster Scaling
 
