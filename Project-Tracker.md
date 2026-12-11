@@ -73,7 +73,7 @@ Recorded by the [main state reconciliation](https://github.com/Pummelchen/TinyTi
 | **D2** | **Closed** — both switches rejected | Miss-wave: mixed on the final binary (+5.21 / −0.54 ms/token with a 5.2 ms candidate swing). Early miss-layer prefetch: +0.09 / −4.40 ms/token at 128 tokens and −0.11 / −0.18 at 512 tokens, both inside the control spread |
 | **D3** | Act on any `tools/replay_cache_policies.py` policy verdict | **Unblocked** — 4-rank `.routes.bin` traces now exist under `benchmark-results/causal-512-p1` and `-p2`; a physical confirmation run is still required |
 | **D4** | Port or discard the uncommitted work in `stash@{0}` (`pre-ttwd-dirty-worktree-backup-aaf813b1`: a `TTDD_ROUTER_TICKET_BUF` wait path and an `hc_grouped_rms_norm_mean4_fp16` kernel, neither present on `main`) | Owner decision; the stash is preserved untouched |
-| **D5** | Reconcile the `ttdd run` (2,880 budget → 3,456 slots) and `ttdd serve` (3,700 → 4,440 slots) defaults with the qualified 3,392 budget (4,070 slots) | Paired ledger at each default |
+| **D5** | Reconcile the `ttdd run` (2,880 budget → 3,456 slots) and `ttdd serve` (3,700 → 4,440 slots) defaults with the 3,400 budget (4,080 slots) | Paired ledger at each default |
 | **D6** | Restore or retire `bin/ttdd-pp` as the documented Plan V4 artifact | Re-build and re-measure, or drop the claim |
 | **D7** | Re-measure current `main` (`b2edbe08…`) on the nodes | Frozen 5/5 gate plus a complete decode ledger |
 | **D8** | Rotate the node sudo password | It was committed in plaintext before 2026-12-11 and remains in git history |
