@@ -7,6 +7,21 @@ What has closed, what it cost and what it taught — **newest first**. The
 because a claim without its evidence is folklore, and because most of what this
 project has learned came from something going wrong.
 
+## 2026-12-12 — promoted bf16 packages built, resealed, and running
+
+The eight promoted stems are now real data, not a plan: the range fetcher pulled **232 MiB** of the 176 GB checkpoint (289 tensors, nothing else), the converter lifted them with `--promote router,hc,gdn,ple,qsa`, and `patch_promoted_bf16.py` rewrote every node package side-by-side — **289 `BF16` placements per node, dense.bin 1,781.0 → 1,883.4 MiB (+102.4 MiB)**, exactly the raised allowance.
+
+Two integration gaps surfaced and were fixed:
+
+- **Package identity.** Patching rewrites placements and the dense digest, so `clusterIdentity.nodePackageDigests` no longer matched and the cluster failed with `packageIdentityMismatch`. `reseal_promoted_packages.py` recomputes each identity with the exact Swift algorithm (domain-separated SHA-256 over canonical JSON) — validated first by reproducing all four **unpatched** digests — and writes the new map into every manifest.
+- **One unwired inject site.** The fail-closed guard fired exactly as designed: `promotedRecordReadAsQ8("…layers.3.attn_hyper_connection.block_inject_weight.weight")`. The QSA/GDN handle paths, the PLE layer-0 inject, the pending MLP write and the final-decision inject still read the record as Q8 tiles; all five now go through `denseWeightBuffer` and eleven dispatch sites pick the precision-appropriate kernel (`e44a1931`).
+
+**The promoted install is a different numeric model.** It runs, all four ranks agree, and the output is coherent — but the frozen gate sequence no longer holds: `[3709, 27, 91, 316, 52933, …]` against the Q8 install's `[3709, 5513, 4961, 328, 248044]`. The first token matches and then diverges, which is what a router promoted from Q8 to bf16 does: expert selection moves. The frozen five-token sequence is a **lock on the Q8 installation**, not a model-correctness oracle, so adopting the promoted weights needs its own reference and tolerance decision.
+
+Single-arm 128-token probe on the promoted cluster (cold, cache 3,392): prefill **2,099.02 ms**, decode **109.07 ms/token (9.17 tok/s)** against the Q8 install's 93.44 ms/token (10.70 tok/s). The router is read every token and grows 2.6 MB per layer at bf16, so the promotion has a real decode cost that a paired A/B must quantify before adoption.
+
+ANE prefill is **absent, not stale**, for the promoted digest (`ane-prefill-<digest>` is named by the package identity), so an ANE request fails closed. Regeneration is now known to need **no download**: the exporters read the node package, so they need a bf16 read path plus `coremltools` (not installed) and per-rank re-export — tracked as D9.
+
 ## 2026-12-12 — 02aa1899 gated, deployed, and serving
 
 The release built from `5351d2ff` passed the frozen gate on all four ranks (`[3709, 5513, 4961, 328, 248044]`, evidence `gate-02aa1899`) and was promoted to `bin/ttdd` on every node, with `ec369820…` preserved as `bin/ttdd-ec369820`. The cluster runs `serve --cache-capacity 3392` with rank 0 listening on `0.0.0.0:8080`; `/v1/models` advertises the 262,144-token context and text/image/pdf/video input.
