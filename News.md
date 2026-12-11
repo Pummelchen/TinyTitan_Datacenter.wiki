@@ -7,6 +7,17 @@ What has closed, what it cost and what it taught — **newest first**. The
 because a claim without its evidence is folklore, and because most of what this
 project has learned came from something going wrong.
 
+## 2026-12-12 — 32K qualified for the first time: 5.06 tok/s, 5.0 GiB, no new swap
+
+The earlier 32K "failure" was a test bug: the prompt file is exactly **32,768** tokens, and `validateCapacity` requires `nextPosition + tokens ≤ maxContextLength`, so a full-context prompt leaves no room to generate. Re-run with **32,640 prompt + 128 generated = 32,768** at the qualified 3,392 budget on all four ranks, binary `0106a8e9`:
+
+- **128/128 tokens generated**, identical sequence on all four ranks (`90975, 5924, 121040, 93192, 44062, …`) — the distributed result is consistent at full context.
+- **5.06 tok/s** slowest-rank decode at 32K (against ~10.96 at 128 tokens; the difference is the working set: 32K of KV plus a cold expert sweep).
+- Peak **4,998–5,000 MiB/rank**, inside the 5,222.4 MiB ceiling.
+- `hostPagesSwappedOut = 0` on every rank; swap used 0 on three nodes and 65.8 MiB on node2 (pre-existing, no new page-outs).
+
+This is the first correct 32K qualification of the deployed binary. The 20 tok/s sustained target remains far off — the measured 5.06 tok/s at 32K is the number the throughput work now has to move.
+
 ## 2026-12-12 — +150 MiB cache (4,301 slots) rejected: slower and swaps
 
 Raising the budget from 3,392 to 3,584 resolves to **4,301 slots** (2,856.0 MiB, +153.3 MiB; exact 4,300 is not representable — the packer jumps 4,299 → 4,301). Two interleaved serve pairs at 128 tokens:

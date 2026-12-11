@@ -18,6 +18,7 @@ M0–M4 are **100% complete** under their recorded Phase A gates. M5 is active. 
 
 | Evidence | Result |
 | --- | --- |
+| 32K decode | Deployed `0106a8e9` at 3,392: **5.06 tok/s** slowest rank, 128/128 tokens identical on 4/4 ranks, peak **4,998–5,000 MiB**, 0 new pages swapped out (node2 65.8 MiB pre-existing swap). First correct 32K qualification; the earlier `contextOverflow` was a 32,768-token prompt with no room to generate |
 | K=0 decode | Deployed `8013d806…` serve measures **10.70 tok/s at 128 tokens (93.44 ms/token)**, TTFT **2,040.69 ms** cold and **1,003.44 ms** warm. **11.31–11.37 tok/s** (paired candidate peak 11.38) single-stream TP4 on the 128-token Swift/C++ prompt at the 3,392 budget (4,070 dual-stride slots/node), 2,500 µs BPF receive-spin default, exact response SHA-256, zero new swap. The deployed `3825eb50…` binary measures **89.84–89.96 ms/token (11.12–11.13 tok/s)** at the same workload with LZMESH on. The **2.392 warmup-excluded tok/s** ledger on `a65d519f` (256-token prompt, 47/47 steps, identical 64-token outputs) is a historical baseline, as is the 2.789 tok/s pre-fix ledger |
 | K=0 resources | **4,070 MiB/node** maximum (4,267,920,960 bytes), `0 B` swap, zero new swap-out pages in the current ledger; 3,391 MiB is pre-fix history |
 | GPU / NVMe / L2 ring | **98.2 / 84.1 / ~42 ms/tok** (decode-only; L2 channel ~0.44 ms/collective) |
