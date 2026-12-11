@@ -7,6 +7,12 @@ What has closed, what it cost and what it taught — **newest first**. The
 because a claim without its evidence is folklore, and because most of what this
 project has learned came from something going wrong.
 
+## 2026-12-12 — promoted bf16 install adopted as the default (owner direction)
+
+By explicit owner direction the five promoted dense groups are now the default, not an option: the promoted package tree was renamed into `models/qwen38-flash-next-hybrid` on all four nodes (**289 `BF16` placements** each, `dense.bin` 1,883.4 MiB) and the Q8 install is preserved as `models/qwen38-flash-next-hybrid-q8` (tokenizer/vision symlinked across). `bin/ttdd` = `0106a8e9` serves it at `--cache-capacity 3392`.
+
+The trade is recorded, not hidden: the promoted install measured **107.45 vs 91.26 ms/token (−15 % decode)** in 3/3 interleaved pairs, and its frozen sequence differs from the Q8 lock (`[3709, 27, 91, 316, …]` vs `[3709, 5513, 4961, …]`). The Q8 tree remains one rename away for a rollback.
+
 ## 2026-12-12 — 32K qualified for the first time: 5.06 tok/s, 5.0 GiB, no new swap
 
 The earlier 32K "failure" was a test bug: the prompt file is exactly **32,768** tokens, and `validateCapacity` requires `nextPosition + tokens ≤ maxContextLength`, so a full-context prompt leaves no room to generate. Re-run with **32,640 prompt + 128 generated = 32,768** at the qualified 3,392 budget on all four ranks, binary `0106a8e9`:
