@@ -7,6 +7,14 @@ What has closed, what it cost and what it taught — **newest first**. The
 because a claim without its evidence is folklore, and because most of what this
 project has learned came from something going wrong.
 
+## 2026-12-12 — capture artifact paths no longer depend on how a root is spelled
+
+The interrupted full-suite run exposed a real defect, not flakiness: the capture loaders derived each artifact's relative name with `url.path.dropFirst(root.path.count + 1)`. macOS's directory enumerator returns `/private/var/…` while the caller's root says `/var/…`, so the arithmetic cut the wrong number of characters and the artifact list filled with garbage — a path ending in a fragment of the root's own name. `TinyTitanCaptureStreamLoaderTests` went red for it, and the same arithmetic had been copied into both test fixtures, which is why a correct loader still could not find `capture-run.json`.
+
+`TinyTitanCapturePath.relative` now canonicalizes both sides with `realpath(3)` (Foundation's `resolvingSymlinksInPath()` leaves `/var` and `/tmp` unresolved) and derives the path from components, rejecting anything outside the root. Both loaders use it, both fixtures use it, and the new test compares a `/tmp` spelling against a `/private/tmp` one. On node1 the two capture-loader suites are **17/17 green**, up from 5+ red.
+
+The remaining red cluster is unchanged and unrelated: 16 backend/attention/observation assertions that also fail at `e79eb123` (tracker D12).
+
 ## 2026-12-12 — promoted bf16 dispatch finished; misreads now fail closed
 
 All eight promoted dense stems are wired end to end. The last three fused projections — GDN `[q|k|v|z|a|b]`, QSA `[q|k|v|index_q|index_k]` and PLE `[key|value]` — now split their promoted members out of the Q8 tile buffer and dispatch them through the bf16 kernels, writing the **same output offsets**, so no downstream consumer changed. Unpromoted packages take the identical Q8 path: same rows, tile offsets, rounding boundary and dispatch count.
