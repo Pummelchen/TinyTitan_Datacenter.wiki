@@ -7,6 +7,15 @@ What has closed, what it cost and what it taught — **newest first**. The
 because a claim without its evidence is folklore, and because most of what this
 project has learned came from something going wrong.
 
+## 2026-12-12 — PDF and video parity with the sister project
+
+The two media changes held back from the earlier image-only pass are in.
+
+- **PDF pages render at 1024 px**, not 512 (`e1dca016` in TT). On a page whose only answer was 6-point text, a 512-px raster made the model invent a value; 1024 read it correctly. The trade is ~4× the page's visual tokens (≈176 → ≈700), so `TTDD_PDF_PAGE_EDGE` (512…2048) exposes the choice, with 1024 as the default.
+- **Video frames decode at no more than twice their share of the pixel budget** (`ee4fb98a`): `AVAssetImageGenerator.maximumSize` is now bounded to twice each frame's share of `VideoPreprocessor.defaultMaxPixels`, floored at 256 and capped at 2048 — so a 4K clip no longer allocates a 3840×2160 bitmap per frame. At 768 frames that is a 256-px decode; at 4 frames, 887 px.
+
+Already present, verified rather than re-implemented: a PDF sent as an `image_url` (the LiteLLM/Aider shape) maps to a PDF attachment, and containers AVFoundation refuses fall back to avconvert then ffmpeg.
+
 ## 2026-12-12 — sampling is real, and the card defaults are enforced
 
 `temperature`, `top_p` and `top_k` used to be declared and ignored: every token was the shard-reduced argmax, which is why `/v1/models` advertised `temperature: false`. The vocabulary is split four ways, so a token cannot be sampled locally — each rank now contributes its local top-k over its ~62 K logits, the ring all-gathers a fixed 64-candidate payload per rank, and all four ranks run the same temperature/nucleus filter and the same SplitMix64 draw, so they always pick the same token.
