@@ -14,6 +14,8 @@ Rows removed from the [Project Tracker](Project-Tracker) once they were closed. 
 | **Done** | Re-measure the fixed K=0 warmup-window baseline | **100%** | `a65d519f`: 2.392 tok/s, 47/47 steps, 4,070 MiB/node, zero swap, identical 64-token outputs, no I/O errors; harness regression test and four reports published (`558a2b5e`) |
 | **Done** | Localize intermittent distributed `ioFailed(49)` | **100%** | Root-caused to sub-second bound-source loss (`present=0`) on fatal START. `2845feb2` retry passes 29 behavioral tests and four physical runs; run 4 naturally exercised START errno 49 and completed exact output with zero swap |
 
+| **5** | Owner-managed MacBook model cleanup | **100% — scheduled** | Owner removes local model copies after the ≥20 tok/s result; no agent deletion  Closed 2026-12-12 by owner direction: no agent deletion of MacBook model copies |
+
 ## Closed decisions
 
 | # | Decision | Evidence |
@@ -33,6 +35,12 @@ Rows removed from the [Project Tracker](Project-Tracker) once they were closed. 
 | --- | ---: | --- |
 | M5-3.e — Real K=1 draft/acceptance correctness | **Closed — not pursued** | Warm acceptance 20/42 with exact output; L2 K=1 1.395 tok/s vs K=0 3.433. TT streaming evidence says MTP does not help; dropped by owner direction |
 | M5-3.f — K=2–3 lossless acceptance | **Closed — not pursued** | K=2/K=3 preserved exact output but were slower than K=0 (23/79 and 23/118 accepted); dropped with MTP |
+
+## Closed work items
+
+| ID | Task | Progress | Why closed |
+| --- | --- | ---: | --- |
+| **M6-2** | Eight-node scaling investigation | **0%** | Closed 2026-12-12 by owner direction: study not pursued |
 
 ## Retired milestone tables
 

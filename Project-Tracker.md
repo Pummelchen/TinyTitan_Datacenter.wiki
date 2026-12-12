@@ -59,8 +59,7 @@ Start at the first incomplete gate. Only explicitly authorized disjoint work may
 | **Dropped** | Establish useful MTP acceleration | **Dropped** | Per owner direction (`3d731e2d`): no TT or TTDD Mac run showed speedup; every K=1/K=2/K=3 configuration was slower than K=0. Code and historical measurements remain, but MTP is no longer an open target |
 | **3** | Generate/deploy/integrate all required ANE prefill partitions | **85%** | Four-rank pipeline loads 15/15; owner approved all narrow Metal exemptions on 2026-12-04. GDN attention hybrid is integrated (`9fccc0f5`); remaining hybrid/composed hot paths: routed gate/up interception, shared composed path, then 32K gates. No CPU compute, tolerance changes, or blanket fallback is permitted |
 | **4** | Final release qualification | **0%** | Pipelined-L2 release `fc9d218c` is deployed and attested (3.190 tok/s, exact gate, zero swap). Remaining: reduce GPU/host dispatch (165.8 ms), amortize expert I/O (84.1 ms), L2 channel ~42 ms. 20 tok/s unachieved but **not ring-bound** |
-| **5** | Owner-managed MacBook model cleanup | **100% — scheduled** | Owner removes local model copies after the ≥20 tok/s result; no agent deletion |
-| **6** | Post-release M6 work | **0%** | LAN control-plane, 8-node study, and vision-input investigation after release |
+| **6** | Post-release M6 work | **0%** | LAN control-plane offload (`M6-1`) after release; the 8-node study and the MacBook cleanup were closed by owner direction on 2026-12-12 |
 
 Closed tasks and decisions are archived on [Closed decisions](Closed-Decisions).
 
@@ -90,7 +89,6 @@ Completed milestone tables are archived on [Closed decisions](Closed-Decisions).
 | M5-4.d | FP16 parity/determinism/discrete decisions | **65%** | HC/router, shared gate/up, and GDN attention-hybrid tests pass on node4+node1 (two-step parity, fail-closed, no state mutation); HC-down/QSA use owner-approved exact Metal paths; routed/composed parity, distributed traces, and complete decisions remain |
 | M5-4.e | Loaded 32K latency/memory | **0%** | All four nodes, zero swap, ≤5,222.4 MiB/node, complete workload |
 | **M6-1** | Dedicated-switch LAN control-plane offload | **0%** | Planned post-release measurement |
-| **M6-2** | Eight-node scaling investigation | **0%** | Quantitative go/no-go study |
 
 ## Active diagnostics
 
