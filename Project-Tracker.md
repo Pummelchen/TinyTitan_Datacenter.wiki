@@ -48,39 +48,24 @@ M0–M4 are **100% complete** under their recorded Phase A gates. M5 is active. 
 
 Percentages estimate completed implementation and acceptance gates, not elapsed time. A task reaches 100% only when its complete scoped gate is green. Historical measurements and retired code are evidence, not current claims.
 
-## Next Execution Sequence
+## Open tasks
 
-Start at the first incomplete gate. Only explicitly authorized disjoint work may overlap.
+Ordered by dependency: overhead and the throughput target first, then the ANE prefill integration they gate the release on, then the release, then post-release work. Milestone IDs are kept in the archived tables.
 
-| Order | Current task | Progress | Required evidence to close |
+| # | Task | Progress | Next step |
 | ---: | --- | ---: | --- |
-| **1** | Reduce GPU/NVMe/ring/host overhead and overlap Metal I/O | **80%** | Pipelined L2 shipped: 3.190 tok/s (+31.4% vs UDP), exact gate, zero swap; collective 0.766 → ~0.44 ms. QSA attribution: sparse attention 23.0 ms is the GPU hotspot. Parallel indexer (no gain) and two-pass sparse attention (parity failure at token 2) were rejected. Remaining: bit-exact sparse-attention work, CB/GPU 165.8 ms, expert NVMe 84.1 ms |
-| **Dropped** | Establish useful MTP acceleration | **Dropped** | Per owner direction (`3d731e2d`): no TT or TTDD Mac run showed speedup; every K=1/K=2/K=3 configuration was slower than K=0. Code and historical measurements remain, but MTP is no longer an open target |
-| **3** | Generate/deploy/integrate all required ANE prefill partitions | **85%** | Four-rank pipeline loads 15/15; owner approved all narrow Metal exemptions on 2026-12-04. GDN attention hybrid is integrated (`9fccc0f5`); remaining hybrid/composed hot paths: routed gate/up interception, shared composed path, then 32K gates. No CPU compute, tolerance changes, or blanket fallback is permitted |
-| **4** | Final release qualification | **0%** | Pipelined-L2 release `fc9d218c` is deployed and attested (3.190 tok/s, exact gate, zero swap). Remaining: reduce GPU/host dispatch (165.8 ms), amortize expert I/O (84.1 ms), L2 channel ~42 ms. 20 tok/s unachieved but **not ring-bound** |
-| **6** | Post-release M6 work | **0%** | LAN control-plane offload (`M6-1`) after release; the 8-node study and the MacBook cleanup were closed by owner direction on 2026-12-12 |
+| **1** | Reduce GPU/NVMe/ring/host overhead and overlap Metal I/O | **80%** | Pipelined raw-L2 ring shipped and deployed at its release (3.190 tok/s then, +31.4% vs UDP), exact gate, zero swap — the current single-stream figure is in row 2; collective 0.766 → ~0.44 ms. QSA attribution: sparse attention 23.0 ms is the GPU hotspot. Parallel indexer (no gain) and two-pass sparse attention (parity failure at token 2) were rejected. Remaining: bit-exact sparse-attention work, CB/GPU 165.8 ms, expert NVMe 84.1 ms This absorbs the remaining M5-3 distribution-overhead work |
+| **2** | Reach sustained ≥20 tok/s on the canonical prompt and qualify it | **0% — unachieved, not ring-bound** | Current best is the paired **11.31 / 11.37 tok/s** at the 3,392 budget (~88 ms/token), exact gate, zero swap; the context curve falls to ~5 tok/s at ≥4K. The remaining cost is GPU/host dispatch plus expert I/O, and the L2 dual-channel ring is capable of the 2-hop target. 32K correctness, ≤5,222.4 MiB/node and zero swap are separately gated |
+| **3** | ANE prefill integration — distributed prefill with the owner-approved Metal exemptions | **85%** | Four-rank pipeline loads 15/15; all narrow placement decisions approved. Hybrid hot-path correctness, composed GDN/QSA/shared/routed integration, and 32K gates remain open |
+| **3.1** | Fixed-shape graph partition and state-flow design | **40%** | Named QSA/GDN/HC/MoE stages exist; complete PLE/streamed-MoE/state-flow coverage |
+| **3.2** | Core ML generation, conversion and runtime | **70%** | Rebuilt four-rank packages load 15/15; HC-MLP-up/router, shared gate/up, and the GDN attention hybrid (ANE hcAttnUp) interception are wired; packed-expert DOWN and nonlinear/state artifacts plus routed gate/up and shared composed hot paths remain |
+| **3.3** | Proven operation placement | **85%** | Eighteen direct linear stages prove ANE `ios16.linear`, including routed gate/up; GDN A/B pass direct numerical and strict loading on every rank. Owner approved all narrow Metal exemptions on 2026-12-04; composed integration and 32K remain open |
+| **3.4** | FP16 parity, determinism and the discrete decisions | **65%** | HC/router, shared gate/up, and GDN attention-hybrid tests pass on node4+node1 (two-step parity, fail-closed, no state mutation); HC-down/QSA use owner-approved exact Metal paths; routed/composed parity, distributed traces, and complete decisions remain |
+| **3.5** | Loaded 32K latency and memory | **0%** | All four nodes, zero swap, ≤5,222.4 MiB/node, complete workload |
+| **4** | Final release qualification | **0%** | Blocked on 1–3. Current best is the paired **11.31/11.37 tok/s** single-stream result at the 3,392 budget, exact gate and zero swap; 20 tok/s is unachieved and not ring-bound |
+| **5** | Dedicated-switch LAN control-plane offload | **0%** | Planned post-release measurement |
 
-Closed tasks and decisions are archived on [Closed decisions](Closed-Decisions).
-
-## Open decisions (2026-12-11)
-
-None open — closed decisions are archived on [Closed decisions](Closed-Decisions).
-
-## Open work items
-
-Completed milestone tables are archived on [Closed decisions](Closed-Decisions).
-
-| ID | Task | Progress | Next step |
-| --- | --- | ---: | --- |
-| **M5-3** | MTP execution and final ≥20 tok/s qualification | **75% — MTP dropped** | K=0 now **3.433 tok/s** on the deployed 2,880-slot L2 release (exact, zero swap). **MTP is dropped**: TT streaming evidence shows no benefit and L2 K=1 measures 1.395 tok/s (20/42) vs 3.433 K=0. The remaining work is the distribution-overhead path in the TT-gap plan |
-| **M5-4** | Distributed prefill with exact owner-approved Metal exemptions | **85%** | Four-rank pipeline loads 15/15; all narrow placement decisions approved. Hybrid hot-path correctness, composed GDN/QSA/shared/routed integration, and 32K gates remain open |
-| M5-3.g | Sustained ≥20 tok/s release qualification | **0% — unachieved, not ring-bound** | Measured 420.7 ms/token: CB/GPU 165.8 (98.2 GPU + 67.5 host), expert NVMe 84.1, current UDP ring adapter 82.7, other 88.1. Required L2 dual-channel ring does 2-hop at 1-hop speed (~77 tok/s capability). Next: replace UDP adapter with the L2 core, cut GPU/host dispatch, amortize expert I/O. 32K correctness, ≤5,222.4 MiB/node, zero swap remain separately measurable ([cost model](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-12-04-decode-cost-model.md)) |
-| M5-4.a | Fixed-shape graph partition/state-flow design | **40%** | Named QSA/GDN/HC/MoE stages exist; complete PLE/streamed-MoE/state-flow coverage |
-| M5-4.b | Core ML generation/conversion/runtime | **70%** | Rebuilt four-rank packages load 15/15; HC-MLP-up/router, shared gate/up, and the GDN attention hybrid (ANE hcAttnUp) interception are wired; packed-expert DOWN and nonlinear/state artifacts plus routed gate/up and shared composed hot paths remain |
-| M5-4.c | Proven operation placement | **85%** | Eighteen direct linear stages prove ANE `ios16.linear`, including routed gate/up; GDN A/B pass direct numerical and strict loading on every rank. Owner approved all narrow Metal exemptions on 2026-12-04; composed integration and 32K remain open |
-| M5-4.d | FP16 parity/determinism/discrete decisions | **65%** | HC/router, shared gate/up, and GDN attention-hybrid tests pass on node4+node1 (two-step parity, fail-closed, no state mutation); HC-down/QSA use owner-approved exact Metal paths; routed/composed parity, distributed traces, and complete decisions remain |
-| M5-4.e | Loaded 32K latency/memory | **0%** | All four nodes, zero swap, ≤5,222.4 MiB/node, complete workload |
-| **M6-1** | Dedicated-switch LAN control-plane offload | **0%** | Planned post-release measurement |
+MTP remains dropped by owner direction; its code and measurements stay in the archive.
 
 ## Active diagnostics
 
