@@ -13,7 +13,9 @@ The terminal (daemon) Tailscale on `node1`–`node4` was **1.104.7**. It is now 
 
 Method: the daemon's own `/Library/LaunchDaemons/com.tailscale.tailscaled.plist` was kept, so the state file and node identity survive — **no re-authentication**. The 1.106.5 binaries come from Homebrew's bottle and were installed into `/usr/local/bin` (the path the plist points at) with `install` + atomic `mv`, then the job was restarted.
 
-One trap worth recording: `launchctl kickstart -k` immediately after replacing the binary leaves the job dead — AMFI logs `Unrecoverable CT signature issue` because it validates while the swap settles, and the plist has no `KeepAlive` so nothing retries. A plain `launchctl kickstart` then starts it. All four were finally verified by `bootout` + `bootstrap` (the reboot path), which comes up clean. `brew services` was left unstarted, so there is only one daemon.
+One trap, now fixed: `launchctl kickstart -k` immediately after replacing the binary left the job **dead** — AMFI logs `Unrecoverable CT signature issue` while the swap settles, and the generated plist had only `RunAtLoad`, so nothing retried.
+
+The LaunchDaemon is now supervised: `KeepAlive: true` plus `ThrottleInterval: 5`, so a refused or crashed spawn is retried instead of staying down. Verified on every node by killing the daemon with `kill -9` and watching launchd bring it back to `Running` with a new pid. The job was reloaded with `bootout` + `bootstrap` (the reboot path) and comes up clean; `brew services` was left unstarted, so there is only one daemon.
 
 ## 2026-12-12 — PDF and video parity with the sister project
 
