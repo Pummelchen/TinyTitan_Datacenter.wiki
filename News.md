@@ -7,6 +7,25 @@ What has closed, what it cost and what it taught — **newest first**. The
 because a claim without its evidence is folklore, and because most of what this
 project has learned came from something going wrong.
 
+## 2026-12-12 — sampling is real, and the card defaults are enforced
+
+`temperature`, `top_p` and `top_k` used to be declared and ignored: every token was the shard-reduced argmax, which is why `/v1/models` advertised `temperature: false`. The vocabulary is split four ways, so a token cannot be sampled locally — each rank now contributes its local top-k over its ~62 K logits, the ring all-gathers a fixed 64-candidate payload per rank, and all four ranks run the same temperature/nucleus filter and the same SplitMix64 draw, so they always pick the same token.
+
+Temperature `0` still takes the untouched argmax path: the frozen gate on `7883ca52` is exact, and `serve` broadcasts the resolved parameters in a new control frame before the prompt frames so ranks 1–3 decode identically to rank 0.
+
+Live on the cluster:
+
+| Request | Result |
+|---|---|
+| `temperature: 0` twice | identical text |
+| defaults (1.0 / 0.95 / 20) twice | different text — sampling is active |
+| `seed: 7` twice | identical; `seed: 8` different |
+| `temperature: 5, top_k: 1` | equals greedy — top-k is honoured |
+
+Cost is in the noise: 107.9 ms/token sampled versus 109.5 greedy on the same 64-token prompt.
+
+All eight card defaults are now enforced end to end: effort `xhigh`, thinking on, preserve thinking on (prior `reasoning_content` is rendered back into the prompt), context 262,144, temperature 1.0, top-p 0.95, top-k 20, prefix caching on.
+
 ## 2026-12-12 — image parity with the sister project
 
 TT (`Pummelchen/TinyTitan`) landed three image-relevant changes on 2026-12-08…11; this is what they were and what TTDD did about them. PDF and video changes were reviewed and skipped.
