@@ -64,11 +64,7 @@ Closed tasks and decisions are archived on [Closed decisions](Closed-Decisions).
 
 ## Open decisions (2026-12-11)
 
-Recorded by the [main state reconciliation](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-12-11-main-state-reconciliation.md). None of these has evidence yet, and none may be presented as adopted.
-
-| # | Decision | Evidence required |
-| --- | --- | --- |
-| **D11** | Clear node1's residual ~34 MiB swap before any gate | `allRanksWithinMemoryAndSwapLimits` must be true with `hostPagesSwappedOut: 0`, or the zero-swap gate cannot pass |
+None open — closed decisions are archived on [Closed decisions](Closed-Decisions).
 
 ## Open work items
 
