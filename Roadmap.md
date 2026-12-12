@@ -14,7 +14,7 @@ Read [current status](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/ma
 | M2 — Metal & Reference | Twelve composed operators, exact five-token EOS parity, KV8 qualification | **100%** |
 | M3 — Source & Packaging | Verified SSDAI, deterministic packages, four-node base/BF16/Q4 deployment | **100%** |
 | M4 — Phase A Runtime | Qualified K=0 execution, zero swap, checkpoint/resume; 2.789 tok/s / 3,391 MiB is a pre-fix ledger | **100%** |
-| M5-1 — CLI & OpenAI service | Unified commands, telemetry, persistent four-rank HTTP/SSE, live failure/recovery | **100% — service scope qualified** |
+| M5-1 — CLI & OpenAI service | Unified commands, telemetry, persistent four-rank HTTP/SSE, chat templates with the reasoning split, distributed sampling, live failure/recovery | **100% — service scope qualified** |
 | M5-2 — Predictive prefetch | Implemented, measured, and rejected: 17,484 predictions produced 0 scheduled reads and both pairs were slower. Two new opt-in switches (`TTDD_MISS_WAVE`, `TTDD_MISS_EARLY_PF`) exist on `main` and are **unmeasured** | **100% — rejected; new switches unmeasured** |
 | M5-3 — MTP & final qualification | **MTP dropped.** Current qualified single-stream TP4 decode is **11.31–11.37 tok/s** at the 3,392 budget (4,070 dual-stride slots/node). The deployed `ec369820…` binary built from `34c5f8e7` has **not** been re-measured (a 32K attempt returned `contextOverflow`). Gaps: GPU/host dispatch, expert I/O, ring tail | **75% — 20 tok/s unachieved, not ring-bound** |
 | M5-4 — Hybrid prefill integration | Four-rank pipeline loads 15/15 artifacts; all narrow Metal exemptions approved; composed GDN/QSA/shared/routed integration and 32K gates remain | **85% — implementation and 32K gates remain** |
