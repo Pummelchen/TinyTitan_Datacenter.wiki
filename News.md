@@ -7,6 +7,14 @@ What has closed, what it cost and what it taught — **newest first**. The
 because a claim without its evidence is folklore, and because most of what this
 project has learned came from something going wrong.
 
+## 2026-12-12 — the OpenCode CLI runs a real prompt end to end
+
+`opencode run` against the four-node cluster with the canonical prompt now completes: **35 min 23 s** wall, 6,571-token agent prompt, **518.9 s prefill (12.66 tok/s)**, **9,750 tokens decoded at 158.82 ms/token (6.30 tok/s)**, 10 chapters and 18,011 bytes of answer, `finish_reason: stop`, no `<think>` leak. No TTDD change was involved.
+
+Three different failures had been stacked on top of each other. The provider settings shipped `timeout` and `headerTimeout` but not **`chunkTimeout`**, so the client gave up on the silent prefill after ~5 minutes; all three now sit in `configs/opencode/opencode.jsonc`. TTDD serves one connection at a time and never cancels, so an aborted request keeps generating and every retry becomes `ETIMEDOUT` until the ranks restart — the restart is also the only cancellation. And the MacBook→node1 control path is Wi-Fi: 0 % loss but 6.8–204 ms RTT (σ 62 ms) against σ 9 ms from node2 to the same host, with one multi-minute disappearance that the TB4 admin path survived.
+
+The lesson is about prefill, not the sampler: a real client's prompt is 6.5 K tokens because of tool schemas, and at 12.66 tok/s that is 8.6 minutes before the first byte. [OpenCode CLI qualification](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-12-12-opencode-cli-qualification.md).
+
 ## 2026-12-12 — structured tool calls and real log probabilities
 
 The two subsystems the conformance pass left open are in (`c7c023ec`, `5ea489a2`, `8a6684d3`; frozen gate exact).
