@@ -54,18 +54,15 @@ Start at the first incomplete gate. Only explicitly authorized disjoint work may
 
 | Order | Current task | Progress | Required evidence to close |
 | ---: | --- | ---: | --- |
-| **Done** | Complete and qualify live four-rank OpenAI `/v1/completions` service | **100%** | 41 focused tests and live idle/failure/recovery gates pass with zero swap |
-| **Done** | Run the policy-compliant current-main integrated suite | **100%** | 445 behavioral passes on `684a3401` and re-run green on `eba753fa`; CPU-reference classes excluded by policy |
-| **Done** | Localize and fix the third-token decode regression | **100%** | Root cause `c797802e` fused-router norm rounding; fixed in `eba753fa`; exact 5/5 EOS parity on all ranks, deterministic, zero swap |
-| **Done** | Re-measure the fixed K=0 warmup-window baseline | **100%** | `a65d519f`: 2.392 tok/s, 47/47 steps, 4,070 MiB/node, zero swap, identical 64-token outputs, no I/O errors; harness regression test and four reports published (`558a2b5e`) |
 | **2** | Promote the eight dense stems to bf16 storage | **adopted as default (owner direction)** | Built, resealed and running side-by-side: 232 MiB subset, 289 `BF16` placements/node (+102.4 MiB), identity reseal validated against the unpatched digests, all inject sites wired, own frozen reference `[3709, 27, 91, 316, …]` (deterministic 2/2 × 4/4). Paired A/B: **bf16 slower in 3/3 pairs, median 107.45 vs 91.26 ms/token (−15 %)**, GDN/QSA/attnAR split. Peak 4,396–4,401 MiB (ceiling 5,222.4). Adopted as the default tree on all four nodes (`models/qwen38-flash-next-hybrid`, 289 `BF16` placements each); the Q8 install is preserved as `…-hybrid-q8` and is one rename away for rollback. ANE base+aux artifacts for the promoted digests are built; full-model ANE still blocked by the pre-existing M5-4 coverage gap |
 | **1** | Reduce GPU/NVMe/ring/host overhead and overlap Metal I/O | **80%** | Pipelined L2 shipped: 3.190 tok/s (+31.4% vs UDP), exact gate, zero swap; collective 0.766 → ~0.44 ms. QSA attribution: sparse attention 23.0 ms is the GPU hotspot. Parallel indexer (no gain) and two-pass sparse attention (parity failure at token 2) were rejected. Remaining: bit-exact sparse-attention work, CB/GPU 165.8 ms, expert NVMe 84.1 ms |
 | **Dropped** | Establish useful MTP acceleration | **Dropped** | Per owner direction (`3d731e2d`): no TT or TTDD Mac run showed speedup; every K=1/K=2/K=3 configuration was slower than K=0. Code and historical measurements remain, but MTP is no longer an open target |
-| **Done** | Localize intermittent distributed `ioFailed(49)` | **100%** | Root-caused to sub-second bound-source loss (`present=0`) on fatal START. `2845feb2` retry passes 29 behavioral tests and four physical runs; run 4 naturally exercised START errno 49 and completed exact output with zero swap |
 | **3** | Generate/deploy/integrate all required ANE prefill partitions | **85%** | Four-rank pipeline loads 15/15; owner approved all narrow Metal exemptions on 2026-12-04. GDN attention hybrid is integrated (`9fccc0f5`); remaining hybrid/composed hot paths: routed gate/up interception, shared composed path, then 32K gates. No CPU compute, tolerance changes, or blanket fallback is permitted |
 | **4** | Final release qualification | **0%** | Pipelined-L2 release `fc9d218c` is deployed and attested (3.190 tok/s, exact gate, zero swap). Remaining: reduce GPU/host dispatch (165.8 ms), amortize expert I/O (84.1 ms), L2 channel ~42 ms. 20 tok/s unachieved but **not ring-bound** |
 | **5** | Owner-managed MacBook model cleanup | **100% — scheduled** | Owner removes local model copies after the ≥20 tok/s result; no agent deletion |
 | **6** | Post-release M6 work | **0%** | LAN control-plane, 8-node study, and vision-input investigation after release |
+
+Closed tasks and decisions are archived on [Closed decisions](Closed-Decisions).
 
 ## Open decisions (2026-12-11)
 
@@ -73,18 +70,10 @@ Recorded by the [main state reconciliation](https://github.com/Pummelchen/TinyTi
 
 | # | Decision | Evidence required |
 | --- | --- | --- |
-| **D1** | **Closed** — ticket buffer stays opt-in | Measured slower in 4/4 pairs on the `39c298d5`-fixed path (+2.24 to +7.16 ms/token) |
-| **D2** | **Closed** — both switches rejected | Miss-wave: mixed on the final binary (+5.21 / −0.54 ms/token with a 5.2 ms candidate swing). Early miss-layer prefetch: +0.09 / −4.40 ms/token at 128 tokens and −0.11 / −0.18 at 512 tokens, both inside the control spread |
 | **D3** | Act on any `tools/replay_cache_policies.py` policy verdict | **Unblocked** — 4-rank `.routes.bin` traces now exist under `benchmark-results/causal-512-p1` and `-p2`; a physical confirmation run is still required |
-| **D4** | **Closed — discarded, not ported** | The stash's ticket-buffer wait path is superseded (ticket sync measured slower in 4/4 pairs) and its HC-norm kernel is unmeasured, so neither passes the retention rule. The stash is kept as history |
-| **D5** | **Closed — defaults unified at 3,392** | `run`, `serve` and `ProductionRuntime` now default to the qualified 3,392 budget (4,070 slots); the old 2,880/3,700 defaults were never the measured configuration |
-| **D6** | **Closed — retired** | `bin/ttdd-pp` hashes identically to `ttdd-dual-bcb0`; the documented Plan V4 artifact `0a8a8fc1…` is not that file, and the pipeline path is no longer a release candidate. The Plan V4 claim is retired rather than rebuilt |
-| **D7** | Re-measure current `main` (deployed `ec369820…`, source `34c5f8e7`) on the nodes | Frozen 5/5 gate plus a complete decode ledger |
-| **D8** | **Closed — accepted risk (owner decision)** | The owner chose to keep the current node password. It remains in git history; the exposure is limited to the private cluster network. Revisit if the nodes are ever exposed |
-| **D9** | **Closed (artifacts)** — promoted ANE sets regenerated | bf16 read path in both exporters (`93d30b3e`), base 15 + aux 2 models per rank stamped with the promoted digests and distributed; full-model ANE remains blocked by the pre-existing curated-set coverage gap (layer-0 HC-up missing), reproduced identically on Q8 → belongs to M5-4 |
-| **D10** | Root-cause the 32K `run failed: contextOverflow` on the deployed `ec369820…` binary | Reproduce on a single rank, identify the bounded surface, then a 32K qualification run |
+| **D7** | Re-measure current `main` (deployed `e5c9516d`, receipt `52e8b1b5`) on the nodes | Frozen 5/5 gate plus a complete decode ledger |
+| **D10** | Root-cause the 32K `run failed: contextOverflow` on the deployed `e5c9516d` binary | Reproduce on a single rank, identify the bounded surface, then a 32K qualification run |
 | **D11** | Clear node1's residual ~34 MiB swap before any gate | `allRanksWithinMemoryAndSwapLimits` must be true with `hostPagesSwappedOut: 0`, or the zero-swap gate cannot pass |
-| **D12** | **Closed — fixed, 0 failures** | The two QSA failures were a fixture gap (`0b95f6ee`). The four expert-slab `shortRead(835584)` were test isolation: `LZMESHSelection` defaulted to `~/Downloads/TTDD/lzmesh/rankN` for every package, so parity fixtures attached the production sidecar; the node sidecar is now only eligible for packages under the node root (`6c8e41f3`). The ten GDN-oracle assertions differed by exactly one Float16 ULP, below the flat 0.002 bound, so the comparison is now Float16-step-aware. The full suite then exposed 21 more red tests: 18 journal aborts from a required `TTDD_TEST_ROOT` (now defaults to the temp dir, which uncovered a real defect — a flipped key decoded to a default and re-encoded identically, so `readEnvelope` now requires a byte-exact canonical round trip), two ServeCommand expectations stale after the 256 K context change, and one runner assertion stale after growable KV8. Re-verified on `c949b8d4`: DistributedBackend, DistributedBackendAttention, DistributedObservation, LZMESHSelection, PersistentStateJournal, ServeCommand and DistributedProductionRunner — **70 tests, 0 failures**. No test is skipped. |
 
 ## Milestone Progress
 
@@ -231,14 +220,14 @@ Every task ID retains its specification in the [V3 coding blueprint](https://git
 
 #### M5-3 — MTP and final qualification
 
+Closed subtasks are archived on [Closed decisions](Closed-Decisions).
+
 | Subtask | Progress | Required to close |
 | --- | ---: | --- |
 | M5-3.a — Original BF16 source receipt | **100%** | Original hash-bound and unchanged |
 | M5-3.b — Overlay format/loader/CLI | **100%** | Strict base-bound format verified |
 | M5-3.c — Local overlay generation/equality | **100%** | Four exact overlays generated |
 | M5-3.d — Four-node overlay verification | **100%** | BF16 and Q4 artifacts deployed |
-| M5-3.e — Real K=1 draft/acceptance correctness | **Closed — not pursued** | Warm acceptance 20/42 with exact output; L2 K=1 1.395 tok/s vs K=0 3.433. TT streaming evidence says MTP does not help; dropped by owner direction |
-| M5-3.f — K=2–3 lossless acceptance | **Closed — not pursued** | K=2/K=3 preserved exact output but were slower than K=0 (23/79 and 23/118 accepted); dropped with MTP |
 | M5-3.g — Sustained ≥20 tok/s release qualification | **0% — unachieved, not ring-bound** | Measured 420.7 ms/token: CB/GPU 165.8 (98.2 GPU + 67.5 host), expert NVMe 84.1, current UDP ring adapter 82.7, other 88.1. Required L2 dual-channel ring does 2-hop at 1-hop speed (~77 tok/s capability). Next: replace UDP adapter with the L2 core, cut GPU/host dispatch, amortize expert I/O. 32K correctness, ≤5,222.4 MiB/node, zero swap remain separately measurable ([cost model](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-12-04-decode-cost-model.md)) |
 
 #### M5-4 — Required ANE-only prefill
