@@ -17,7 +17,7 @@ Live: a "weather in Paris" request with a `get_weather` tool returns `finish_rea
 
 **Log probabilities.** The denominator is `log Σ exp(logit)` over the full vocabulary, which is split across four ranks, so the transport gained `globalLogSumExp` (max + sum-exp, one 8-byte all-gather per rank). `logprobs`/`top_logprobs` make the backend record the chosen token and its alternatives, which `serve` pairs with the detokenizer's per-token deltas. Chat returns `message.logprobs.content[]` (`token`, `logprob`, `bytes`, `top_logprobs`), completions the legacy `tokens`/`token_logprobs`/`top_logprobs`/`text_offset` shape.
 
-Live greedy result: `' there' -0.407`, `' friend' -0.400`, with alternatives such as `'to' -1.608` and `',' -2.913` — the distribution, not a faked argmax logit. Sampled requests capture too. Streaming + `logprobs` is a 400 rather than a silent omission, and the EOS step (which emits no text) gets no entry.
+Live greedy result on a three-token answer: `'Hello' -0.032`, `' there' -0.407`, `' friend' -0.400` — one entry per emitted token, with alternatives such as `'to' -1.608` and `',' -2.913`. That is the real distribution, not a faked argmax logit. Sampled requests capture too (four entries at temperature 0.8). Streaming + `logprobs` is a 400 rather than a silent omission, and the EOS step, which emits no text, gets no entry. The first token needed a second fix: the prefill decision path was not instrumented, which showed up as a missing entry for `'Hello'`.
 
 ## 2026-12-12 — API conformance checked against the current OpenAI and Anthropic schemas
 
