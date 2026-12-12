@@ -7,6 +7,14 @@ What has closed, what it cost and what it taught — **newest first**. The
 because a claim without its evidence is folklore, and because most of what this
 project has learned came from something going wrong.
 
+## 2026-12-12 — the promoted answer that returned HTTP 500 was a detokenizer bug
+
+The first canonical-prompt run on the promoted default failed after 863 s with `serve cluster failure: nonMonotonicDetokenization(token: 29545, …)`. The incremental detokenizer required every full decode to extend the text already delivered, which byte-level BPE does not guarantee — a following token can re-render an earlier byte, and special tokens can vanish from the middle. The server routed every token through it even for `stream: false`, so a valid answer died.
+
+`append` now re-anchors its four-token window and defers the step instead of throwing, and `finish` treats the full decode as authoritative, emitting only what extends the delivered prefix (`e3a167f9`). A regression test feeds the exact failing tail (`…, 248, 254, 29545`) and asserts the stream never throws and finishes identical to a single full decode.
+
+Re-run on the same binary: **HTTP 200, 7,333 tokens, `finish_reason=stop`, ten chapters, 26,583 chars, 1,036 s** (~7.1 tok/s including prefill). The promoted weights select different tokens than the Q8 install, which is how an untested decoding boundary surfaced; the defect was in the detokenizer, not the model.
+
 ## 2026-12-12 — decode scales with context, not with the weights
 
 The "50 % decode loss" is a context effect. Measured on the promoted default at 3,392 with the validated decode window (`run --decode-warmup 4 --decode-window 32`, slowest rank):
