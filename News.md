@@ -7,6 +7,14 @@ What has closed, what it cost and what it taught — **newest first**. The
 because a claim without its evidence is folklore, and because most of what this
 project has learned came from something going wrong.
 
+## 2026-12-12 — the OpenCode provider config is in the repository
+
+Both OpenCode clients read the same global provider file through the shared background service, so TTDD ships **one** config, not one per client: [`configs/opencode/opencode.jsonc`](https://github.com/Pummelchen/TinyTitan_Datacenter/tree/main/configs/opencode) with install notes beside it.
+
+It carries the `ttdd` provider (`@opencode/ai/providers/openai-compatible`), the `qwen3.8-flash-next` model, the nine model-card defaults, the `off`/`low`/`medium`/`xhigh` variants, and the two compatibility fields the endpoint needs (`maxTokensField: max_tokens`, `reasoningField: reasoning_content`). The block is byte-identical to the one the MacBook is running; other providers and their keys were left out, so the repository holds no real credential.
+
+`~/.config/opencode/cli.json` — the separate home for terminal-only preferences — is not shipped and not required; the CLI and the desktop app both work from `opencode.jsonc` alone.
+
 ## 2026-12-12 — node disks cleaned, ~53 GB recovered
 
 `~/Downloads/TTDD` was pruned on all four nodes. Nothing the serving path uses was touched; the service and the frozen gate are unaffected.
