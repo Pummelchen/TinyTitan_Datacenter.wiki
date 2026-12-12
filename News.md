@@ -7,6 +7,19 @@ What has closed, what it cost and what it taught — **newest first**. The
 because a claim without its evidence is folklore, and because most of what this
 project has learned came from something going wrong.
 
+## 2026-12-12 — API conformance checked against the current OpenAI and Anthropic schemas
+
+The published schemas were fetched and compared field by field with what the server decodes: OpenAI `openai/openai-openapi` master (`CreateChatCompletionRequest`, `CreateCompletionRequest`, `CreateResponse`, `ModelResponseProperties`) and Anthropic `anthropic-sdk-typescript` main (`MessageCreateParamsBase`). The full matrix is in [OpenAI and Anthropic API conformance](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-12-12-openai-anthropic-conformance.md).
+
+Core generation surfaces are in place — `/v1/chat/completions`, `/v1/completions`, `/v1/responses`, `/v1/messages`, `/v1/messages/count_tokens`, `/v1/models`, and SSE framing on both APIs. Four gaps do break current clients:
+
+1. **`max_completion_tokens` is not decoded** (only the deprecated `max_tokens`), so a modern client's cap is ignored and the request runs to 262,144. Our own OpenCode config works around it with `maxTokensField: "max_tokens"`.
+2. **`stop` is not decoded on either OpenAI endpoint** — silently ignored; Anthropic `stop_sequences` does work.
+3. **`GET /v1/models/{id}` returns 404**, and the model object lacks the current `shutdown_date` field.
+4. **Anthropic `output_config.effort` is not decoded**, while `temperature`/`top_p`/`top_k` — absent from the current Anthropic schema — are.
+
+Beyond those: `n`, `logprobs`, `frequency_penalty`, `logit_bias`, `response_format`/`text.format`, `user`/`metadata` echo, `stream_options`, Anthropic thinking blocks with signatures and the `cache_*` usage counters, `url` sources for image/document blocks, and structured tool calls. Everything else in the specs is model-inapplicable here (audio, images, embeddings, files, batches, fine-tuning, realtime, assistants, containers) or an ignored no-op.
+
 ## 2026-12-12 — the OpenCode provider config is in the repository
 
 Both OpenCode clients read the same global provider file through the shared background service, so TTDD ships **one** config, not one per client: [`configs/opencode/opencode.jsonc`](https://github.com/Pummelchen/TinyTitan_Datacenter/tree/main/configs/opencode) with install notes beside it.
