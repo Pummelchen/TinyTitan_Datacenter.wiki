@@ -7,6 +7,14 @@ What has closed, what it cost and what it taught — **newest first**. The
 because a claim without its evidence is folklore, and because most of what this
 project has learned came from something going wrong.
 
+## 2026-12-12 — Tailscale 1.106.5 on all four nodes
+
+The terminal (daemon) Tailscale on `node1`–`node4` was **1.104.7**. It is now **1.106.5** on every node — `tailscaled` and the `tailscale` CLI both, backend `Running`, all four online with seven peers.
+
+Method: the daemon's own `/Library/LaunchDaemons/com.tailscale.tailscaled.plist` was kept, so the state file and node identity survive — **no re-authentication**. The 1.106.5 binaries come from Homebrew's bottle and were installed into `/usr/local/bin` (the path the plist points at) with `install` + atomic `mv`, then the job was restarted.
+
+One trap worth recording: `launchctl kickstart -k` immediately after replacing the binary leaves the job dead — AMFI logs `Unrecoverable CT signature issue` because it validates while the swap settles, and the plist has no `KeepAlive` so nothing retries. A plain `launchctl kickstart` then starts it. All four were finally verified by `bootout` + `bootstrap` (the reboot path), which comes up clean. `brew services` was left unstarted, so there is only one daemon.
+
 ## 2026-12-12 — PDF and video parity with the sister project
 
 The two media changes held back from the earlier image-only pass are in.

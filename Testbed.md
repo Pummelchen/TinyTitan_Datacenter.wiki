@@ -34,6 +34,8 @@ preserved on every node as `~/.ssh/config.bak-*`.
 
 The 2026-12-12 read-only probe found the same deployed executable on every node: `bin/ttdd` SHA-256 `e5c9516d84374df001f2cedb464a476fefd3a3d002098648e40089ce8f5dfe48`, receipt commit `52e8b1b5`, built 2026-12-12 on node1. The previous `fa5d4627…`/`bb993dc1` build is preserved on every node as `bin/ttdd-fa5d4627`, together with `ttdd-a7b6bcc8` and `ttdd-e79eb123`. The current binary is **not** covered by a recorded qualification run. node1 carried ~34 MiB of pre-existing swap in that probe (`hostPagesSwappedOut: 0`), which makes the zero-swap resource gate fail closed, and a 32K attempt on this binary ended in `run failed: contextOverflow`. Process, swap, and ring state must be re-verified, and the swap cleared, before any run. The established GUI-less configuration is login window (`console=root`), Finder/Dock absent, autologin OFF, standalone Tailscale `nodeN-1`, manual fan target 4000 rpm, full ring, and Wi-Fi `en1` as internet/default route. Re-verify every item and memory/swap immediately before each distributed run.
 
+Tailscale runs as the terminal daemon (`com.tailscale.tailscaled`, binary `/usr/local/bin/tailscaled`) at **1.106.5** on all four nodes, backend `Running`; the binaries are Homebrew's bottles and the plist is unchanged, so the node identity survives an update.
+
 Before every distributed run, SSH to all four (allowing the SSH ring hook to run), then repeat the full ring/fan/Tailscale/Wi-Fi/memory/process checks. Pause rather than run a degraded three-node workload. Operator recovery runbooks with private addresses remain local and gitignored; do not run `guiboot` unless GUI restoration is explicitly requested.
 
 ## Development & Reference Host
