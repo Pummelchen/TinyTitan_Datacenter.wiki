@@ -18,7 +18,11 @@ Core generation surfaces are in place — `/v1/chat/completions`, `/v1/completio
 3. **`GET /v1/models/{id}` returns 404**, and the model object lacks the current `shutdown_date` field.
 4. **Anthropic `output_config.effort` is not decoded**, while `temperature`/`top_p`/`top_k` — absent from the current Anthropic schema — are.
 
-Beyond those: `n`, `logprobs`, `frequency_penalty`, `logit_bias`, `response_format`/`text.format`, `user`/`metadata` echo, `stream_options`, Anthropic thinking blocks with signatures and the `cache_*` usage counters, `url` sources for image/document blocks, and structured tool calls. Everything else in the specs is model-inapplicable here (audio, images, embeddings, files, batches, fine-tuning, realtime, assistants, containers) or an ignored no-op.
+All four are now fixed (`8eb6ab9f`, binary `bba55c8f`, frozen gate exact), along with the tier below that applies: `n` (1–8, indexed), `frequency_penalty` (per occurrence), `logit_bias` (including unseen tokens), `stop` on both OpenAI endpoints (streaming-safe — the sequence is never emitted), `stream_options.include_usage` (usage only when requested), `response_format: text` (JSON/schema rejected with a clear 400), `GET /v1/models/{id}` with `shutdown_date`, Anthropic `output_config.effort`, `thinking.type: disabled`, `thinking` content blocks with signatures and stream deltas, the `cache_*`/`server_tool_use`/`service_tier` usage fields, and Responses `metadata` echo, `reasoning.effort`, `text.format` and `truncation`.
+
+Verified live: `max_completion_tokens` caps at 12 tokens (`finish_reason: length`), a `stop` of `blue` returns `" green, "` with `finish_reason: stop`, `n: 2` returns indices `[0, 1]`, `/v1/models/<id>` carries `shutdown_date`, and `/v1/messages` returns `thinking` then `text` blocks with all six usage keys.
+
+Two items remain and are not parameter gaps: **structured tool calls** (tools are accepted but never rendered/executed; `<tool_call>` stays text) and **`logprobs`** (needs a log-sum-exp reduction across the shards, which the transport lacks — returning the argmax logit as a "logprob" would be a lie). Remote `url` media sources stay rejected by design.
 
 ## 2026-12-12 — the OpenCode provider config is in the repository
 
