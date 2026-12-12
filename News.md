@@ -7,6 +7,18 @@ What has closed, what it cost and what it taught — **newest first**. The
 because a claim without its evidence is folklore, and because most of what this
 project has learned came from something going wrong.
 
+## 2026-12-12 — structured tool calls and real log probabilities
+
+The two subsystems the conformance pass left open are in (`c7c023ec`, `5ea489a2`, `8a6684d3`; frozen gate exact).
+
+**Tool calls.** `tools`/`tool_choice` are rendered into the Qwen template's own `<tools>` block, the model's `<tool_call><function=…><parameter=…>` output is parsed into OpenAI `tool_calls` (with ids, markup stripped from content, `finish_reason: tool_calls`), and `role: "tool"` plus assistant `tool_calls` history render back into the prompt — so multi-turn tool conversations work. Anthropic gets the same template rendering and returns `tool_use` blocks with `input` as an object and `stop_reason: tool_use`. `capabilities.tools` is now `true`, and the shipped OpenCode config matches.
+
+Live: a "weather in Paris" request with a `get_weather` tool returns `finish_reason: tool_calls` and `{"city":"Paris"}`; feeding the call and a `tool` result back produces *"The current weather in Paris is 18°C and cloudy."* through `/v1/messages` the same prompt returns a `thinking` block and a `tool_use` block with `{"city":"Paris"}`.
+
+**Log probabilities.** The denominator is `log Σ exp(logit)` over the full vocabulary, which is split across four ranks, so the transport gained `globalLogSumExp` (max + sum-exp, one 8-byte all-gather per rank). `logprobs`/`top_logprobs` make the backend record the chosen token and its alternatives, which `serve` pairs with the detokenizer's per-token deltas. Chat returns `message.logprobs.content[]` (`token`, `logprob`, `bytes`, `top_logprobs`), completions the legacy `tokens`/`token_logprobs`/`top_logprobs`/`text_offset` shape.
+
+Live greedy result: `' there' -0.407`, `' friend' -0.400`, with alternatives such as `'to' -1.608` and `',' -2.913` — the distribution, not a faked argmax logit. Sampled requests capture too. Streaming + `logprobs` is a 400 rather than a silent omission, and the EOS step (which emits no text) gets no entry.
+
 ## 2026-12-12 — API conformance checked against the current OpenAI and Anthropic schemas
 
 The published schemas were fetched and compared field by field with what the server decodes: OpenAI `openai/openai-openapi` master (`CreateChatCompletionRequest`, `CreateCompletionRequest`, `CreateResponse`, `ModelResponseProperties`) and Anthropic `anthropic-sdk-typescript` main (`MessageCreateParamsBase`). The full matrix is in [OpenAI and Anthropic API conformance](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-12-12-openai-anthropic-conformance.md).
