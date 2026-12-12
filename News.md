@@ -13,16 +13,16 @@ project has learned came from something going wrong.
 
 | Node | Before | After | Free |
 |---|---:|---:|---:|
-| node1 | 142 GB | 121 GB | 22 → **42 Gi** |
-| node2 | 128 GB | 117 GB | 41 → **51 Gi** |
-| node3 | 128 GB | 117 GB | 39 → **50 Gi** |
-| node4 | 128 GB | 118 GB | 41 → **52 Gi** |
+| node1 | 142 GB | **91 GB** | 22 → **73 Gi** |
+| node2 | 128 GB | **88 GB** | 41 → **81 Gi** |
+| node3 | 128 GB | **88 GB** | 39 → **79 Gi** |
+| node4 | 128 GB | **88 GB** | 41 → **81 Gi** |
 
 Removed: `.runtime` scratch (old build trees, the 3 GB TB4 saturation payloads, `verify-*`/`audit-*`/`promote-*` directories), the ANE `*-work` packaging intermediates (1.8 GB on node1), the **MTP overlay** (6.2 GB — MTP is dropped), the rejected `ane-spec-router` artifact, all but the current and previous binary in `bin/` (each kept with its receipt), and stray root-level packaging scripts.
 
 Kept: `models/` (promoted base, the Q8 rollback copy, the pipeline stage pack, ANE sets), `lzmesh/` + `lzmesh-raw/` (30 GB, both used by the default expert path), `benchmark-results/` (gate evidence), `build-src/` on node1, and the live `.runtime/serve/`.
 
-Remaining optional, left in place because it is only needed by `serve-pipeline`: the **30 GB** `models/qwen38-v4-pp-q3` stage pack per node, plus ~2.8 GB of ANE sets for older package digests.
+The **30 GB** `models/qwen38-v4-pp-q3` pipeline stage pack was removed too, after confirming no process had it open — it is only read by `serve-pipeline`, not by the TP4 `serve` path, and it is rebuilt from the base packages per the [Plan V4 pipeline document](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-12-05-plan-v4-pipeline-50tok.md). With it gone the nodes sit at **73 / 81 / 79 / 81 Gi free**. What remains optional is only the ~2.8 GB of ANE sets for older package digests.
 
 ## 2026-12-12 — Tailscale 1.106.5 on all four nodes
 
