@@ -7,6 +7,14 @@ What has closed, what it cost and what it taught — **newest first**. The
 because a claim without its evidence is folklore, and because most of what this
 project has learned came from something going wrong.
 
+## 2026-12-12 — node disks trimmed to what serving needs, ~3.7 GB recovered
+
+Each node now holds only the run package set plus the live binary; node1 additionally keeps its source checkout. Removed: every `bin/ttdd-<hash>` build and receipt except `d44bf4b0`'s, all `benchmark-results/` outputs, the superseded December-4 ANE export sets, the old `ab-`/`cap-` serve logs, `/tmp` test debris, and on node1 the 1.8 GiB `build-src/.build` scratch and its copied build output.
+
+Kept deliberately: `models/qwen38-flash-next-hybrid` (42 G, the promoted default the cluster is serving), `models/qwen38-flash-next-hybrid-q8` (15 G, the rename-rollback copy the owner asked to preserve), `lzmesh` 14 G and `lzmesh-raw` 16 G per node (the default prefill-only LZMESH path resolves both), `bin/ttdd` plus the current build receipt, and the December-11 ANE sidecars. Node1's `build-src` is source only now (135 MiB, `.git` included); a rebuild repopulates scratch.
+
+Result: node1 91 G → 89 G (75 GiB free), nodes 2-4 88 G each (81/79/82 GiB free). All four still run `d44bf4b0e213`, service healthy, no asset beyond the Q8 rollback copy is larger than the model and its caches.
+
 ## 2026-12-12 — the OpenCode CLI runs a real prompt end to end
 
 `opencode run` against the four-node cluster with the canonical prompt now completes: **35 min 23 s** wall, 6,571-token agent prompt, **518.9 s prefill (12.66 tok/s)**, **9,750 tokens decoded at 158.82 ms/token (6.30 tok/s)**, 10 chapters and 18,011 bytes of answer, `finish_reason: stop`, no `<think>` leak. No TTDD change was involved.
