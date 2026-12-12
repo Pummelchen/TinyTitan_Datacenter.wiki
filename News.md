@@ -26,6 +26,8 @@ Cost is in the noise: 107.9 ms/token sampled versus 109.5 greedy on the same 64-
 
 All nine card defaults are now enforced end to end: temperature 1.0, top-p 0.95, top-k 20, `min_p` 0.0, `presence_penalty` 0.0, `repetition_penalty` 1.0, thinking on, preserve thinking on (prior `reasoning_content` is rendered back into the prompt), effort `xhigh` — plus the 262,144 context and prefix caching.
 
+One caveat found while verifying: **seeded sampling reproduces from a settled state, not across a prompt change**. Back-to-back identical seeded requests match, and `top_k: 1` is deterministic, but the first request after a different prompt can differ — the decode state carries residual low-bit differences the greedy argmax ignores and a temperature-1 draw does not. Clearing the QSA KV per request did not change it, so no unproven reset was kept; greedy output stays bit-identical.
+
 `min_p`, `presence_penalty` and `repetition_penalty` were parser-only before this change (`4852a6c3`): `min_p` now drops candidates below `min_p × peak` after the nucleus filter, presence subtracts from logits of tokens already seen, and repetition divides/multiplies them CTRL-style. Both penalties see the prompt plus everything generated, and they keep the sampler active at `temperature: 0`, where the result is the penalised argmax. The card defaults are exact no-ops, so the qualified greedy path is unchanged.
 
 ## 2026-12-12 — image parity with the sister project
