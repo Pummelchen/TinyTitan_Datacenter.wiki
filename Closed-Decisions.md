@@ -8,18 +8,21 @@ Rows removed from the [Project Tracker](Project-Tracker) once they were closed. 
 
 | Order | Task | Progress | Closing evidence |
 | ---: | --- | ---: | --- |
+| **2** | Promote the eight dense stems to bf16 storage | **adopted as default (owner direction)** | Built, resealed and running side-by-side: 232 MiB subset, 289 `BF16` placements/node (+102.4 MiB), identity reseal validated against the unpatched digests, all inject sites wired, own frozen reference `[3709, 27, 91, 316, …]` (deterministic 2/2 × 4/4). Paired A/B: **bf16 slower in 3/3 pairs, median 107.45 vs 91.26 ms/token (−15 %)**, GDN/QSA/attnAR split. Peak 4,396–4,401 MiB (ceiling 5,222.4). Adopted as the default tree on all four nodes (`models/qwen38-flash-next-hybrid`, 289 `BF16` placements each); the Q8 install is preserved as `…-hybrid-q8` and is one rename away for rollback. ANE base+aux artifacts for the promoted digests are built; full-model ANE still blocked by the pre-existing M5-4 coverage gap Closed 2026-12-12: verified on the deployed tree — 289 `BF16` placements in `models/qwen38-flash-next-hybrid/node1/manifest.json`; Q8 preserved as `…-hybrid-q8` |
 | **Done** | Complete and qualify live four-rank OpenAI `/v1/completions` service | **100%** | 41 focused tests and live idle/failure/recovery gates pass with zero swap |
 | **Done** | Run the policy-compliant current-main integrated suite | **100%** | 445 behavioral passes on `684a3401` and re-run green on `eba753fa`; CPU-reference classes excluded by policy |
 | **Done** | Localize and fix the third-token decode regression | **100%** | Root cause `c797802e` fused-router norm rounding; fixed in `eba753fa`; exact 5/5 EOS parity on all ranks, deterministic, zero swap |
 | **Done** | Re-measure the fixed K=0 warmup-window baseline | **100%** | `a65d519f`: 2.392 tok/s, 47/47 steps, 4,070 MiB/node, zero swap, identical 64-token outputs, no I/O errors; harness regression test and four reports published (`558a2b5e`) |
 | **Done** | Localize intermittent distributed `ioFailed(49)` | **100%** | Root-caused to sub-second bound-source loss (`present=0`) on fatal START. `2845feb2` retry passes 29 behavioral tests and four physical runs; run 4 naturally exercised START errno 49 and completed exact output with zero swap |
-
 | **5** | Owner-managed MacBook model cleanup | **100% — scheduled** | Owner removes local model copies after the ≥20 tok/s result; no agent deletion  Closed 2026-12-12 by owner direction: no agent deletion of MacBook model copies |
 
 ## Closed decisions
 
 | # | Decision | Evidence |
 | --- | --- | --- |
+| **D3** | Act on any `tools/replay_cache_policies.py` policy verdict | **Unblocked** — 4-rank `.routes.bin` traces now exist under `benchmark-results/causal-512-p1` and `-p2`; a physical confirmation run is still required Closed 2026-12-12: the verdict landed — frequency/aging rejected in a same-binary paired A/B, LRU retained |
+| **D7** | Re-measure current `main` (deployed `e5c9516d`, receipt `52e8b1b5`) on the nodes | Frozen 5/5 gate plus a complete decode ledger Closed 2026-12-12: re-measured — paired 11.31/11.37 tok/s at 3,392, the 128→32K curve, frozen gate exact on `e5c9516d` |
+| **D10** | Root-cause the 32K `run failed: contextOverflow` on the deployed `e5c9516d` binary | Reproduce on a single rank, identify the bounded surface, then a 32K qualification run Closed 2026-12-12: root cause was the 32,768-token prompt leaving no room to generate; 32,640+128 runs 128/128 identical at 5.06 tok/s, 5.0 GiB, no new swap |
 | **D1** | **Closed** — ticket buffer stays opt-in | Measured slower in 4/4 pairs on the `39c298d5`-fixed path (+2.24 to +7.16 ms/token) |
 | **D2** | **Closed** — both switches rejected | Miss-wave: mixed on the final binary (+5.21 / −0.54 ms/token with a 5.2 ms candidate swing). Early miss-layer prefetch: +0.09 / −4.40 ms/token at 128 tokens and −0.11 / −0.18 at 512 tokens, both inside the control spread |
 | **D4** | **Closed — discarded, not ported** | The stash's ticket-buffer wait path is superseded (ticket sync measured slower in 4/4 pairs) and its HC-norm kernel is unmeasured, so neither passes the retention rule. The stash is kept as history |

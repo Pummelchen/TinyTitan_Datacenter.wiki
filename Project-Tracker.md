@@ -54,7 +54,6 @@ Start at the first incomplete gate. Only explicitly authorized disjoint work may
 
 | Order | Current task | Progress | Required evidence to close |
 | ---: | --- | ---: | --- |
-| **2** | Promote the eight dense stems to bf16 storage | **adopted as default (owner direction)** | Built, resealed and running side-by-side: 232 MiB subset, 289 `BF16` placements/node (+102.4 MiB), identity reseal validated against the unpatched digests, all inject sites wired, own frozen reference `[3709, 27, 91, 316, …]` (deterministic 2/2 × 4/4). Paired A/B: **bf16 slower in 3/3 pairs, median 107.45 vs 91.26 ms/token (−15 %)**, GDN/QSA/attnAR split. Peak 4,396–4,401 MiB (ceiling 5,222.4). Adopted as the default tree on all four nodes (`models/qwen38-flash-next-hybrid`, 289 `BF16` placements each); the Q8 install is preserved as `…-hybrid-q8` and is one rename away for rollback. ANE base+aux artifacts for the promoted digests are built; full-model ANE still blocked by the pre-existing M5-4 coverage gap |
 | **1** | Reduce GPU/NVMe/ring/host overhead and overlap Metal I/O | **80%** | Pipelined L2 shipped: 3.190 tok/s (+31.4% vs UDP), exact gate, zero swap; collective 0.766 → ~0.44 ms. QSA attribution: sparse attention 23.0 ms is the GPU hotspot. Parallel indexer (no gain) and two-pass sparse attention (parity failure at token 2) were rejected. Remaining: bit-exact sparse-attention work, CB/GPU 165.8 ms, expert NVMe 84.1 ms |
 | **Dropped** | Establish useful MTP acceleration | **Dropped** | Per owner direction (`3d731e2d`): no TT or TTDD Mac run showed speedup; every K=1/K=2/K=3 configuration was slower than K=0. Code and historical measurements remain, but MTP is no longer an open target |
 | **3** | Generate/deploy/integrate all required ANE prefill partitions | **85%** | Four-rank pipeline loads 15/15; owner approved all narrow Metal exemptions on 2026-12-04. GDN attention hybrid is integrated (`9fccc0f5`); remaining hybrid/composed hot paths: routed gate/up interception, shared composed path, then 32K gates. No CPU compute, tolerance changes, or blanket fallback is permitted |
@@ -69,9 +68,6 @@ Recorded by the [main state reconciliation](https://github.com/Pummelchen/TinyTi
 
 | # | Decision | Evidence required |
 | --- | --- | --- |
-| **D3** | Act on any `tools/replay_cache_policies.py` policy verdict | **Unblocked** — 4-rank `.routes.bin` traces now exist under `benchmark-results/causal-512-p1` and `-p2`; a physical confirmation run is still required |
-| **D7** | Re-measure current `main` (deployed `e5c9516d`, receipt `52e8b1b5`) on the nodes | Frozen 5/5 gate plus a complete decode ledger |
-| **D10** | Root-cause the 32K `run failed: contextOverflow` on the deployed `e5c9516d` binary | Reproduce on a single rank, identify the bounded surface, then a 32K qualification run |
 | **D11** | Clear node1's residual ~34 MiB swap before any gate | `allRanksWithinMemoryAndSwapLimits` must be true with `hostPagesSwappedOut: 0`, or the zero-swap gate cannot pass |
 
 ## Open work items
