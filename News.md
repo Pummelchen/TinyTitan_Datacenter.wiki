@@ -16,6 +16,8 @@ The two media changes held back from the earlier image-only pass are in.
 
 Already present, verified rather than re-implemented: a PDF sent as an `image_url` (the LiteLLM/Aider shape) maps to a PDF attachment, and containers AVFoundation refuses fall back to avconvert then ffmpeg.
 
+Gated on `e5c9516d` (frozen gate exact, all four nodes) and verified live: a one-page PDF whose only content is "Verification code: WALRUS-7" in 6-point Helvetica answers **WALRUS-7** at the 1024 raster (829 prompt tokens) through both the `image_url` and `file` shapes; a corpus clip of a hand holding a phone answers **phone** (410 tokens, 44 s); and the 75-file corpus passes **75/75** through the Metal tower, one PDF page costing 736 visual tokens and 9–12 s at 1024, with a 372.9 MiB peak.
+
 ## 2026-12-12 — sampling is real, and the card defaults are enforced
 
 `temperature`, `top_p` and `top_k` used to be declared and ignored: every token was the shard-reduced argmax, which is why `/v1/models` advertised `temperature: false`. The vocabulary is split four ways, so a token cannot be sampled locally — each rank now contributes its local top-k over its ~62 K logits, the ring all-gathers a fixed 64-candidate payload per rank, and all four ranks run the same temperature/nucleus filter and the same SplitMix64 draw, so they always pick the same token.
