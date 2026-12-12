@@ -7,6 +7,18 @@ What has closed, what it cost and what it taught — **newest first**. The
 because a claim without its evidence is folklore, and because most of what this
 project has learned came from something going wrong.
 
+## 2026-12-12 — image parity with the sister project
+
+TT (`Pummelchen/TinyTitan`) landed three image-relevant changes on 2026-12-08…11; this is what they were and what TTDD did about them. PDF and video changes were reviewed and skipped.
+
+| TT change | TTDD |
+|---|---|
+| `2b9105ac` adds `image/gif` to the accepted image MIMEs (`CGImageSource` decodes the first frame; Claude Code documents GIF input) | **Already worked** — the parser treats anything that is not PDF/video as an image, so there is no whitelist to widen. Verified live: a 390 KB GIF converted from a corpus JPEG returned HTTP 200 and `House`; now pinned by a test |
+| `ee4fb98a` documents `/v1/models` discovery and adds a client × media matrix | **Three fields added**: `architecture.modality` (`text+image+pdf+video->text`), `capabilities.streaming`, and a bare top-level `input_modalities` |
+| `75017c77` sends thinking **off** for media probes — with the card default on, a 32-token budget is spent on reasoning (`finish=length`, empty `content`, answer stranded in `reasoning_content`) | **`reasoning_effort: "off"` / `"none"` / `"disabled"` now mean thinking-off** instead of a 400; an explicit `enable_thinking` still wins. The OpenCode image check already used `#off` |
+
+Image decode budget already matched: `VisionImage.decode` bounds the long edge at 8,192 px through an ImageIO thumbnail, the same `2×sqrt(maxPixels)` rule TT documents. TTDD's 64 MiB request cap is more permissive than TT's 16 MiB default — no change.
+
 ## 2026-12-12 — the server now speaks the model's own chat template
 
 `Qwen/Qwen3.8-Flash-Next` ships `chat_template.jinja` as a **standalone file** (not a `tokenizer_config.json` field) plus a `response_template` block that defines where reasoning ends: `</think>|(?=<tool_call>)`. TTDD read the file but passed no variables, so every request silently ran the template defaults — thinking on at `xhigh` — and the completion was returned verbatim, which is how a 7,333-token answer arrived with a leading `<think>` outline.
