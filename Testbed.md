@@ -16,7 +16,7 @@ All four cluster nodes are **hardware-identical**:
 | CPU | 8 cores (4 Performance + 4 Efficiency) |
 | GPU | Apple M2 unified memory (`recommendedMaxWorkingSetSize = 5.333 GiB`, `maxBufferLength = 4.000 GiB`) |
 | RAM | `8 GiB` unified (`~1.6 GiB` wired by idle macOS; **≤ 5.0 GiB** zero-swap TTDD budget) |
-| Storage | `APPLE SSD AP0256Z` (`251 GB` NVMe, `245.1 GB` APFS container, `36 GiB` free on `node1` and `46 GiB` on `node2`–`node4` at the 2026-12-11 snapshot with the LZMESH sidecars installed, FileVault off) |
+| Storage | `APPLE SSD AP0256Z` (`251 GB` NVMe, `245.1 GB` APFS container; after the 2026-12-12 cleanup **75 / 81 / 79 / 82 GiB free** on node1–node4 with the run package, the Q8 rollback copy and the LZMESH sidecars installed, FileVault off) |
 | OS & Toolchain | `macOS 27.2.1`, `Apple Swift 6.4.2` |
 | Project root | `~/Downloads/TTDD` (all node-side packages, binaries, and benchmarks stay strictly under this directory) |
 
@@ -32,7 +32,11 @@ preserved on every node as `~/.ssh/config.bak-*`.
 
 ## Current GUI-Less Operations
 
-The 2026-12-12 read-only probe found the same deployed executable on every node: `bin/ttdd` SHA-256 `e5c9516d84374df001f2cedb464a476fefd3a3d002098648e40089ce8f5dfe48`, receipt commit `52e8b1b5`, built 2026-12-12 on node1. The previous `fa5d4627…`/`bb993dc1` build is preserved on every node as `bin/ttdd-fa5d4627`, together with `ttdd-a7b6bcc8` and `ttdd-e79eb123`. The current binary is **not** covered by a recorded qualification run. node1 carried ~34 MiB of pre-existing swap in that probe (`hostPagesSwappedOut: 0`), which makes the zero-swap resource gate fail closed, and a 32K attempt on this binary ended in `run failed: contextOverflow`. Process, swap, and ring state must be re-verified, and the swap cleared, before any run. The established GUI-less configuration is login window (`console=root`), Finder/Dock absent, autologin OFF, standalone Tailscale `nodeN-1`, manual fan target 4000 rpm, full ring, and Wi-Fi `en1` as internet/default route. Re-verify every item and memory/swap immediately before each distributed run.
+**Power state (2026-12-13 00:03):** all four nodes are **powered off**. Before that they served the canonical prompt from `bin/ttdd` SHA-256 `d44bf4b0e2139ab1856dbf64f8d2f329c54fa0807c6fa3c07668b12d01c2fa91`, built from `4a6b4c1c` on node1, with the frozen gate exact on every rank and the OpenCode CLI run completed end to end. The ranks were stopped with SIGTERM (each exited within a second) before the halt. On 2026-12-12 the old `bin/ttdd-<hash>` builds and their benchmark output were removed, so each node now carries only `bin/ttdd` plus `ttdd-d44bf4b0.build-receipt.json`. Disk after that cleanup: **75 / 81 / 79 / 82 GiB free** on node1–node4, with the rest of `~/Downloads/TTDD` being the 40 GiB run package, the 15 GiB Q8 rollback copy, and the 30 GiB LZMESH pair per node.
+
+One operational note from the shutdown: a helper inspection accidentally executed `guiboot` on node1, which scheduled a reboot and wrote `/etc/kcpassword` plus `autoLoginUser`. The reboot happened, and the autologin state was reverted within seconds of the node returning (`kcpassword` absent, `autoLoginUser` absent, `sysadminctl -autologin status` = OFF) before it was halted. Do not run `guiboot` — or anything that sources it — unless GUI restoration is explicitly requested.
+
+Process, swap, and ring state must be re-verified, and swap cleared, before any run. The established GUI-less configuration is login window (`console=root`), Finder/Dock absent, autologin OFF, standalone Tailscale `nodeN-1`, manual fan target 4000 rpm, full ring, and Wi-Fi `en1` as internet/default route. Re-verify every item and memory/swap immediately before each distributed run.
 
 Tailscale runs as the terminal daemon (`com.tailscale.tailscaled`, binary `/usr/local/bin/tailscaled`) at **1.106.5** on all four nodes, backend `Running`; the binaries are Homebrew's bottles and the plist is unchanged, so the node identity survives an update.
 
