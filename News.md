@@ -7,6 +7,23 @@ What has closed, what it cost and what it taught — **newest first**. The
 because a claim without its evidence is folklore, and because most of what this
 project has learned came from something going wrong.
 
+## 2026-12-12 — node disks cleaned, ~53 GB recovered
+
+`~/Downloads/TTDD` was pruned on all four nodes. Nothing the serving path uses was touched; the service and the frozen gate are unaffected.
+
+| Node | Before | After | Free |
+|---|---:|---:|---:|
+| node1 | 142 GB | 121 GB | 22 → **42 Gi** |
+| node2 | 128 GB | 117 GB | 41 → **51 Gi** |
+| node3 | 128 GB | 117 GB | 39 → **50 Gi** |
+| node4 | 128 GB | 118 GB | 41 → **52 Gi** |
+
+Removed: `.runtime` scratch (old build trees, the 3 GB TB4 saturation payloads, `verify-*`/`audit-*`/`promote-*` directories), the ANE `*-work` packaging intermediates (1.8 GB on node1), the **MTP overlay** (6.2 GB — MTP is dropped), the rejected `ane-spec-router` artifact, all but the current and previous binary in `bin/` (each kept with its receipt), and stray root-level packaging scripts.
+
+Kept: `models/` (promoted base, the Q8 rollback copy, the pipeline stage pack, ANE sets), `lzmesh/` + `lzmesh-raw/` (30 GB, both used by the default expert path), `benchmark-results/` (gate evidence), `build-src/` on node1, and the live `.runtime/serve/`.
+
+Remaining optional, left in place because it is only needed by `serve-pipeline`: the **30 GB** `models/qwen38-v4-pp-q3` stage pack per node, plus ~2.8 GB of ANE sets for older package digests.
+
 ## 2026-12-12 — Tailscale 1.106.5 on all four nodes
 
 The terminal (daemon) Tailscale on `node1`–`node4` was **1.104.7**. It is now **1.106.5** on every node — `tailscaled` and the `tailscale` CLI both, backend `Running`, all four online with seven peers.
