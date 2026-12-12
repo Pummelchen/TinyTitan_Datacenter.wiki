@@ -7,6 +7,19 @@ What has closed, what it cost and what it taught — **newest first**. The
 because a claim without its evidence is folklore, and because most of what this
 project has learned came from something going wrong.
 
+## 2026-12-12 — the server now speaks the model's own chat template
+
+`Qwen/Qwen3.8-Flash-Next` ships `chat_template.jinja` as a **standalone file** (not a `tokenizer_config.json` field) plus a `response_template` block that defines where reasoning ends: `</think>|(?=<tool_call>)`. TTDD read the file but passed no variables, so every request silently ran the template defaults — thinking on at `xhigh` — and the completion was returned verbatim, which is how a 7,333-token answer arrived with a leading `<think>` outline.
+
+What changed (`edbedd4a`):
+
+- `POST /v1/chat/completions` accepts **`reasoning_effort`** (`xhigh`/`medium`/`low`), **`enable_thinking`**, and vLLM-style **`chat_template_kwargs`** (which win over the top-level fields). An invalid effort is a `400` before rendering instead of a Jinja raise.
+- Reasoning and answer are split at the upstream markers. Chat returns **`reasoning_content`** beside `content`, streaming and non-streaming; `/v1/completions` returns the answer and the same field; the Responses and Anthropic adapters drop the scratchpad rather than leak it.
+- The template **prefills the assistant turn** with `<think>\n` (or `<think>\n\n</think>\n\n` when thinking is off), so a chat completion starts *inside* the scratchpad. The first cluster run proved the splitter must start in that state — it now derives it from the rendered prompt.
+- The model is advertised as **`qwen3.8-flash-next`**; the old `qwen3.8-flash-next-hybrid` ID is still accepted and responses echo the current one. The install directory keeps its name.
+
+Gates: `e62883f7` (splitter) and the rename build are frozen-gate exact on the promoted default; `QwenReasoningSplitTests`, `OpenAIServerTests`, and `OpenAIServiceTransportTests` pass on node1, including a real-tokenizer check that the default prompt says `xhigh`, `low` says `low`, and `enable_thinking: false` prefills a closed block.
+
 ## 2026-12-12 — the promoted answer that returned HTTP 500 was a detokenizer bug
 
 The first canonical-prompt run on the promoted default failed after 863 s with `serve cluster failure: nonMonotonicDetokenization(token: 29545, …)`. The incremental detokenizer required every full decode to extend the text already delivered, which byte-level BPE does not guarantee — a following token can re-render an earlier byte, and special tokens can vanish from the middle. The server routed every token through it even for `stream: false`, so a valid answer died.
