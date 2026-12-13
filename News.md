@@ -7,6 +7,24 @@ What has closed, what it cost and what it taught — **newest first**. The
 because a claim without its evidence is folklore, and because most of what this
 project has learned came from something going wrong.
 
+## 2026-12-13 — post-pause code audit across 84 commits, nine defects fixed and gated
+
+All 69 code/test/tool files changed since `e79eb123` (promoted BF16 storage/kernels, LZMESH selection, distributed sampling, logprobs, Qwen chat template & reasoning splitter, structured tool calls, OpenAI/Anthropic conformance, and PDF/video parity) were audited line by line (`8c96a9b9`, release binary `0aae1db6`).
+
+Nine real defects were uncovered, covered with red/green regression tests on `node1`, and fixed:
+
+1. **Cluster rank desynchronization on `frequency_penalty` and `logit_bias` (`ServeCommand`).** `encodeSamplingFrame` (kind 2) omitted both fields, leaving Rank 0 with the penalties/biases and Ranks 1–3 with `0` / `[:]` — and hanging collectives at `temperature: 0` when Rank 0 took `globalTopK` (`!isGreedy`) while Ranks 1–3 took `globalArgmax` (`isGreedy`). Both now travel in the kind-2 frame (`logit_bias` bounded to 251 entries per request).
+2. **Cold prefix-cache prefill polluted `samplingDraw` and `samplingSeenTokens` (`ServeCommand`).** Arming `beginSampling` before `prefixRunner.prefill(tokens: prefixSlice)` ran a discarded decision that consumed `draw = 0` and added an unemitted token to `samplingSeenTokens` — the exact root cause of the cross-prompt seeded sampling discrepancy noted on 2026-12-12. Keeping `.greedy` during `prefixRunner.prefill` makes cold and warm seeded sampling identical across prompt changes (verified live on the 4-node cluster).
+3. **`TokenSampler.pick` `0.0 / 0.0` `NaN` at `temperature: 0` with penalties/`min_p`, plus `min_p` candidate index tracking (`Sampling`).** `temperature <= 0` now returns the top ordered candidate directly without computing `exp(0.0 / 0.0)`, and `candidatesPool` filters in lockstep with `pool`.
+4. **`GET /v1/models/{id}` ignored configured `modelID` and `modelCreated` (`OpenAIServer`).** Now matches `GET /v1/models`.
+5. **Legacy `/v1/completions` `logprobs.text_offset` emitted token indices (`[0, 1, 2, …]`) instead of cumulative character offsets (`OpenAIServer`).** Fixed to accumulate `entry.token.count`.
+6. **Chat tool-call responses double-counted `completion_tokens` in `usage` (`OpenAIServer`).** Removed the duplicate `totalCompletionTokens += result.completionTokens` increment.
+7. **`/v1/responses` and `/v1/messages` bypassed `readinessCheck` and `sessionLock` (`ProtocolAdapters`).** Both endpoints now fail closed with `503` when the cluster is not ready and serialize generation under `sessionLock`.
+8. **Anthropic `/v1/messages` streaming leaked raw `<tool_call>` XML as `text_delta` and omitted `tool_use` blocks (`ProtocolAdapters`).** Streaming now emits `parsed.content`, `tool_use` blocks (`input_json_delta`), `stop_reason: "tool_use"`, hyphen-free `toolu_` IDs, and populates `response.body` even without a live socket `streamEventWriter`.
+9. **Responses/Anthropic multimodal turns placed vision markers outside `<|im_end|>` (`ProtocolAdapters`).** Media markers are now inlined at each attachment's position inside the user turn (matching `/v1/chat/completions`), and `count_tokens` strips the placeholder strings before character estimation.
+
+Verified on `node1` (all behavioral test suites green, 0 warnings), deployed as `0aae1db6` across `node1`–`node4`, and verified live on both the four-rank frozen gate (`[3709, 27, 91, 316, 52933, 91, 29, 837, 198, 262, 364, 803]`) and a live 4-node `serve` audit with `0.00M` swap.
+
 ## 2026-12-12 — node disks trimmed to what serving needs, ~3.7 GB recovered
 
 Each node now holds only the run package set plus the live binary; node1 additionally keeps its source checkout. Removed: every `bin/ttdd-<hash>` build and receipt except `d44bf4b0`'s, all `benchmark-results/` outputs, the superseded December-4 ANE export sets, the old `ab-`/`cap-` serve logs, `/tmp` test debris, and on node1 the 1.8 GiB `build-src/.build` scratch and its copied build output.
