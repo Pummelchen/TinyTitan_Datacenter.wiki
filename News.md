@@ -25,6 +25,10 @@ Nine real defects were uncovered, covered with red/green regression tests on `no
 
 Verified on `node1` (all behavioral test suites green, 0 warnings), deployed as `0aae1db6` across `node1`–`node4`, and verified live on both the four-rank frozen gate (`[3709, 27, 91, 316, 52933, 91, 29, 837, 198, 262, 364, 803]`) and a live 4-node `serve` audit with `0.00M` swap.
 
+Cold canonical-prompt baseline on `0aae1db6` (`"difference swift vs c++ in detail in 10 chapters"`, `--cache-capacity 3392`, promoted BF16 default + prefill-only LZMESH default, `0.00M` swap):
+- **ChatML 512-token streaming (`POST /v1/chat/completions`, 64 prompt tokens, card defaults):** **5.956 s client TTFT**, **5.885 s server prefill (10.87 tok/s)**, **9.05 tok/s decode** (`110.46 ms/tok` mean / server wall; `106.65 ms` median ITL; `137.22 ms` p95; `154.54 ms` p99; **8.21 tok/s** end-to-end).
+- **Raw 128-token greedy (`POST /v1/completions`, 12 prompt tokens, `temperature: 0`):** **2.090 s server prefill (5.74 tok/s)**, **9.04 tok/s decode** (`110.64 ms/tok`). [Prompt TTFT recording](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-12-08-prompt-ttft-recording.md).
+
 ## 2026-12-12 — node disks trimmed to what serving needs, ~3.7 GB recovered
 
 Each node now holds only the run package set plus the live binary; node1 additionally keeps its source checkout. Removed: every `bin/ttdd-<hash>` build and receipt except `d44bf4b0`'s, all `benchmark-results/` outputs, the superseded December-4 ANE export sets, the old `ab-`/`cap-` serve logs, `/tmp` test debris, and on node1 the 1.8 GiB `build-src/.build` scratch and its copied build output.
