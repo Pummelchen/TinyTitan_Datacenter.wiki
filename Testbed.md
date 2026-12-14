@@ -32,7 +32,18 @@ preserved on every node as `~/.ssh/config.bak-*`.
 
 ## Current GUI-Less Operations
 
-**Power state (2026-12-13):** all four nodes are **powered on** in GUI-less mode (`console=root`, Finder/Dock absent, `en1` default route, `0.00M` swap) with `bin/ttdd` SHA-256 `78beea4bb8eff6c007a581d5d9d46474c17b82a5ecd8b78aceaa91420fc30f04` (built from `93dc1f0d` on `node1`) deployed alongside `ttdd.build-receipt.json` (`2474056ee324f5072daa1777fa2357e56283bbc014048686cbdc5c07edbfaba9`), verified with both four-rank frozen gates and canonical-prompt serving benchmarks (`0` surviving `ttdd` processes left idle). Disk carries the 40 GiB promoted run package (`models/qwen38-flash-next-hybrid`), the 15 GiB Q8 rollback copy (`models/qwen38-flash-next-hybrid-q8`), and the 30 GiB LZMESH pair per node.
+**2026-12-14 release** — [main `5ad1a4b7`](https://github.com/Pummelchen/TinyTitan_Datacenter/commit/5ad1a4b703b88dfb716ec0f1608266d5945cc06a) from [PR #9](https://github.com/Pummelchen/TinyTitan_Datacenter/pull/9) is installed on all four M2 nodes. The release was built on node1 with Swift 6.4.2 `-O` and C `-O2`. All executable hashes and signatures matched, and `ttdd info` passed on each node. Services remain stopped.
+
+| File in `~/Downloads/TTDD/bin` | SHA-256 |
+|---|---|
+| `ttdd` | `3f50431ff2cc5fe8c31105ea5ebfef2f71c4a9d53d3f75f93ea673504df2185c` |
+| `ttdd-swift-l2` | `2d28cc89e719fb913e5c712b0cbbe14a8c9896a4a4376eca6fac022f3a05666e` |
+| `ttdd-swift-saturation` | `6d292fd85fe715f6bdcc7170183ca994cef49d8e5bebfe2b2d802e765313bba8` |
+| `ttdd.build-receipt.json` | `5730bf121b246dbb8856cfee844dc8c0a07d07d1aa34bee0d6d9e1851e966937` |
+
+Each node retains the previous binary and receipt in `bin/.release-5ad1a4b7/previous/`. The two standalone probes were installed without running network workloads.
+
+**Previous power state (2026-12-13)** — all four nodes are **powered on** in GUI-less mode (`console=root`, Finder/Dock absent, `en1` default route, `0.00M` swap) with `bin/ttdd` SHA-256 `78beea4bb8eff6c007a581d5d9d46474c17b82a5ecd8b78aceaa91420fc30f04` (built from `93dc1f0d` on `node1`) deployed alongside `ttdd.build-receipt.json` (`2474056ee324f5072daa1777fa2357e56283bbc014048686cbdc5c07edbfaba9`), verified with both four-rank frozen gates and canonical-prompt serving benchmarks (`0` surviving `ttdd` processes left idle). Disk carries the 40 GiB promoted run package (`models/qwen38-flash-next-hybrid`), the 15 GiB Q8 rollback copy (`models/qwen38-flash-next-hybrid-q8`), and the 30 GiB LZMESH pair per node.
 
 One operational note from the shutdown: a helper inspection accidentally executed `guiboot` on node1, which scheduled a reboot and wrote `/etc/kcpassword` plus `autoLoginUser`. The reboot happened, and the autologin state was reverted within seconds of the node returning (`kcpassword` absent, `autoLoginUser` absent, `sysadminctl -autologin status` = OFF) before it was halted. Do not run `guiboot` — or anything that sources it — unless GUI restoration is explicitly requested.
 

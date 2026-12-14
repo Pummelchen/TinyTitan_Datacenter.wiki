@@ -7,6 +7,12 @@ What has closed, what it cost and what it taught — **newest first**. The
 because a claim without its evidence is folklore, and because most of what this
 project has learned came from something going wrong.
 
+## 2026-12-14 — Audited M2 release
+
+[main `5ad1a4b7`](https://github.com/Pummelchen/TinyTitan_Datacenter/commit/5ad1a4b703b88dfb716ec0f1608266d5945cc06a) from [PR #9](https://github.com/Pummelchen/TinyTitan_Datacenter/pull/9) is installed on all four M2 nodes. The release was built on node1 with Swift 6.4.2 `-O` and C `-O2`. All executable hashes and signatures matched, and `ttdd info` passed on each node. Services remain stopped.
+
+The [audit ledger](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/5ad1a4b703b88dfb716ec0f1608266d5945cc06a/AUDIT/ledger.md) records 42 resolved items and 1 blocked legacy dependency advisory. Focused verification covered 208 Swift and 58 Python tests. Model parity and throughput figures below apply to earlier builds. See [Testbed](Testbed) for hashes and rollback locations.
+
 ## 2026-12-13 — promoted-BF16 speed optimizations: 9.05 → 10.73 tok/s decode and −590 ms prefill (`93dc1f0d`)
 
 With all 289 promoted BF16 placements preserved (`models/qwen38-flash-next-hybrid`, zero reduction in quantization quality), commit `93dc1f0d` (release binary `78beea4b`, receipt `2474056e`, built on `node1` with `-O2` `TB4NetC` and deployed across `node1`–`node4`) recovers the promoted-BF16 dispatch penalty and improves both TTFT and sustained 512-token decode:
