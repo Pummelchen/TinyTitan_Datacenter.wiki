@@ -5,7 +5,7 @@ instance runs on node1 and renders four labelled panels (node1 local, node2,
 node3, node4) with live prefill/decode rates, P-CPU/E-CPU, GPU, ANE, TB4
 bandwidth and SSD read utilization, plus sparkline histories (default five
 minutes). Gauges show fixed `xxx %` values to the right of their bars; no state,
-age, or power readouts are shown. The current version is **v18**.
+age, or power readouts are shown. The current version is **v19**.
 
 ## Data path
 
@@ -64,14 +64,15 @@ displayed.
 Keys: `q`/Escape quits; `r` clears history. Useful options include
 `--interval-ms`, `--history-seconds`, `--once`, `--no-color`,
 `--tb4-gbps` (default 80 for the aggregate two-link ring), and
-`--ssd-max-gb-s` (default 1.9). `--version` reports `v18`.
+`--ssd-max-gb-s` (default 1.5 for the 256 GB single-NAND M2 Mac mini SSD).
+`--version` reports `v19`.
 
 Install the agent LaunchDaemons from the per-node
 `node/nodeN/Library/LaunchDaemons/com.pummelchen.tinytitan-monitor-agent.plist`
 files (nodes 2–4). The existing `start-ttdd.sh` fallback still starts agents if
 the daemon is not installed, but skips its old agent management when the daemon
-is present. A monitor process that was already running before the v18 binary
+is present. A monitor process that was already running before the v19 binary
 replacement must be restarted (`q`, then rerun) to load the new behavior.
 
-See the [monitor design document](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/824d8380/docs/redesign/2026-12-15-ttdd-monitor.md) and the
+See the [monitor design document](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/37efec46/docs/redesign/2026-12-15-ttdd-monitor.md) and the
 [node boot scripts page](TTDD-Node-Boot).
