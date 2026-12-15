@@ -20,5 +20,6 @@
 - [Testbed](Testbed)
 - [TTDD monitor](TTDD-Monitor)
 - [TTDD TB4 file copy](TTDD-TB4-Copy)
+- [Node boot and TB4Net scripts](TTDD-Node-Boot)
 
 Sister project: **TT** (TinyTitan, single Mac) · This project: **TTDD** (TinyTitan Datacenter)
