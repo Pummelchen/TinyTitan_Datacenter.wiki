@@ -1,7 +1,7 @@
 # Node boot and TB4Net bootstrap scripts
 
 TTDD now versions the readable node-side boot and TB4Net startup files in
-[`node/`](https://github.com/Pummelchen/TinyTitan_Datacenter/tree/57e3adf2/node).
+[`node/`](https://github.com/Pummelchen/TinyTitan_Datacenter/tree/e1682f3b/node).
 These are host provisioning files that configure the Thunderbolt ring and
 pre-login housekeeping; they do not start the model service. The TTDD launcher
 remains `start-ttdd.sh`.
@@ -14,7 +14,7 @@ remains `start-ttdd.sh`.
 - The `audio-quiesce` and `fan-keepalive` LaunchDaemon plists.
 
 The target paths, modes, and SHA-256 values are in
-[`node/README.md`](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/57e3adf2/node/README.md).
+[`node/README.md`](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/e1682f3b/node/README.md).
 
 ## Behavior
 
@@ -42,5 +42,5 @@ copied audio/fan/watchdog plists are service definitions, not self-contained
 deployments, and this set does not yet reproduce pre-login mode switching. A
 follow-up with root access is required for those root-only files.
 
-See the [design record](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/57e3adf2/docs/redesign/2026-12-15-node-boot-scripts.md)
+See the [design record](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/e1682f3b/docs/redesign/2026-12-15-node-boot-scripts.md)
 and the related [TTDD TB4 file copy](TTDD-TB4-Copy) tool.
