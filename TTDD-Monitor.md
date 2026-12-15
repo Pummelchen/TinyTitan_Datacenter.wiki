@@ -5,17 +5,37 @@ instance runs on node1 and renders four labelled panels (node1 local, node2,
 node3, node4) with live prefill/decode rates, P-CPU/E-CPU, GPU, ANE, TB4
 bandwidth and SSD read utilization, plus sparkline histories (default five
 minutes). Gauges show fixed `xxx %` values to the right of their bars; no state,
-age, or power readouts are shown.
+age, or power readouts are shown. The current version is **v18**.
 
 ## Data path
 
 - Node1 samples its own hardware and local TTDD live-metrics file.
-- Nodes 2–4 run the headless agent (`ttdd-monitor --agent --rank N`) launched by
-  `start-ttdd.sh`.
+- Nodes 2–4 run the headless agent (`ttdd-monitor --agent --rank N`). A per-node
+  `com.pummelchen.tinytitan-monitor-agent` LaunchDaemon starts it automatically,
+  independent of `ttdd serve`.
 - Node1 performs a periodic pull over raw L2 frames on the dedicated TB4
   interfaces `en2`/`en3` using EtherType `0x88B6`, separate from the model
   transport's `0x88B5`. Agents answer with their local sample; the ring forwards
   with a two-hop TTL. No SSH, HTTP, or Wi-Fi is used for telemetry.
+- The LaunchDaemon itself starts the node-user agent through a loopback SSH
+  session because macOS TCC denies a launchd-spawned process access to
+  `~/Downloads/TTDD` (needed to read `run/ttdd-rank*.metrics.json`). This is only
+  the agent launch mechanism; telemetry stays on raw TB4 L2.
+
+## Live-data rules (v18)
+
+Prefill/decode values are shown only from a **live active request**:
+
+- the metrics file must have been updated within 3 seconds;
+- the writing TTDD PID must still be alive;
+- state must be `prefill` or `decode`.
+
+When the service is idle, dead, or stale, the PREFILL/DECODE lines show `n/a`
+instead of the last request's numbers. During prefill DECODE is `n/a`; during
+decode both the current decode rate and the completed prefill rate are shown.
+Remote telemetry is dropped after `max(2.5 s, 3 × poll interval)` without a new
+frame, so a dead agent no longer leaves frozen gauges or an inflated reporting
+count. Histories receive zero for unavailable samples.
 
 ## Native sources
 
@@ -31,9 +51,11 @@ macOS channel names rather than an inferred ordering.
 
 `ttdd serve` writes `~/Downloads/TTDD/run/ttdd-rank<N>.metrics.json` at 4 Hz
 with state, prefill/decode token counts, elapsed times, tokens/s, retry attempt,
-and last error. All four ranks write their local file.
+and last error. All four ranks write their local file. The monitor's freshness,
+PID, and active-state checks mean an old file left by a stopped service is not
+displayed.
 
-## Usage
+## Usage and install
 
 ```sh
 ~/Downloads/TTDD/bin/ttdd-monitor
@@ -42,6 +64,14 @@ and last error. All four ranks write their local file.
 Keys: `q`/Escape quits; `r` clears history. Useful options include
 `--interval-ms`, `--history-seconds`, `--once`, `--no-color`,
 `--tb4-gbps` (default 80 for the aggregate two-link ring), and
-`--ssd-max-gb-s` (default 1.9).
+`--ssd-max-gb-s` (default 1.9). `--version` reports `v18`.
 
-See the [monitor design document](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/e873ef9c/docs/redesign/2026-12-15-ttdd-monitor.md).
+Install the agent LaunchDaemons from the per-node
+`node/nodeN/Library/LaunchDaemons/com.pummelchen.tinytitan-monitor-agent.plist`
+files (nodes 2–4). The existing `start-ttdd.sh` fallback still starts agents if
+the daemon is not installed, but skips its old agent management when the daemon
+is present. A monitor process that was already running before the v18 binary
+replacement must be restarted (`q`, then rerun) to load the new behavior.
+
+See the [monitor design document](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/f6c65f8e/docs/redesign/2026-12-15-ttdd-monitor.md) and the
+[node boot scripts page](TTDD-Node-Boot).

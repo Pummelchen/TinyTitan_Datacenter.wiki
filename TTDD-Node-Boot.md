@@ -1,7 +1,7 @@
 # Node boot and TB4Net bootstrap scripts
 
 TTDD now versions the node-side boot and TB4Net startup files in
-[`node/`](https://github.com/Pummelchen/TinyTitan_Datacenter/tree/4e464d56/node).
+[`node/`](https://github.com/Pummelchen/TinyTitan_Datacenter/tree/f6c65f8e/node).
 These are host provisioning files that configure the Thunderbolt ring and
 pre-login housekeeping; they do not start the model service. The TTDD launcher
 remains `start-ttdd.sh`.
@@ -15,9 +15,11 @@ remains `start-ttdd.sh`.
   LaunchDaemon plists.
 - `tinytitan-bpf-access.sh` and its LaunchDaemon, which keep `/dev/bpf*`
   accessible after a reboot.
+- Per-node `com.pummelchen.tinytitan-monitor-agent` LaunchDaemons on nodes 2–4,
+  which auto-start the monitor telemetry agents independently of `ttdd serve`.
 
 The target paths, modes, and SHA-256 values are in
-[`node/README.md`](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/4e464d56/node/README.md).
+[`node/README.md`](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/f6c65f8e/node/README.md).
 
 ## Behavior
 
@@ -46,7 +48,8 @@ Node1 was transitioned this way on 2026-12-15. After the reboot the console was
 21:34:10; the first SSH login after boot was at 21:34:18 and its ring helper
 reported `ring already up`. The boot completed at 21:33:56, so the ring started
 without a GUI login or the SSH fallback. Nodes 2 and 4 also show ring application
-a few seconds after their pre-GUI boot. Node1's reboot also reproduced the
+a few seconds after their pre-GUI boot. Node2 was rebooted after installation;
+its monitor agent auto-started via the LaunchDaemon. Node1's reboot also reproduced the
 non-persistent BPF permission issue: `ttdd-monitor` returned
 `openFailed("en2", 13)` until `sudo chmod 666 /dev/bpf*` was applied. The new
 BPF-access daemon was installed on all four nodes and verified by setting
@@ -66,5 +69,5 @@ its source embeds the node account password in plaintext to rewrite
 helper only on the nodes and do not commit or publish it. Moving the autologin
 credential out of the script is a separate hardening task.
 
-See the [design record](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/4e464d56/docs/redesign/2026-12-15-node-boot-scripts.md)
+See the [design record](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/f6c65f8e/docs/redesign/2026-12-15-node-boot-scripts.md)
 and the related [TTDD TB4 file copy](TTDD-TB4-Copy) tool.
