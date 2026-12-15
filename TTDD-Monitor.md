@@ -73,5 +73,5 @@ the daemon is not installed, but skips its old agent management when the daemon
 is present. A monitor process that was already running before the v18 binary
 replacement must be restarted (`q`, then rerun) to load the new behavior.
 
-See the [monitor design document](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/f6c65f8e/docs/redesign/2026-12-15-ttdd-monitor.md) and the
+See the [monitor design document](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/824d8380/docs/redesign/2026-12-15-ttdd-monitor.md) and the
 [node boot scripts page](TTDD-Node-Boot).

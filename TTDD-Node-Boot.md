@@ -1,7 +1,7 @@
 # Node boot and TB4Net bootstrap scripts
 
 TTDD now versions the node-side boot and TB4Net startup files in
-[`node/`](https://github.com/Pummelchen/TinyTitan_Datacenter/tree/f6c65f8e/node).
+[`node/`](https://github.com/Pummelchen/TinyTitan_Datacenter/tree/824d8380/node).
 These are host provisioning files that configure the Thunderbolt ring and
 pre-login housekeeping; they do not start the model service. The TTDD launcher
 remains `start-ttdd.sh`.
@@ -19,7 +19,7 @@ remains `start-ttdd.sh`.
   which auto-start the monitor telemetry agents independently of `ttdd serve`.
 
 The target paths, modes, and SHA-256 values are in
-[`node/README.md`](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/f6c65f8e/node/README.md).
+[`node/README.md`](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/824d8380/node/README.md).
 
 ## Behavior
 
@@ -69,5 +69,5 @@ its source embeds the node account password in plaintext to rewrite
 helper only on the nodes and do not commit or publish it. Moving the autologin
 credential out of the script is a separate hardening task.
 
-See the [design record](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/f6c65f8e/docs/redesign/2026-12-15-node-boot-scripts.md)
+See the [design record](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/824d8380/docs/redesign/2026-12-15-node-boot-scripts.md)
 and the related [TTDD TB4 file copy](TTDD-TB4-Copy) tool.
