@@ -2,9 +2,10 @@
 
 `ttdd-monitor` is a standalone Swift executable in the TTDD repository. One
 instance runs on node1 and renders four labelled panels (node1 local, node2,
-node3, node4) with live TTDD state, prefill/decode rates, P-CPU/E-CPU, GPU, ANE,
-TB4 bandwidth and SSD read utilization, plus sparkline histories (default five
-minutes).
+node3, node4) with live prefill/decode rates, P-CPU/E-CPU, GPU, ANE, TB4
+bandwidth and SSD read utilization, plus sparkline histories (default five
+minutes). Gauges show fixed `xxx %` values to the right of their bars; no state,
+age, or power readouts are shown.
 
 ## Data path
 
@@ -20,11 +21,11 @@ minutes).
 
 No external macmon process is used. The native target reads IOReport CPU core
 performance-state channels (`PCPU*` and `ECPU*` explicitly), GPU utilization
-from IOKit `IOAccelerator`, ANE/GPU/CPU energy from IOReport Energy Model,
-memory/swap from `sysctl`/`host_statistics64`, TB4 rates from `getifaddrs` on
-`en2`/`en3`, and SSD rates from IOKit `IOBlockStorageDriver`. The LLM
-percentage is active core residency; P and E labels follow macOS channel names
-rather than an inferred ordering.
+from IOKit `IOAccelerator`, ANE utilization from PMP residency (with energy and
+bandwidth fallbacks), memory/swap from `sysctl`/`host_statistics64`, TB4 rates
+from `getifaddrs` on `en2`/`en3`, and SSD rates from IOKit
+`IOBlockStorageDriver`. Power values are not displayed. P and E labels follow
+macOS channel names rather than an inferred ordering.
 
 ## TTDD live status
 

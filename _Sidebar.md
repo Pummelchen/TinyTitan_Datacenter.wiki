@@ -19,5 +19,6 @@
 
 - [Testbed](Testbed)
 - [TTDD monitor](TTDD-Monitor)
+- [TTDD TB4 file copy](TTDD-TB4-Copy)
 
 Sister project: **TT** (TinyTitan, single Mac) · This project: **TTDD** (TinyTitan Datacenter)
