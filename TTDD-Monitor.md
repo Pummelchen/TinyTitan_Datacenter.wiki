@@ -43,4 +43,4 @@ Keys: `q`/Escape quits; `r` clears history. Useful options include
 `--tb4-gbps` (default 80 for the aggregate two-link ring), and
 `--ssd-max-gb-s` (default 1.9).
 
-See the [monitor design document](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/f8a4425eec52a014e935b7d009afb4b2734e7273/docs/redesign/2026-12-15-ttdd-monitor.md).
+See the [monitor design document](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/907b98fcd3bc145f3900682ec8f994a26d59b122/docs/redesign/2026-12-15-ttdd-monitor.md).
