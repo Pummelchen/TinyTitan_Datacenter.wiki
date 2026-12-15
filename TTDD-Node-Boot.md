@@ -1,7 +1,7 @@
 # Node boot and TB4Net bootstrap scripts
 
 TTDD now versions the node-side boot and TB4Net startup files in
-[`node/`](https://github.com/Pummelchen/TinyTitan_Datacenter/tree/3f79ad3a/node).
+[`node/`](https://github.com/Pummelchen/TinyTitan_Datacenter/tree/4e464d56/node).
 These are host provisioning files that configure the Thunderbolt ring and
 pre-login housekeeping; they do not start the model service. The TTDD launcher
 remains `start-ttdd.sh`.
@@ -13,9 +13,11 @@ remains `start-ttdd.sh`.
 - The post-login `tinytitan-ring-login.sh` helper and its Aqua LaunchAgent.
 - The `audio-quiesce.sh` and `fan-keepalive.sh` implementations and their
   LaunchDaemon plists.
+- `tinytitan-bpf-access.sh` and its LaunchDaemon, which keep `/dev/bpf*`
+  accessible after a reboot.
 
 The target paths, modes, and SHA-256 values are in
-[`node/README.md`](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/3f79ad3a/node/README.md).
+[`node/README.md`](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/4e464d56/node/README.md).
 
 ## Behavior
 
@@ -26,8 +28,11 @@ the ring routes. The per-node ring and watchdog scripts contain that node's
 addresses and must not be interchanged. The watchdog runs every 60 seconds,
 checks the node's ring addresses, and reapplies the ring script if they are
 missing. The audio-quiesce and fan-keepalive daemons run housekeeping at load and
-every 60 seconds. The Aqua LaunchAgent re-bootstraps the ring after a GUI login
-using the existing passwordless sudo rules.
+every 60 seconds. The BPF-access daemon runs at load and every 2 seconds to set
+`/dev/bpf*` to `0666`; macOS recreates those devices as `0600` at boot, and
+`ttdd-monitor`/the raw-L2 transport open them as the node user. The Aqua
+LaunchAgent re-bootstraps the ring after a GUI login using the existing
+passwordless sudo rules.
 
 ## Pre-GUI transition and automatic ring start
 
@@ -41,7 +46,11 @@ Node1 was transitioned this way on 2026-12-15. After the reboot the console was
 21:34:10; the first SSH login after boot was at 21:34:18 and its ring helper
 reported `ring already up`. The boot completed at 21:33:56, so the ring started
 without a GUI login or the SSH fallback. Nodes 2 and 4 also show ring application
-a few seconds after their pre-GUI boot.
+a few seconds after their pre-GUI boot. Node1's reboot also reproduced the
+non-persistent BPF permission issue: `ttdd-monitor` returned
+`openFailed("en2", 13)` until `sudo chmod 666 /dev/bpf*` was applied. The new
+BPF-access daemon was installed on all four nodes and verified by setting
+`/dev/bpf3` to `0600` and observing it return to `0666` within one interval.
 
 ## Validation
 
@@ -57,5 +66,5 @@ its source embeds the node account password in plaintext to rewrite
 helper only on the nodes and do not commit or publish it. Moving the autologin
 credential out of the script is a separate hardening task.
 
-See the [design record](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/3f79ad3a/docs/redesign/2026-12-15-node-boot-scripts.md)
+See the [design record](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/4e464d56/docs/redesign/2026-12-15-node-boot-scripts.md)
 and the related [TTDD TB4 file copy](TTDD-TB4-Copy) tool.
