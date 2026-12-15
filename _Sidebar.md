@@ -18,5 +18,6 @@
 **Development**
 
 - [Testbed](Testbed)
+- [TTDD monitor](TTDD-Monitor)
 
 Sister project: **TT** (TinyTitan, single Mac) · This project: **TTDD** (TinyTitan Datacenter)
