@@ -1,46 +1,61 @@
 # Node boot and TB4Net bootstrap scripts
 
-TTDD now versions the readable node-side boot and TB4Net startup files in
-[`node/`](https://github.com/Pummelchen/TinyTitan_Datacenter/tree/e1682f3b/node).
+TTDD now versions the node-side boot and TB4Net startup files in
+[`node/`](https://github.com/Pummelchen/TinyTitan_Datacenter/tree/3f79ad3a/node).
 These are host provisioning files that configure the Thunderbolt ring and
 pre-login housekeeping; they do not start the model service. The TTDD launcher
 remains `start-ttdd.sh`.
 
 ## What is included
 
-- Per-node `tinytitan-ring.sh` (Linux-style bash; four node-specific copies).
+- Per-node `tinytitan-ring.sh` and `tinytitan-ring-watchdog.sh`.
 - The `tinytitan-ring` and `tinytitan-ring-watchdog` LaunchDaemon plists.
 - The post-login `tinytitan-ring-login.sh` helper and its Aqua LaunchAgent.
-- The `audio-quiesce` and `fan-keepalive` LaunchDaemon plists.
+- The `audio-quiesce.sh` and `fan-keepalive.sh` implementations and their
+  LaunchDaemon plists.
 
 The target paths, modes, and SHA-256 values are in
-[`node/README.md`](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/e1682f3b/node/README.md).
+[`node/README.md`](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/3f79ad3a/node/README.md).
 
 ## Behavior
 
 At boot, the root `com.pummelchen.tinytitan-ring` LaunchDaemon runs
 `tinytitan-ring.sh`. It waits for `en2` and `en3`, assigns that node's MTU-9000
 TB4 addresses and `10.44.0.N` loopback alias, enables IP forwarding, and installs
-the ring routes. The node-specific scripts differ in addresses/routes and must
-not be interchanged. The watchdog plist schedules a 60-second check. The
-audio-quiesce and fan-keepalive daemons run housekeeping at load and every 60
-seconds. The Aqua LaunchAgent re-bootstraps the ring after a GUI login using the
-existing passwordless sudo rules.
+the ring routes. The per-node ring and watchdog scripts contain that node's
+addresses and must not be interchanged. The watchdog runs every 60 seconds,
+checks the node's ring addresses, and reapplies the ring script if they are
+missing. The audio-quiesce and fan-keepalive daemons run housekeeping at load and
+every 60 seconds. The Aqua LaunchAgent re-bootstraps the ring after a GUI login
+using the existing passwordless sudo rules.
 
-## Validation and gaps
+## Pre-GUI transition and automatic ring start
+
+No installed script was found for entering the pre-GUI/login-window mode;
+`guiboot` performs only the opposite GUI/autologin transition. The mode switch
+is the root operation `sudo sysadminctl -autologin off` followed by a reboot.
+
+Node1 was transitioned this way on 2026-12-15. After the reboot the console was
+`root`, Finder and Dock were absent, and `sysadminctl -autologin status` reported
+`Automatic login is OFF`. The boot LaunchDaemon applied the TB4 ring at
+21:34:10; the first SSH login after boot was at 21:34:18 and its ring helper
+reported `ring already up`. The boot completed at 21:33:56, so the ring started
+without a GUI login or the SSH fallback. Nodes 2 and 4 also show ring application
+a few seconds after their pre-GUI boot.
+
+## Validation
 
 All included shell files pass `bash -n`; all included plists pass `plutil -lint`.
 The shared files were byte-identical on nodes 1–4 and the copied hashes match the
-live files.
+live files. The target paths, modes, and hashes are in the linked README.
 
-The actual implementation scripts for `audio-quiesce.sh`,
-`fan-keepalive.sh`, and `tinytitan-ring-watchdog.sh` are mode `0700 root:wheel`
-on the nodes and could not be read from the node account. The pre-login
-mode-toggle script is also not present among the readable installed files;
-`guiboot` only enables autologin and schedules a GUI reboot. Therefore the
-copied audio/fan/watchdog plists are service definitions, not self-contained
-deployments, and this set does not yet reproduce pre-login mode switching. A
-follow-up with root access is required for those root-only files.
+## Excluded credential-bearing helper
 
-See the [design record](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/e1682f3b/docs/redesign/2026-12-15-node-boot-scripts.md)
+`/usr/local/sbin/guiboot-root` is intentionally not copied into the repository:
+its source embeds the node account password in plaintext to rewrite
+`/etc/kcpassword`. `/usr/local/bin/guiboot` is its readable wrapper. Keep the
+helper only on the nodes and do not commit or publish it. Moving the autologin
+credential out of the script is a separate hardening task.
+
+See the [design record](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/3f79ad3a/docs/redesign/2026-12-15-node-boot-scripts.md)
 and the related [TTDD TB4 file copy](TTDD-TB4-Copy) tool.
