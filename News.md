@@ -7,6 +7,22 @@ What has closed, what it cost and what it taught — **newest first**. The
 because a claim without its evidence is folklore, and because most of what this
 project has learned came from something going wrong.
 
+## 2026-12-16 — Distributed grammar constraints and live tool-call SSE
+
+Commit [`e0058510`](https://github.com/Pummelchen/TinyTitan_Datacenter/commit/e0058510) closes the remaining structured-output/SDK gap; it is source-only, and the running `ttdd` remains the `81cb7dd0` binary.
+
+The server now enforces structured output and forced/allowed tool choice inside the four-rank sampler rather than after generation:
+
+- **Rank-0 grammar:** XGrammar 0.1.1 compiles JSON-schema structured outputs and Qwen-XML tool-call structural tags with the real 248,320-token vocabulary. A 31,040-byte mask (7,760 `UInt32` words) is broadcast on every sampling step; all ranks mask their local shard before top-k. Rank 0 advances the grammar with the selected token; an all-zero mask fails all four ranks together.
+- **Structured outputs:** Chat `response_format`, Responses `text.format` and Anthropic `output_config.format` now use token-level JSON grammars, retaining extraction and strict validation as the final authority. When auto tools are also present, the grammar is the union of the JSON value and the allowed tool calls.
+- **Tool choice:** named, required and required-`allowed_tools` requests use the existing assistant prefill as the prefix of an XGrammar Qwen-XML structural tag. Parameter bodies follow the tool schema; no-parameter tools use a prefix/suffix grammar that avoids XGrammar's empty-parameter crash. The grammar permits one through the requested parallel-call limit (default 8, hard 32).
+- **Serve control path:** a kind-3 control frame arms workers; constrained requests disable MTP, prompt lookup and prefix cache and force the final prefill-token decision. Tagged requests fall back to an error rather than silently generating unconstrained text if rank 0 has no grammar engine.
+- **Live tool items:** Responses now emits complete function/custom/tool-search items during generation with stable IDs and orders the final `output` by actual SSE index. Anthropic emits complete tool-use blocks live, closing an open thinking/text block first. Partial per-token XML arguments are still not streamed.
+
+Verification on node1: **190 focused tests passed** (119 `OpenAIServerTests`, 2 `OpenAIResponseStoreTests`, 27 `OpenAIServiceTransportTests`, 12 `QwenReasoningSplitTests`, 9 `ToolCallParserTests`, 4 `QwenStreamingToolCallParserTests`, 3 `RemoteMediaTests`, 13 `ServeCommandTests` and 1 backend mask test); SwiftLint was clean. Temporary probes with the installed Qwen tokenizer exercised the real vocabulary for structured JSON, forced multi-tool prefill including a no-parameter tool, two parallel calls, and the structured/tool union. They were removed after the checks. No model-generation benchmark or deployed-cluster request was run.
+
+Remaining: XGrammar does not implement some validator keywords (for example `not`), so the post-check remains authoritative; custom regex and Lark tool inputs are still checked after generation; complete tool items appear at block boundaries rather than as partial XML; and the parallel-call grammar is finite. See the [distributed grammar-constrained decoding report](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/audit/2026-12-14/docs/redesign/2026-12-16-distributed-grammar-constrained-decoding.md).
+
 ## 2026-12-16 — Qwen4 tooling protocol compatibility
 
 Commit [`d63accc3`](https://github.com/Pummelchen/TinyTitan_Datacenter/commit/d63accc3) is a source-only compatibility pass; the running `ttdd` remains the `81cb7dd0` binary.
