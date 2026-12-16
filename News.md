@@ -9,7 +9,7 @@ project has learned came from something going wrong.
 
 ## 2026-12-17 — Batch A and stateful API features implemented
 
-Commit [`a77ce374`](https://github.com/Pummelchen/TinyTitan_Datacenter/commit/a77ce374) implements the gap-scan Batch A and follow-on client/state features. The running `ttdd` remains the `81cb7dd0` build; source-only, 16 new API tests, 222 focused tests passed on node1, SwiftLint clean.
+Commit [`4c9e47b6`](https://github.com/Pummelchen/TinyTitan_Datacenter/commit/4c9e47b6) implements the gap-scan Batch A and follow-on client/state features. The running `ttdd` remains the `81cb7dd0` build; source-only, 17 new API tests, 223 focused tests passed on node1, SwiftLint clean.
 
 - **Plumbing and Batch A:** HTTP header/query parsing; Anthropic `/v1/models` list/retrieve in Anthropic shape; OpenAI `POST /v1/responses/input_tokens` using the Qwen tokenizer when wired; `GET/DELETE /v1/responses/{id}` and `GET /v1/responses/{id}/input_items` over the durable response store.
 - **State:** OpenAI Conversations CRUD/items plus the Responses `conversation` parameter; Anthropic Message threads (`message-threads-2026-08-12`, in-memory 1h store); stored Chat completions plus `GET /v1/chat/completions/{id}/messages`.
@@ -17,7 +17,7 @@ Commit [`a77ce374`](https://github.com/Pummelchen/TinyTitan_Datacenter/commit/a7
 - **Tools:** strict JSON-Schema validation for strict function tools; fragmented fine-grained `input_json_delta` emission for eager tools; non-streaming Anthropic server-side tool-search loop with `server_tool_use` and `tool_search_tool_result` blocks and discovered tool loading.
 - **Prompt cache:** OpenAI `prompt_cache_options`/retention/breakpoints and Anthropic `cache_control` map to a per-request enable/disable policy, propagated to workers with a new kind-4 control frame.
 
-Explicit limits: streaming tool search uses eager tool loading with no server search blocks; fine-grained arguments are fragmented after the complete tool block is parsed rather than token-incremental; automatic-mode strict tools are post-validated rather than grammar-guaranteed; cache TTL/breakpoint positions are not enforced; Chat `file_id` is not resolved yet. See the [implementation report](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/audit/2026-12-14/docs/redesign/2026-12-17-batch-a-and-stateful-api-features.md).
+Explicit limits: streaming tool search uses eager tool loading with no server search blocks; fine-grained arguments are fragmented after the complete tool block is parsed rather than token-incremental; automatic-mode strict tools are post-validated rather than grammar-guaranteed; cache TTL/breakpoint positions are not enforced. See the [implementation report](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/audit/2026-12-14/docs/redesign/2026-12-17-batch-a-and-stateful-api-features.md).
 
 ## 2026-12-17 — Node1 optional local toolchain installed
 
