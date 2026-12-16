@@ -7,6 +7,17 @@ What has closed, what it cost and what it taught — **newest first**. The
 because a claim without its evidence is folklore, and because most of what this
 project has learned came from something going wrong.
 
+## 2026-12-17 — Node1 LLM tooling prerequisites audit
+
+Commit [`6089603a`](https://github.com/Pummelchen/TinyTitan_Datacenter/commit/6089603a) documents what node1 actually needs for LLM tool calling; it is a docs-only commit and the running `ttdd` remains the `81cb7dd0` binary.
+
+- **No extra server packages for function calls.** TTDD generates standard function/custom calls and the client executes them. Qwen Cloud built-in tools (`web_search`, `web_extractor`, `code_interpreter`, image-search tools, PDF parsing, MCP) run on Qwen Cloud and need no local Python/Node/browser/Jupyter/search/PDF/image stack. They require outbound HTTPS/DNS/TLS, a region-specific Qwen Cloud key, and a `ttdd` binary built with the gateway.
+- **Node1 is already ready at the baseline.** macOS 27.2.1, Xcode 27.2, Swift 6.4.2, Homebrew, git, curl, jq, yq, ripgrep, fd, Python 3.15.3/uv, Node 26.15/npm, tmux, OpenSSL, dig/nc, ssh/rsync, sqlite3, SwiftLint, gh, tailscale/iperf3 and the ca-certificates formula are present. The unauthenticated Qwen Cloud probe returns HTTP 401 with TLS verification 0, confirming DNS/egress/certificate trust.
+- **Actual gaps.** No Qwen Cloud key is configured; the running `ttdd` (`81cb7dd0`) predates the cloud gateway; `opencode` is not installed (needed only if node1 is an agent host). Node1 also lacks optional local media/document/build tools (`ffmpeg`, ImageMagick, Tesseract, pandoc, Poppler, qpdf, CMake/Ninja/pkg-config, swift-format; Docker is installed but unnecessary).
+- **Recommendation.** Keep the MacBook as the agent/client host where possible; node1's 8 GiB is the serving budget. For Qwen Cloud tools do not install substitute local stacks. If node1 must be an agent host, install the system OpenCode CLI (`brew install opencode`, currently 2.5.1) plus the already-present shell baseline. Keep the default route on `en1`; never route over Thunderbolt. TTDD has no endpoint auth, so protect it while a cloud key is configured.
+
+No package was installed or changed by this audit. See [Node1 LLM tooling](Node1-LLM-Tooling) and the [repository prerequisites audit](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/audit/2026-12-14/docs/redesign/2026-12-17-node1-llm-tooling-prerequisites.md).
+
 ## 2026-12-17 — Qwen4 reasoning controls and the opt-in Qwen Cloud gateway
 
 Commit [`35786b01`](https://github.com/Pummelchen/TinyTitan_Datacenter/commit/35786b01) is a source-only Qwen4/cloud pass; the running `ttdd` remains the `81cb7dd0` binary.

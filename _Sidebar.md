@@ -18,6 +18,7 @@
 **Development**
 
 - [Testbed](Testbed)
+- [Node1 LLM tooling](Node1-LLM-Tooling)
 - [TTDD monitor](TTDD-Monitor)
 - [TTDD TB4 file copy](TTDD-TB4-Copy)
 - [Node boot and TB4Net scripts](TTDD-Node-Boot)
