@@ -7,6 +7,21 @@ What has closed, what it cost and what it taught — **newest first**. The
 because a claim without its evidence is folklore, and because most of what this
 project has learned came from something going wrong.
 
+## 2026-12-16 — Qwen4 tooling protocol compatibility
+
+Commit [`d63accc3`](https://github.com/Pummelchen/TinyTitan_Datacenter/commit/d63accc3) is a source-only compatibility pass; the running `ttdd` remains the `81cb7dd0` binary.
+
+Qwen4-35B-A3B, released in December 2026, changes the model-side tooling protocol. TTDD now handles the parts that affect serving:
+
+- **Tokenizer and template:** the Qwen4 `tokenizer-compat/` layout is discovered and loaded, and the official Qwen4 Jinja template is supported through a narrow identifier shim (`call` is reserved by Swift Jinja). The official template is a regression fixture.
+- **Protocol special tokens:** Qwen4 marks `<tool_call>`, `</tool_call>`, `<think>` and `</think>` as special tokens. The generated-text decoder now preserves those markers while still stripping `<|im_start|>`, `<|im_end|>`, vision/audio/FIM controls and the legacy `<tool_response>` pair. The existing XML tool parser therefore receives complete Qwen4 calls.
+- **Reasoning and roles:** Qwen 4 uses `xhigh`/`high`/`low`/`off` (default `high`), while Qwen 3.8 uses `xhigh`/`medium`/`low` (default `xhigh`). TTDD accepts the union and resolves it against the installed template. `developer` is accepted and normalized to `system`; assistant history accepts both `reasoning_content` and Qwen4's `reasoning` alias.
+- **Tool history:** Qwen4 renders tool results as `role: "tool"` and orders them by the preceding assistant's call order. TTDD now reorders at the message layer before media attachment collection, so markers and images stay aligned; the template's own ordering remains idempotent.
+
+Verification: **159 focused tests passed on node1** (109 `OpenAIServerTests`, 2 `OpenAIResponseStoreTests`, 20 `OpenAIServiceTransportTests`, 12 `QwenReasoningSplitTests`, 9 `ToolCallParserTests`, 4 `QwenStreamingToolCallParserTests`, 3 `RemoteMediaTests`). A temporary probe also loaded the official Qwen4 `tokenizer.json`, `tokenizer_config.json`, `vocab.json`, `merges.txt` and template, rendered tools/tool results, and verified special-token tool-call decoding. SwiftLint was clean.
+
+Still open: exact `Qwen4Tokenizer`/tiktoken segmented encoding and anti-injection, incremental tool-argument streaming, QwenCloud hosted built-ins/MCP (these are service-side, not part of the open weights), 1M-context runtime limits, and token-level constrained decoding. See the [Qwen4 tooling compatibility report](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/audit/2026-12-14/docs/redesign/2026-12-16-qwen4-tooling-compatibility.md).
+
 ## 2026-12-16 — Live SSE, Responses reasoning history and durable response state
 
 Commit [`da3ce7dc`](https://github.com/Pummelchen/TinyTitan_Datacenter/commit/da3ce7dc) is a source-only API follow-up; the running `ttdd` remains the `81cb7dd0` binary.
