@@ -7,11 +7,23 @@ What has closed, what it cost and what it taught — **newest first**. The
 because a claim without its evidence is folklore, and because most of what this
 project has learned came from something going wrong.
 
+## 2026-12-16 — Q8 rollback retired and node folders trimmed
+
+The owner retired the Q8 rollback. The text weights under `models/qwen38-flash-next-hybrid-q8/nodeN` were deleted on all four nodes and no rollback is planned; only the shared tokenizer and vision sidecars remain because the hybrid package symlinks to them. The worker nodes were missing the shared tokenizer; it was restored from node1. [AGENTS.md](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/audit/2026-12-14/AGENTS.md) records the retirement (`bd8f636f`).
+
+Also removed from the nodes: old source trees and workspaces (`audit-workspace`, `release-1045d87a-main`, `release-5ad1a4b7`, node2's `audit-verification-tools`), benchmark/qualification/tmp/media-test output, experimental ANE-prefill models, stale logs, and old binaries. Node1 retains `release-tool-history-81cb7dd0` for compiling. Free space after cleanup is **66 / 87 / 85 / 88 GiB** on node1–node4. All four TTDD ranks were left running; NTP offsets on all four nodes and the MacBook were within ±4 ms.
+
+## 2026-12-16 — Vision ANE validation and fallback hardening merged (source only)
+
+Source HEAD on `audit/2026-12-14` is `3a4e7d22`. `VisionANEMLP` now enforces integer `TTDD_VISION_ANE_ROWS` bounds, rejects activations outside the finite FP16 range and non-finite outputs, and validates compiled-model shape plus stamped layer/rows/sidecar-header SHA-256 bindings. The exporter stamps those bindings into new models; legacy unstamped models are accepted on shape alone. Default mode falls back per block to Metal after an ANE fault and counts the fallback; an explicit `TTDD_VISION_BACKEND=ane` request fails closed, and backend reporting distinguishes `invalid-config`. `VisionANEMLPTests` was 5 passed with the 1 opt-in parity test skipped on node1; the exporter syntax check passed.
+
+The running `ttdd` is still the `81cb7dd0` build (`57cf7cfd…`); the Vision ANE hardening is committed and pushed but not deployed.
+
 ## 2026-12-16 — OpenCode empty tool arguments fixed: TTDD rendered prior tool calls without parameters
 
 A long OpenCode `build` session against TTDD repeatedly emitted `shell`, `read`, and `question` tool calls with `{}` arguments, and OpenCode rejected them with `- command: Missing key`. Root cause was assistant-history rendering: OpenAI encodes `function.arguments` as a JSON string, but the Qwen chat template iterates `tool_call.arguments|items`, which yields nothing for a string. Every previous tool call was therefore rendered as an empty `<function=…></function>` block, and after enough turns the model began copying that empty-argument pattern. `OpenAIChatMessage` now parses JSON-object argument strings into objects before prompt rendering, preserving already-decoded objects. Fixed in [commit `81cb7dd0`](https://github.com/Pummelchen/TinyTitan_Datacenter/commit/81cb7dd0); 78 `OpenAIServerTests` and `OpenAIServiceTransportTests` pass on node1 and the changed files are SwiftLint-clean.
 
-The fix is deployed. `tools/build_m2_release.py` built `ttdd` from `81cb7dd0` on node1 with SHA-256 `57cf7cfde1dd4bfce424c812b638bfb0642d3d39ff13092303b9d7e92ca35373`; all four nodes were updated and all four ranks restarted. `/ready` returned 200 and a small chat completion succeeded. The previous binary is retained as `bin/ttdd.pre-81cb7dd0` (SHA-256 `15b8645a…`). A fresh OpenCode session is recommended because the existing session still has empty-argument turns in its history. See [the chat-template note](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/audit/2026-12-14/docs/redesign/2026-12-12-chat-template-reasoning.md).
+The fix is deployed. `tools/build_m2_release.py` built `ttdd` from `81cb7dd0` on node1 with SHA-256 `57cf7cfde1dd4bfce424c812b638bfb0642d3d39ff13092303b9d7e92ca35373`; all four nodes were updated and all four ranks restarted. `/ready` returned 200 and a small chat completion succeeded. The previous binary was later removed by the 2026-12-16 node cleanup. A fresh OpenCode session is recommended because the existing session still has empty-argument turns in its history. See [the chat-template note](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/audit/2026-12-14/docs/redesign/2026-12-12-chat-template-reasoning.md).
 
 ## 2026-12-16 — TTDD starts before login; supervised ranks wait 60 s after a crash
 
@@ -84,7 +96,7 @@ Each node now holds only the run package set plus the live binary; node1 additio
 
 Kept deliberately: `models/qwen38-flash-next-hybrid` (42 G, the promoted default the cluster is serving), `models/qwen38-flash-next-hybrid-q8` (15 G, the rename-rollback copy the owner asked to preserve), `lzmesh` 14 G and `lzmesh-raw` 16 G per node (the default prefill-only LZMESH path resolves both), `bin/ttdd` plus the current build receipt, and the December-11 ANE sidecars. Node1's `build-src` is source only now (135 MiB, `.git` included); a rebuild repopulates scratch.
 
-Result: node1 91 G → 89 G (75 GiB free), nodes 2-4 88 G each (81/79/82 GiB free). All four still run `d44bf4b0e213`, service healthy, no asset beyond the Q8 rollback copy is larger than the model and its caches.
+Result: node1 91 G → 89 G (75 GiB free), nodes 2-4 88 G each (81/79/82 GiB free). All four still run `d44bf4b0e213`, service healthy, no asset beyond the Q8 rollback copy is larger than the model and its caches. The Q8 rollback copy was retired and its text weights removed on 2026-12-16.
 
 ## 2026-12-12 — the OpenCode CLI runs a real prompt end to end
 

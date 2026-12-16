@@ -16,7 +16,7 @@ All four cluster nodes are **hardware-identical**:
 | CPU | 8 cores (4 Performance + 4 Efficiency) |
 | GPU | Apple M2 unified memory (`recommendedMaxWorkingSetSize = 5.333 GiB`, `maxBufferLength = 4.000 GiB`) |
 | RAM | `8 GiB` unified (`~1.6 GiB` wired by idle macOS; **≤ 5.0 GiB** zero-swap TTDD budget) |
-| Storage | `APPLE SSD AP0256Z` (`251 GB` NVMe, `245.1 GB` APFS container; after the 2026-12-12 cleanup **75 / 81 / 79 / 82 GiB free** on node1–node4 with the run package, the Q8 rollback copy and the LZMESH sidecars installed, FileVault off) |
+| Storage | `APPLE SSD AP0256Z` (`251 GB` NVMe, `245.1 GB` APFS container; after the 2026-12-16 cleanup **66 / 87 / 85 / 88 GiB free** on node1–node4 with the promoted package, the LZMESH pair, and the shared tokenizer/vision retained; Q8 text weights and test artifacts removed; FileVault off) |
 | OS & Toolchain | `macOS 27.2.1`, `Apple Swift 6.4.2` |
 | Project root | `~/Downloads/TTDD` (all node-side packages, binaries, and benchmarks stay strictly under this directory) |
 
@@ -32,15 +32,18 @@ preserved on every node as `~/.ssh/config.bak-*`.
 
 ## Current GUI-Less Operations
 
-**2026-12-16 tool-call history rebuild** — commit `81cb7dd0` was built on node1 with `tools/build_m2_release.py` (Swift 6.4.2, `-O`, C `-O2`) and installed on all four nodes. All four `ttdd` ranks were restarted on the new binary, `/ready` returned 200, and a small chat completion succeeded. Only `ttdd` and its build metadata were rolled; `ttdd-monitor` was not rebuilt or deployed. The prior `ttdd` is retained as `bin/ttdd.pre-81cb7dd0` on each node.
+**2026-12-16 node cleanup and Q8 retirement** — Q8 text weights (`models/qwen38-flash-next-hybrid-q8/nodeN`) were removed on all four nodes and no rollback is planned; the shared tokenizer and vision sidecars remain because the hybrid package symlinks to them, and the shared tokenizer was restored on nodes 2–4. Removed old source trees/workspaces (`audit-workspace`, `release-1045d87a-main`, `release-5ad1a4b7`, node2's `audit-verification-tools`), benchmark/qualification/tmp/media-test output, experimental ANE-prefill models, stale logs, and old binaries. Node1 retains `release-tool-history-81cb7dd0` (source plus `.build`) for compiling. Free space is **66 / 87 / 85 / 88 GiB** on node1–node4. NTP was verified within ±4 ms on all nodes and the MacBook; the running service was left untouched.
+
+**2026-12-16 Vision ANE hardening (source only)** — `audit/2026-12-14` HEAD `3a4e7d22` validates ANE MLP inputs, outputs and model bindings, stamps exported models with layer/rows/sidecar-header SHA-256, and falls back per block to Metal in default mode; explicit ANE requests fail closed. `VisionANEMLPTests` was 5 passed and 1 opt-in parity skipped on node1. The deployed `ttdd` is still the `81cb7dd0` build; these changes are not yet in the running binary.
+
+**2026-12-16 tool-call history rebuild** — commit `81cb7dd0` was built on node1 with `tools/build_m2_release.py` (Swift 6.4.2, `-O`, C `-O2`) and installed on all four nodes. All four `ttdd` ranks were restarted on the new binary, `/ready` returned 200, and a small chat completion succeeded. Only `ttdd` and its build metadata were rolled; `ttdd-monitor` was not rebuilt or deployed. The prior binary and its build log were subsequently removed by the 2026-12-16 node cleanup.
 
 | File in `~/Downloads/TTDD/bin` | SHA-256 |
 |---|---|
 | `ttdd` | `57cf7cfde1dd4bfce424c812b638bfb0642d3d39ff13092303b9d7e92ca35373` |
 | `ttdd.build-receipt.json` | `4f4413efa0f339f7e2577a099ede887528f8a1335825f7f7ce1b4b80eadfc237` |
-| `ttdd.build.log` | `7233f5db09a4c7fc15f8128dc093d93d2d9d43106c747f922c9fb5a54af00c11` |
 
-**2026-12-16 production rebuild** — commit `74f6d421` was built on node1 with `tools/build_m2_release.py` (Swift 6.4.2, `-O`, C `-O2`) and all release executables were installed on all four nodes with matching hashes. `ttdd info` passed on each node. Services were not started.
+**Historical 2026-12-16 production rebuild (superseded)** — commit `74f6d421` was built on node1 with `tools/build_m2_release.py` (Swift 6.4.2, `-O`, C `-O2`) and all release executables were installed on all four nodes with matching hashes. `ttdd info` passed on each node. Services were not started.
 
 | File in `~/Downloads/TTDD/bin` | SHA-256 |
 |---|---|
@@ -51,7 +54,7 @@ preserved on every node as `~/.ssh/config.bak-*`.
 | `ttdd-swift-saturation` | `55bc0fadefb9da78bf0fe1e94c1744cd1e83ac30c837f082819127e31bcbd462` |
 | `ttdd.build-receipt.json` | `684eacf43718fa61ebd6e8e05534ea19f77be8e8abbc1766dbf0a0971614a22b` |
 
-**2026-12-14 release** — [main `5ad1a4b7`](https://github.com/Pummelchen/TinyTitan_Datacenter/commit/5ad1a4b703b88dfb716ec0f1608266d5945cc06a) from [PR #9](https://github.com/Pummelchen/TinyTitan_Datacenter/pull/9) is installed on all four M2 nodes. The release was built on node1 with Swift 6.4.2 `-O` and C `-O2`. All executable hashes and signatures matched, and `ttdd info` passed on each node. Services remain stopped.
+**Historical 2026-12-14 release (superseded)** — [main `5ad1a4b7`](https://github.com/Pummelchen/TinyTitan_Datacenter/commit/5ad1a4b703b88dfb716ec0f1608266d5945cc06a) from [PR #9](https://github.com/Pummelchen/TinyTitan_Datacenter/pull/9) is installed on all four M2 nodes. The release was built on node1 with Swift 6.4.2 `-O` and C `-O2`. All executable hashes and signatures matched, and `ttdd info` passed on each node. Services were stopped at that recording; the current service runs from the entries above.
 
 | File in `~/Downloads/TTDD/bin` | SHA-256 |
 |---|---|
@@ -62,7 +65,7 @@ preserved on every node as `~/.ssh/config.bak-*`.
 
 Each node retains the previous binary and receipt in `bin/.release-5ad1a4b7/previous/`. The two standalone probes were installed without running network workloads.
 
-**Previous power state (2026-12-13)** — all four nodes are **powered on** in GUI-less mode (`console=root`, Finder/Dock absent, `en1` default route, `0.00M` swap) with `bin/ttdd` SHA-256 `78beea4bb8eff6c007a581d5d9d46474c17b82a5ecd8b78aceaa91420fc30f04` (built from `93dc1f0d` on `node1`) deployed alongside `ttdd.build-receipt.json` (`2474056ee324f5072daa1777fa2357e56283bbc014048686cbdc5c07edbfaba9`), verified with both four-rank frozen gates and canonical-prompt serving benchmarks (`0` surviving `ttdd` processes left idle). Disk carries the 40 GiB promoted run package (`models/qwen38-flash-next-hybrid`), the 15 GiB Q8 rollback copy (`models/qwen38-flash-next-hybrid-q8`), and the 30 GiB LZMESH pair per node.
+**Previous power state (2026-12-13)** — all four nodes are **powered on** in GUI-less mode (`console=root`, Finder/Dock absent, `en1` default route, `0.00M` swap) with `bin/ttdd` SHA-256 `78beea4bb8eff6c007a581d5d9d46474c17b82a5ecd8b78aceaa91420fc30f04` (built from `93dc1f0d` on `node1`) deployed alongside `ttdd.build-receipt.json` (`2474056ee324f5072daa1777fa2357e56283bbc014048686cbdc5c07edbfaba9`), verified with both four-rank frozen gates and canonical-prompt serving benchmarks (`0` surviving `ttdd` processes left idle). Disk carries the 40 GiB promoted run package (`models/qwen38-flash-next-hybrid`), the Q8 rollback copy (`models/qwen38-flash-next-hybrid-q8`), since removed on 2026-12-16, and the 30 GiB LZMESH pair per node.
 
 One operational note from the shutdown: a helper inspection accidentally executed `guiboot` on node1, which scheduled a reboot and wrote `/etc/kcpassword` plus `autoLoginUser`. The reboot happened, and the autologin state was reverted within seconds of the node returning (`kcpassword` absent, `autoLoginUser` absent, `sysadminctl -autologin status` = OFF) before it was halted. Do not run `guiboot` — or anything that sources it — unless GUI restoration is explicitly requested.
 
