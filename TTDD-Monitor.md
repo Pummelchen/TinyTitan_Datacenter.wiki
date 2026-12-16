@@ -58,8 +58,8 @@ Prefill/decode values are shown only from a **live active request**:
 - state must be `prefill` or `decode`.
 
 When the service is idle, dead, or stale, the PREFILL/DECODE lines show
-`- tok/s` instead of the last request's numbers. During prefill DECODE is
-`- tok/s`; during
+`0 tok/s` instead of the last request's numbers. During prefill DECODE is
+`0 tok/s`; during
 decode both the current decode rate and the completed prefill rate are shown.
 Remote telemetry is dropped after `max(2.5 s, 3 × poll interval)` without a new
 frame, so a dead agent no longer leaves frozen gauges or an inflated reporting
