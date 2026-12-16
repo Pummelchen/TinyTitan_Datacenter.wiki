@@ -17,13 +17,16 @@ with `● LIVE`, `4/4 ONLINE` and `POLL 1.0s`; the subheader carries `NODE`,
 latency in milliseconds (`node1` probes the MacBook SSH path; nodes 2–4 show
 TB4 poll round-trip latency) instead of `ONLINE`, with offline as `● OFFLINE`;
 the footer carries
-`[n] Now  [h] 5m History  [r] Reset  [q] Quit` and
+`[n] Now  [h] 5m History  [r] Reset  [q] Quit  [t] Theme` and
 `TB4 polling • Wi-Fi disabled`. Header labels are blue, the rule is
 `#A9B2CB`, GPU is cyan, ANE/TB4 teal, CPU lavender, RAM/SSD amber, and empty
 gauge cells are dotted. Card header/closing rules are bright `#9BADC1`, and
 bright group-separator rules appear after ANE, E-CPU, TB4Net and DECODE. At
 134×38 each card is 14 rows with ten content rows. See the repository monitor
 design document for the exact palette and source details.
+
+`t` toggles a black/neon-green theme with neon-green text/rules and green
+metric shades; the color theme is the default. The footer shows `[t] Theme`.
 
 ## Data path
 
