@@ -9,9 +9,9 @@ project has learned came from something going wrong.
 
 ## 2026-12-16 — ANE vision MLP cuts media encoding 30.8%, but changes outputs
 
-The vision tower's 27 MLP blocks were exported as fixed-row CoreML models and run on the ANE. On the 74 decodable files of `media_test`, node1 media encoding fell **424.9 → 294.1 s (−30.8%)**: images −32.2%, PDF pages −31.1%, video −28.3%, with lower peak footprint. The model set is 511 MiB per node and the flag is opt-in.
+The vision tower's 27 MLP blocks were exported as fixed-row CoreML models and run on the ANE. On the 74 decodable files of `media_test`, node1 media encoding fell **424.9 → 294.1 s (−30.8%)**: images −32.2%, PDF pages −31.1%, video −28.3%, with lower peak footprint. The model set is 511 MiB per node.
 
-The tradeoff is precision: every hidden-row output changed, with max |diff| **0.0085** on a real image and an end-to-end image/video answer change (the sampled PDF answer matched). That is far above the existing 1e-4 Metal/CPU parity bound. **Recommendation: keep `TTDD_VISION_ANE_MLP` experimental; do not make it the default unless the owner accepts approximate vision features and re-qualifies final answers.** See [ANE media results](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/audit/2026-12-14/docs/redesign/2026-12-16-ane-media-vision.md).
+The tradeoff is precision: every hidden-row output changed, with max |diff| **0.0085** on a real image and an end-to-end image/video answer change (the sampled PDF answer matched). That is far above the existing 1e-4 Metal/CPU parity bound. **The owner accepted this tradeoff: ANE MLP is now the default for image, PDF and video vision encoding, with `TTDD_VISION_BACKEND=metal` (or `TTDD_VISION_ANE_MLP=0`) as the GPU backup parameter.** The 27 models are installed under all four package `vision/ane-mlp` directories. See [ANE media results](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/audit/2026-12-14/docs/redesign/2026-12-16-ane-media-vision.md).
 
 ## 2026-12-16 — ANE lookahead prefetch Phase 2: real GPU predictor rejected; no implementation
 
