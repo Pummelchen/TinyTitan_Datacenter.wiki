@@ -7,6 +7,19 @@ What has closed, what it cost and what it taught — **newest first**. The
 because a claim without its evidence is folklore, and because most of what this
 project has learned came from something going wrong.
 
+## 2026-12-16 — API gap closure: structured outputs, streaming logprobs, remote media, response chaining
+
+Commit [`35b35d97`](https://github.com/Pummelchen/TinyTitan_Datacenter/commit/35b35d97) is a source-only API gap-closure pass; the running `ttdd` remains the `81cb7dd0` binary.
+
+- **Structured outputs:** Chat `response_format`, Responses `text.format` and Anthropic `output_config.format` accept `text`, `json_object` and `json_schema`. The schema is injected into the system instruction; fenced or surrounded JSON is extracted, validated (`type`, `enum`, `const`, `properties`, `required`, `additionalProperties`, `items`, bounds, combinators, local `$ref`) and returned canonically. Invalid output fails the request.
+- **Streaming logprobs:** Chat and Completions now send per-token content logprobs through the SSE path; reasoning and tool-call markup events do not carry content logprobs.
+- **Remote media:** HTTP(S) image/PDF/video URLs are fetched with a 64 MiB cap, timeouts, no credentials, public-address validation and redirect revalidation; `TTDD_REMOTE_MEDIA_ALLOW_PRIVATE=1` is the explicit local-test override.
+- **Responses chaining:** `previous_response_id` reconstructs bounded in-memory chains of input, assistant output and tool calls/results; previous `instructions` are not carried and storage is lost on restart.
+- **Anthropic thinking:** thinking blocks are HMAC-signed and non-empty signatures verified; `redacted_thinking` is preserved as a marker, not decrypted or sent to Qwen.
+- **Forced tool choice:** named, required and single-allowed choices use a forced assistant prefill and disable thinking for the turn; multi-tool required/allowed choices still depend on the model picking an allowed name and on response filtering.
+
+Remaining explicit limit: the four-rank sampler has no logit-level grammar mask, so structured output is schema-guided then validated, and multi-tool forced choices are prefix-enforced rather than fully constrained. Responses/Anthropic SSE remains assembled rather than live. Tests: 96 `OpenAIServerTests` + 13 `OpenAIServiceTransportTests` + 9 `ToolCallParserTests` + 4 `QwenStreamingToolCallParserTests` + 3 `RemoteMediaTests` passed; SwiftLint clean. See the [conformance document](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/audit/2026-12-14/docs/redesign/2026-12-12-openai-anthropic-conformance.md).
+
 ## 2026-12-16 — Tool-calling hardening: custom tools, typed arguments, legacy Chat, allowed_tools
 
 Commit [`2b8ccecf`](https://github.com/Pummelchen/TinyTitan_Datacenter/commit/2b8ccecf) is the second source-only tool pass; the running `ttdd` remains the `81cb7dd0` binary.
