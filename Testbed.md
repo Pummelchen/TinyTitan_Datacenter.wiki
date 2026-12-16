@@ -56,7 +56,7 @@ Before every distributed run, SSH to all four (allowing the SSH ring hook to run
 ## Development & Reference Host
 
 - **MacBook (24 GB RAM):** Used only for source editing, conversion/packing, and compilation. Do not execute TT/TTDD tests, capture, inference, or benchmark binaries on it. Reference execution belongs on nodes with all paths under `~/Downloads/TTDD`.
-- **Execution policy:** Production inference and compute tests use GPU/Metal, Metal I/O, or ANE as appropriate. CPU tests are restricted to CPU-only manifest/protocol/transport/CLI code. Complete production prefill must be ANE-only; that M5-4 gate remains open.
+- **Execution devices:** Device placement is unrestricted. GPU/Metal, Metal I/O, ANE, and CPU may be used for production inference and compute tests wherever they are fastest and correct. The M5-4 correctness/performance gates remain open.
 
 ---
 

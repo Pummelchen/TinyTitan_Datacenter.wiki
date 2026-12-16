@@ -17,7 +17,7 @@ Read [current status](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/ma
 | M5-1 — CLI & OpenAI service | Unified commands, telemetry, persistent four-rank HTTP/SSE, chat templates with the reasoning split, distributed sampling, live failure/recovery | **100% — service scope qualified** |
 | M5-2 — Predictive prefetch | Implemented, measured, and rejected: 17,484 predictions produced 0 scheduled reads and both pairs were slower. Two new opt-in switches (`TTDD_MISS_WAVE`, `TTDD_MISS_EARLY_PF`) exist on `main` and are **unmeasured** | **100% — rejected; new switches unmeasured** |
 | M5-3 — MTP & final qualification | **MTP dropped.** Current qualified single-stream TP4 decode is **11.31–11.37 tok/s** at the 3,392 budget (4,070 dual-stride slots/node). The deployed `ec369820…` binary built from `34c5f8e7` has **not** been re-measured (a 32K attempt returned `contextOverflow`). Gaps: GPU/host dispatch, expert I/O, ring tail | **75% — 20 tok/s unachieved, not ring-bound** |
-| M5-4 — Hybrid prefill integration | Four-rank pipeline loads 15/15 artifacts; all narrow Metal exemptions approved; composed GDN/QSA/shared/routed integration and 32K gates remain | **85% — implementation and 32K gates remain** |
+| M5-4 — Hybrid prefill integration | Four-rank pipeline loads 15/15 artifacts; device placement is unrestricted; composed GDN/QSA/shared/routed integration and 32K gates remain | **85% — implementation and 32K gates remain** |
 | M6-3 — Vision input | 75/75 JPEG/PDF/MP4 on the Metal tower, GPU/CPU parity 1.08e-05, four-rank serving turns | **Qualified — media on the pipeline path and reference-logit parity remain follow-ups** |
 | M6 — Post-release | LAN control plane, eight-node study | **0% — planned** |
 
@@ -25,7 +25,7 @@ Read [current status](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/ma
 
 1. **Benchmark cache and verification overhead by paired A/B.** The matched 2,240-slot sweep is complete: K=0 is fastest at 2.273/2.386 tok/s versus K=1 1.083, K=2 1.055, and K=3 0.912. Keep only reproducible output-invariant wins; keep the resolved reduced-sidecar pre-FC investigation closed.
 2. **Optimize by paired A/B.** Reduce measured GPU, NVMe, ring, and host overheads only through reproducible, output-invariant, zero-swap wins. The transient source-loss START failure is root-caused and physically recovered (`2845feb2`).
-3. **Complete M5-4 integration.** Implement the approved hybrid placements through the fail-closed registry and pass composed/discrete correctness followed by distributed 32K gates. All narrow Metal exemptions are approved; no CPU compute, tolerance changes, blanket fallback, or decode/MTP ANE is permitted.
+3. **Complete M5-4 integration.** Choose device placement by measured performance and correctness, then pass composed/discrete correctness followed by distributed 32K gates. Device placement is unrestricted.
 4. **Pipelined raw L2 is shipped and deployed** (`fc9d218c`, 3.190 tok/s; 2.969 post-reboot). The QSA split attributes 23.0 ms/token to sparse attention; indexer-score parallelism gave no gain and a two-pass sparse rewrite failed token parity. The measured expert-NVMe floor (78–84 ms/token) caps decode at ~11.9–12.8 tok/s even with a free host/GPU, so **≥20 tok/s requires a model/hardware/architecture decision**, not another kernel tweak. Qualify 32K correctness with zero swap and ≤5,222.4 MiB/node separately.
 
 ## Performance honesty
