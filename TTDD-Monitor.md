@@ -26,11 +26,12 @@ bright group-separator rules appear after ANE, E-CPU, TB4Net and DECODE. At
 design document for the exact palette and source details.
 
 `t` toggles the classic two-color black/neon-green theme: all text, rules,
-borders, gauges and status use ANSI bright green on ANSI black, with bold
-removed and `□` empty gauge cells as in the older minimal monitor. The
-truecolor theme is the default. The footer shows `[t] Theme`. Continued refreshes emit only changed
-lines (with DEC 2026 synchronized-output markers), rather than repainting the
-whole terminal every second.
+borders, gauges and status use one truecolor neon green (`#39FF14`) on
+truecolor black, with bold removed and `□` empty gauge cells as in the older
+minimal monitor. The truecolor layout theme is the default. The footer shows
+`[t] Theme`. Continued refreshes emit only changed lines (with DEC 2026
+synchronized-output markers), rather than repainting the whole terminal every
+second.
 
 ## Data path
 
