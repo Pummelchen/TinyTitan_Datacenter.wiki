@@ -7,6 +7,16 @@ What has closed, what it cost and what it taught — **newest first**. The
 because a claim without its evidence is folklore, and because most of what this
 project has learned came from something going wrong.
 
+## 2026-12-16 — API tool-call conformance: tool_choice, Responses functions, Anthropic tool history
+
+Commit [`ffb95d36`](https://github.com/Pummelchen/TinyTitan_Datacenter/commit/ffb95d36) adds the remaining tool-calling API surfaces, still source-only: the deployed `ttdd` remains the `81cb7dd0` binary and the running cluster was not touched.
+
+- **OpenAI Chat:** `tool_choice` supports `auto`, `none`, `required` and named functions; `none` removes tools, named functions filter the offered set, and `required`/named choices add a system directive. `parallel_tool_calls: false` caps returned calls at one. Forced choice is best-effort because the Qwen template has no constrained tool-choice decoder.
+- **OpenAI Responses:** function tools, `function_call`/`function_call_output` history, `function_call` output items, `tool_choice`, parallel limits and streaming function-call argument events.
+- **Anthropic Messages:** assistant `thinking`/`tool_use` history is preserved, user `tool_result` becomes a structured tool message, `tool_choice` (`auto`/`any`/`tool`/`none`) and `disable_parallel_tool_use` are honored, and SSE now emits `ping` events.
+
+The server still does not execute tools. Legacy OpenAI `functions`/`function_call`, built-in Responses server tools, structured outputs, streaming logprobs, remote media URLs and Responses response storage remain explicit gaps. 73 `OpenAIServerTests` + 13 `OpenAIServiceTransportTests` passed; changed Swift files are SwiftLint-clean. See the [conformance document](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/audit/2026-12-14/docs/redesign/2026-12-12-openai-anthropic-conformance.md).
+
 ## 2026-12-16 — Q8 rollback retired and node folders trimmed
 
 The owner retired the Q8 rollback. The text weights under `models/qwen38-flash-next-hybrid-q8/nodeN` were deleted on all four nodes and no rollback is planned; only the shared tokenizer and vision sidecars remain because the hybrid package symlinks to them. The worker nodes were missing the shared tokenizer; it was restored from node1. [AGENTS.md](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/audit/2026-12-14/AGENTS.md) records the retirement (`bd8f636f`).
