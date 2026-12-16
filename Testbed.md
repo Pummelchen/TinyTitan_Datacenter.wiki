@@ -32,6 +32,14 @@ preserved on every node as `~/.ssh/config.bak-*`.
 
 ## Current GUI-Less Operations
 
+**2026-12-16 tool-call history rebuild** — commit `81cb7dd0` was built on node1 with `tools/build_m2_release.py` (Swift 6.4.2, `-O`, C `-O2`) and installed on all four nodes. All four `ttdd` ranks were restarted on the new binary, `/ready` returned 200, and a small chat completion succeeded. Only `ttdd` and its build metadata were rolled; `ttdd-monitor` was not rebuilt or deployed. The prior `ttdd` is retained as `bin/ttdd.pre-81cb7dd0` on each node.
+
+| File in `~/Downloads/TTDD/bin` | SHA-256 |
+|---|---|
+| `ttdd` | `57cf7cfde1dd4bfce424c812b638bfb0642d3d39ff13092303b9d7e92ca35373` |
+| `ttdd.build-receipt.json` | `4f4413efa0f339f7e2577a099ede887528f8a1335825f7f7ce1b4b80eadfc237` |
+| `ttdd.build.log` | `7233f5db09a4c7fc15f8128dc093d93d2d9d43106c747f922c9fb5a54af00c11` |
+
 **2026-12-16 production rebuild** — commit `74f6d421` was built on node1 with `tools/build_m2_release.py` (Swift 6.4.2, `-O`, C `-O2`) and all release executables were installed on all four nodes with matching hashes. `ttdd info` passed on each node. Services were not started.
 
 | File in `~/Downloads/TTDD/bin` | SHA-256 |
