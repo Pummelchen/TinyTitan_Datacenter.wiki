@@ -7,6 +7,12 @@ What has closed, what it cost and what it taught — **newest first**. The
 because a claim without its evidence is folklore, and because most of what this
 project has learned came from something going wrong.
 
+## 2026-12-16 — TTDD starts before login; supervised ranks wait 60 s after a crash
+
+All four nodes now run `com.pummelchen.tinytitan-serve-agent` as a root LaunchDaemon. It starts `ttdd serve` through the node's loopback SSH session before any GUI login, uses `KeepAlive` with a 60-second `ThrottleInterval`, and runs a per-rank supervisor that waits 60 seconds after a rank exits before relaunching it. A final reboot test with all four nodes at the login window started all four ranks automatically; `/ready` returned 200 and a real chat completion returned `OK`. Rank 0 binds `0.0.0.0`; the OpenCode provider keeps using Node1's IPv4 `http://10.43.1.103:8080/v1`. Node1's Tailscale IPv4 is stable at `100.121.201.101` and persisted across the reboot tests.
+
+A killed rank restarts after 67 seconds (60-second backoff plus 5-second polling and startup). However, a lone worker restart cannot rejoin a live cluster: it waits at TTDD's one-time startup barrier while rank 0 is already serving. Killing all four ranks recovered the cluster in about 90 seconds. Single-node crash recovery therefore still needs a runtime rejoin path or a cluster-wide watchdog. Also, `guiboot --check` writes `/etc/kcpassword` and enables autologin even when it does not reboot; use `defaults read /Library/Preferences/com.apple.loginwindow autoLoginUser` for inspection.
+
 ## 2026-12-16 — ANE vision MLP cuts media encoding 30.8%, but changes outputs
 
 The vision tower's 27 MLP blocks were exported as fixed-row CoreML models and run on the ANE. On the 74 decodable files of `media_test`, node1 media encoding fell **424.9 → 294.1 s (−30.8%)**: images −32.2%, PDF pages −31.1%, video −28.3%, with lower peak footprint. The model set is 511 MiB per node.
