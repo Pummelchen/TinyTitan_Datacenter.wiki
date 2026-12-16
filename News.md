@@ -7,6 +7,17 @@ What has closed, what it cost and what it taught — **newest first**. The
 because a claim without its evidence is folklore, and because most of what this
 project has learned came from something going wrong.
 
+## 2026-12-17 — OpenAI and Anthropic API-reference gap scan
+
+Commit [`9c7f31db`](https://github.com/Pummelchen/TinyTitan_Datacenter/commit/9c7f31db) is a docs-only scan of the current OpenAI and Anthropic API references. The reference sites have moved to `developers.openai.com` and `platform.claude.com`; no new code was added.
+
+- **Highest-value missing calls:** OpenAI `POST /v1/responses/input_tokens`; `GET /v1/responses/{id}`, `DELETE /v1/responses/{id}` and `GET /v1/responses/{id}/input_items` over TTDD's existing durable response store; and Anthropic `GET /v1/models` + `GET /v1/models/{id}` (the router currently does not receive HTTP headers, which is needed to distinguish Anthropic clients and support beta headers).
+- **Next stateful-client features:** OpenAI Conversations API plus Responses `conversation`, Anthropic Message threads (`message-threads-2026-08-12`, `thread: create/continue`), Anthropic Files API, and stored Chat Completion messages. Qwen Cloud hosted tools remain the already implemented provider-managed path.
+- **Feature-level gaps:** strict tool use, fine-grained tool streaming (per-tool `eager_input_streaming`), Anthropic tool search, and prompt-cache controls. **Higher-complexity/context:** OpenAI `/responses/compact` and server-side `context_management`, Anthropic compaction/context editing; these carry opaque provider-specific compaction state and should wait for a concrete client need.
+- **Not recommended for TTDD:** realtime/WebSocket/GPT-Live, image/audio/video/embedding generation, vector stores/containers/file search, hosted Agents/Managed Agents/Skills, Admin/organization APIs, workload-identity federation, commerce/ads, evals/fine-tuning, and batch APIs (TTDD currently has one generation slot).
+
+The report gives explicit effort/value batches and links each call to its reference page: [API reference gap scan](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/audit/2026-12-14/docs/redesign/2026-12-17-api-reference-gap-scan.md).
+
 ## 2026-12-17 — Node1 LLM tooling prerequisites audit
 
 Commit [`6089603a`](https://github.com/Pummelchen/TinyTitan_Datacenter/commit/6089603a) documents what node1 actually needs for LLM tool calling; it is a docs-only commit and the running `ttdd` remains the `81cb7dd0` binary.
