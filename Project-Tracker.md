@@ -127,3 +127,4 @@ MTP remains dropped by owner direction; its code and measurements stay in the ar
 | Prefetch | Disabled after contention | No current throughput credit |
 
 Retain only changes with reproducible paired release improvements, invariant outputs, and no correctness/resource regression. The 20+ tok/s target is not achieved.
+- **2026-12-16 production release rebuild** — `ttdd` (`a3a6d4cc937c78a0b36992b504a409cf796a2cf1b2f9cc157a97374d2ed4dcdd`) built from commit `74f6d421` with `tools/build_m2_release.py`; `ttdd-monitor` (`7621da55db8e113957193d573b92d05a175cedd56d22cb54495c48a5ee9066c9`), `ttdd-tb4-copy`, and both probes were reinstalled with matching hashes on all four nodes. `ttdd.build-receipt.json` hash `684eacf43718fa61ebd6e8e05534ea19f77be8e8abbc1766dbf0a0971614a22b`; `ttdd info` passed on each node. Services were not started.

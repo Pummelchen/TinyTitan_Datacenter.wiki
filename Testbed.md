@@ -32,6 +32,17 @@ preserved on every node as `~/.ssh/config.bak-*`.
 
 ## Current GUI-Less Operations
 
+**2026-12-16 production rebuild** — commit `74f6d421` was built on node1 with `tools/build_m2_release.py` (Swift 6.4.2, `-O`, C `-O2`) and all release executables were installed on all four nodes with matching hashes. `ttdd info` passed on each node. Services were not started.
+
+| File in `~/Downloads/TTDD/bin` | SHA-256 |
+|---|---|
+| `ttdd` | `a3a6d4cc937c78a0b36992b504a409cf796a2cf1b2f9cc157a97374d2ed4dcdd` |
+| `ttdd-monitor` | `7621da55db8e113957193d573b92d05a175cedd56d22cb54495c48a5ee9066c9` |
+| `ttdd-tb4-copy` | `cd54bdac9dc3a5b99230d2297fc3c06462e970cf7c97409d037641dce204bc7b` |
+| `ttdd-swift-l2` | `87109e1ca19b6a38e44ac109f5fa75df2ebbdfa3cc8d15789e4777ab16a21eea` |
+| `ttdd-swift-saturation` | `55bc0fadefb9da78bf0fe1e94c1744cd1e83ac30c837f082819127e31bcbd462` |
+| `ttdd.build-receipt.json` | `684eacf43718fa61ebd6e8e05534ea19f77be8e8abbc1766dbf0a0971614a22b` |
+
 **2026-12-14 release** — [main `5ad1a4b7`](https://github.com/Pummelchen/TinyTitan_Datacenter/commit/5ad1a4b703b88dfb716ec0f1608266d5945cc06a) from [PR #9](https://github.com/Pummelchen/TinyTitan_Datacenter/pull/9) is installed on all four M2 nodes. The release was built on node1 with Swift 6.4.2 `-O` and C `-O2`. All executable hashes and signatures matched, and `ttdd info` passed on each node. Services remain stopped.
 
 | File in `~/Downloads/TTDD/bin` | SHA-256 |
