@@ -7,6 +7,12 @@ What has closed, what it cost and what it taught — **newest first**. The
 because a claim without its evidence is folklore, and because most of what this
 project has learned came from something going wrong.
 
+## 2026-12-16 — ANE lookahead prefetch Phase 0: P1 prefill NO-GO, P2 decode GO
+
+The Phase 0 oracle measurements are complete. For the 64-token canonical prefill, the perfect-layer-1 prediction oracle reduced prefill by only **5.5% on average** across three cold, interleaved pairs (−8.8%, +0.7%, −8.3%), missing the **15%** gate; P1 is **NO-GO**. The GPU R0 predictor did pass the recall gate at top-12 for this cold run (85.3% union recall, 25.6% extra bytes), but that does not override the ceiling failure.
+
+For 512-token decode, the true L+2 oracle reduced decode from a 93.60 ms/token mean to 89.31 ms/token (**−4.30 ms/token**; three pairs −4.43, −3.75, −4.71), clearing the **3 ms/token** gate with identical output digest; **P2 is GO** for a GPU-first deeper-lookahead implementation. No ANE predictor was built. No Phase 1/2 production code was added. See the [Phase 0 report](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/audit/2026-12-14/docs/redesign/2026-12-16-lookahead-prefetch-p0.md).
+
 ## 2026-12-14 — Audited M2 release
 
 [main `5ad1a4b7`](https://github.com/Pummelchen/TinyTitan_Datacenter/commit/5ad1a4b703b88dfb716ec0f1608266d5945cc06a) from [PR #9](https://github.com/Pummelchen/TinyTitan_Datacenter/pull/9) is installed on all four M2 nodes. The release was built on node1 with Swift 6.4.2 `-O` and C `-O2`. All executable hashes and signatures matched, and `ttdd info` passed on each node. Services remain stopped.
