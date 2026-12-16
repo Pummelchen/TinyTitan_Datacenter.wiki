@@ -4,8 +4,23 @@
 instance runs on node1 and renders four labelled panels (node1 local, node2,
 node3, node4) with live prefill/decode rates, P-CPU/E-CPU, GPU, ANE, TB4
 bandwidth and SSD read utilization, plus sparkline histories (default five
-minutes). Gauges show fixed `xxx %` values to the right of their bars; no state,
-age, or power readouts are shown. The current version is **v19**.
+minutes). Gauges use 20 un-bracketed cells with a fixed right-aligned integer
+percentage; no state, age, or power readouts are shown. The current version is
+**v19**.
+
+## v19 visual refresh
+
+The current layout is a 2×2 grid of rounded dark cards on a `#090F17`
+background (`#101624` cards). The top line is `TTDD / CLUSTER MONITOR v19`
+with `● LIVE`, `4/4 ONLINE` and `POLL 1.0s`; the subheader carries `NODE`,
+`TRANSPORT`, `HISTORY`, `TB4 MAX` and `SSD MAX`; cards have a `nodeN • LOCAL`
+or `nodeN • TB4` header and a green `● ONLINE` state; the footer carries
+`[n] Now  [h] 5m History  [r] Reset  [q] Quit` and
+`TB4 polling • Wi-Fi disabled`. Header labels are blue, the rule is
+`#A9B2CB`, GPU is cyan, ANE/TB4 teal, CPU lavender, RAM/SSD amber, and empty
+gauge cells are dotted. At 134×38 each card is 14 rows with ten content rows.
+See the repository monitor design document for the exact palette and source
+details.
 
 ## Data path
 
@@ -30,8 +45,9 @@ Prefill/decode values are shown only from a **live active request**:
 - the writing TTDD PID must still be alive;
 - state must be `prefill` or `decode`.
 
-When the service is idle, dead, or stale, the PREFILL/DECODE lines show `n/a`
-instead of the last request's numbers. During prefill DECODE is `n/a`; during
+When the service is idle, dead, or stale, the PREFILL/DECODE lines show
+`- tok/s` instead of the last request's numbers. During prefill DECODE is
+`- tok/s`; during
 decode both the current decode rate and the completed prefill rate are shown.
 Remote telemetry is dropped after `max(2.5 s, 3 × poll interval)` without a new
 frame, so a dead agent no longer leaves frozen gauges or an inflated reporting
