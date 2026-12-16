@@ -7,6 +7,17 @@ What has closed, what it cost and what it taught — **newest first**. The
 because a claim without its evidence is folklore, and because most of what this
 project has learned came from something going wrong.
 
+## 2026-12-17 — Qwen4 reasoning controls and the opt-in Qwen Cloud gateway
+
+Commit [`35786b01`](https://github.com/Pummelchen/TinyTitan_Datacenter/commit/35786b01) is a source-only Qwen4/cloud pass; the running `ttdd` remains the `81cb7dd0` binary.
+
+- **Reasoning controls:** `preserve_thinking` is now a first-class top-level field on Chat Completions, Responses and Anthropic Messages (default true), in addition to `chat_template_kwargs`; the Qwen3.8/Qwen4 `reasoning_effort` union is unchanged. The Qwen4 XML tool parser and tokenizer/template compatibility were already in `d63accc3`; the vLLM/SGLang `qwen4` parser flags do not apply to TTDD's native runner.
+- **Cloud tools:** a new opt-in gateway forwards Qwen Cloud's provider-managed tools and cloud model instead of pretending the open weights carry them. Configure `TTDD_QWENCLOUD_API_KEY` (or `DASHSCOPE_API_KEY`) and optionally `TTDD_QWENCLOUD_BASE_URL`, `TTDD_QWENCLOUD_ANTHROPIC_BASE_URL`, `TTDD_QWENCLOUD_MODEL` (default `qwen4-35b-a3b`) and `TTDD_QWENCLOUD_TIMEOUT_SECONDS`. Requests using hosted tools or the cloud model are forwarded with Qwen Cloud auth and SSE/JSON pass-through; ordinary `qwen3.8-flash-next` requests remain local. Without a key, hosted requests fail closed with 503.
+- **Surface mappings:** Responses `web_search`, `web_extractor`, `code_interpreter`, `mcp`, `file_search`, `web_search_image` (`t2i_search` alias), `image_search` (`i2i_search` alias) and a `pdf_parsing` marker (removed; PDF content is parsed via `input_file`); Chat built-in descriptions map to `enable_search`/`enable_code_interpreter`; Anthropic server `web_search`/`web_fetch` plus a `web_extractor` alias are forwarded, adding the required `web_search` companion and `x-anthropic-billing-header: cc_entrypoint=cli;` system block when absent. `/v1/models` advertises the cloud model while enabled.
+- **Verification:** 206 focused tests passed on node1 (121 `OpenAIServerTests`, 2 `OpenAIResponseStoreTests`, 27 `OpenAIServiceTransportTests`, 14 `QwenCloudGatewayTests`, 12 `QwenReasoningSplitTests`, 4 `QwenStreamingToolCallParserTests`, 3 `RemoteMediaTests`, 13 `ServeCommandTests`, 9 `ToolCallParserTests`, 1 backend mask test); SwiftLint clean. A `URLProtocol` test exercises the real URLSession delegate and SSE byte forwarding. No live Qwen Cloud request was made (no key on the build node/MacBook), and the deployment was not changed.
+
+Limits stay explicit: Qwen Cloud tools require a region-specific cloud key/network and incur provider charges; TTDD's unauthenticated API should not be exposed while a key is configured; local self-hosted execution of cloud tools is not emulated; Qwen Cloud's `tool_choice`/thinking limits remain provider-side; local incremental tool-argument deltas remain block-boundary events; exact Qwen4Tokenizer, 1M-context qualification and local Qwen4 weights remain open. See the [Qwen4 cloud tools report](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/audit/2026-12-14/docs/redesign/2026-12-17-qwen4-cloud-tools-gateway.md).
+
 ## 2026-12-16 — Distributed grammar constraints and live tool-call SSE
 
 Commit [`e0058510`](https://github.com/Pummelchen/TinyTitan_Datacenter/commit/e0058510) closes the remaining structured-output/SDK gap; it is source-only, and the running `ttdd` remains the `81cb7dd0` binary.
