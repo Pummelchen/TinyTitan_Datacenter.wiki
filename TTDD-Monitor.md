@@ -29,8 +29,8 @@ design document for the exact palette and source details.
 `t` toggles the classic two-color black/neon-green theme: all text, rules,
 borders, gauges and status use one truecolor neon green (`#39FF14`) on
 truecolor black, with bold removed and `□` empty gauge cells as in the older
-minimal monitor. The truecolor layout theme is the default. The footer shows
-`[t] Theme`. Continued refreshes emit only changed lines (with DEC 2026
+minimal monitor. The black/neon-green theme is the default; `t` switches to the
+truecolor layout theme. The footer shows `[t] Theme`. Continued refreshes emit only changed lines (with DEC 2026
 synchronized-output markers), rather than repainting the whole terminal every
 second.
 
