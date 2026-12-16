@@ -7,6 +7,19 @@ What has closed, what it cost and what it taught — **newest first**. The
 because a claim without its evidence is folklore, and because most of what this
 project has learned came from something going wrong.
 
+## 2026-12-16 — Live SSE, Responses reasoning history and durable response state
+
+Commit [`da3ce7dc`](https://github.com/Pummelchen/TinyTitan_Datacenter/commit/da3ce7dc) is a source-only API follow-up; the running `ttdd` remains the `81cb7dd0` binary.
+
+- **Live streaming:** Responses and Anthropic now emit reasoning/thinking and answer-text deltas while generation is running. Complete tool-call items are emitted after the final tool parse; Chat still emits tool blocks at block boundaries.
+- **Responses reasoning history:** reasoning input items become assistant `reasoning_content`; generated reasoning is returned as a `reasoning` output item with live summary deltas. Encrypted-only items keep a stable marker.
+- **Durable `previous_response_id`:** the bounded store now persists one permission-restricted JSON file per response plus an index under Application Support; `TTDD_RESPONSE_STORE_DIR` relocates it or `memory`/`off` keeps it process-local. Previous `instructions` are still not carried.
+- **Namespaces and tool search:** Responses namespaces flatten to `namespace.function` and restore `name`/`namespace` on output; client tool search returns `tool_search_call` and accepts loaded `tool_search_output`; server tool search eager-loads declared tools.
+- **Tool-choice and grammar enforcement:** required `tool_choice` now fails if the model produces no valid call; regex custom-tool grammars are compiled and checked, with invalid calls failing the request. This is prefix/validation enforcement; true token-level constrained decoding and Lark grammar validation remain open.
+- **Already in the prior commit:** structured outputs, streaming logprobs, remote media, legacy functions, response chaining, Anthropic thinking signatures and `redacted_thinking` history markers remain implemented. OpenAI hosted/server tools (web search, file search, code interpreter, computer use, image generation, MCP) remain unsupported.
+
+Tests: 105 `OpenAIServerTests` + 2 `OpenAIResponseStoreTests` + 13 `OpenAIServiceTransportTests` + 9 `ToolCallParserTests` + 4 `QwenStreamingToolCallParserTests` + 3 `RemoteMediaTests` passed; SwiftLint clean. See the [conformance document](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/audit/2026-12-14/docs/redesign/2026-12-12-openai-anthropic-conformance.md).
+
 ## 2026-12-16 — API gap closure: structured outputs, streaming logprobs, remote media, response chaining
 
 Commit [`35b35d97`](https://github.com/Pummelchen/TinyTitan_Datacenter/commit/35b35d97) is a source-only API gap-closure pass; the running `ttdd` remains the `81cb7dd0` binary.
