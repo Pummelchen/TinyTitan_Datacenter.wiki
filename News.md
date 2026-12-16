@@ -7,6 +7,12 @@ What has closed, what it cost and what it taught — **newest first**. The
 because a claim without its evidence is folklore, and because most of what this
 project has learned came from something going wrong.
 
+## 2026-12-16 — ANE lookahead prefetch Phase 2: real GPU predictor rejected; no implementation
+
+The real GPU L+2 decode predictor was tested with the stager at priority 2. Over three interleaved 512-token pairs it **regressed from 93.99 to 106.83 ms/token (+12.85 ms/token)** with identical output; the additional GPU L+2 probe cost 9.52 ms/token, exceeding the entire 4.30 ms/token true-route oracle ceiling. The L2 stager did not reduce `moeMiss` (23.79 → 23.48 ms/token). **P2 is NO-GO for this predictor.**
+
+The ANE variant was not built: a full B=1 HC(L+2)+router stack for target layers 2–47 is **422.6 MiB of BF16 weights per rank**, above the ∼100 MiB/node new-memory limit; no B=1 lookahead artifacts are installed. A router-only stack (115 MiB BF16, ~57.5 MiB int8) would need new artifacts, an `hc_out` input path, and a fresh recall gate. **Recommendation: do not implement lookahead prefetch for either prefill or decode.** Production `ttdd` remains `a3a6d4cc…`. See the [final results](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/audit/2026-12-14/docs/redesign/2026-12-16-lookahead-prefetch-results.md).
+
 ## 2026-12-16 — ANE lookahead prefetch Phase 0: P1 prefill NO-GO, P2 decode GO
 
 The Phase 0 oracle measurements are complete. For the 64-token canonical prefill, the perfect-layer-1 prediction oracle reduced prefill by only **5.5% on average** across three cold, interleaved pairs (−8.8%, +0.7%, −8.3%), missing the **15%** gate; P1 is **NO-GO**. The GPU R0 predictor did pass the recall gate at top-12 for this cold run (85.3% union recall, 25.6% extra bytes), but that does not override the ceiling failure.
