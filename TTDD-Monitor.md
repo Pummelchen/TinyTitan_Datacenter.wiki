@@ -25,10 +25,10 @@ bright group-separator rules appear after ANE, E-CPU, TB4Net and DECODE. At
 134×38 each card is 14 rows with ten content rows. See the repository monitor
 design document for the exact palette and source details.
 
-`t` toggles a strict two-color black/neon-green theme: all text, rules,
-borders, gauges and status use the same neon green on black, with `□` empty
-gauge cells as in the older minimal monitor. The truecolor theme is the
-default. The footer shows `[t] Theme`.
+`t` toggles the classic two-color black/neon-green theme: all text, rules,
+borders, gauges and status use ANSI bright green on ANSI black, with bold
+removed and `□` empty gauge cells as in the older minimal monitor. The
+truecolor theme is the default. The footer shows `[t] Theme`.
 
 ## Data path
 
