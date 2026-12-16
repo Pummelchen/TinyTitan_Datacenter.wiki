@@ -13,8 +13,10 @@ percentage; no state, age, or power readouts are shown. The current version is
 The current layout is a 2×2 grid of rounded dark cards on a `#090F17`
 background (`#101624` cards). The top line is `TTDD / CLUSTER MONITOR v19`
 with `● LIVE`, `4/4 ONLINE` and `POLL 1.0s`; the subheader carries `NODE`,
-`TRANSPORT`, `HISTORY`, `TB4 MAX` and `SSD MAX`; cards have a `nodeN • LOCAL`
-or `nodeN • TB4` header and a green `● ONLINE` state; the footer carries
+`TRANSPORT`, `HISTORY`, `TB4 MAX` and `SSD MAX`; card headers show a green
+latency in milliseconds (`node1` probes the MacBook SSH path; nodes 2–4 show
+TB4 poll round-trip latency) instead of `ONLINE`, with offline as `● OFFLINE`;
+the footer carries
 `[n] Now  [h] 5m History  [r] Reset  [q] Quit` and
 `TB4 polling • Wi-Fi disabled`. Header labels are blue, the rule is
 `#A9B2CB`, GPU is cyan, ANE/TB4 teal, CPU lavender, RAM/SSD amber, and empty
