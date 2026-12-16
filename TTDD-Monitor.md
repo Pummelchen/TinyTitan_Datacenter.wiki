@@ -18,9 +18,10 @@ or `nodeN • TB4` header and a green `● ONLINE` state; the footer carries
 `[n] Now  [h] 5m History  [r] Reset  [q] Quit` and
 `TB4 polling • Wi-Fi disabled`. Header labels are blue, the rule is
 `#A9B2CB`, GPU is cyan, ANE/TB4 teal, CPU lavender, RAM/SSD amber, and empty
-gauge cells are dotted. At 134×38 each card is 14 rows with ten content rows.
-See the repository monitor design document for the exact palette and source
-details.
+gauge cells are dotted. Card header/closing rules are bright `#9BADC1`, and
+bright group-separator rules appear after ANE, E-CPU, TB4Net and DECODE. At
+134×38 each card is 14 rows with ten content rows. See the repository monitor
+design document for the exact palette and source details.
 
 ## Data path
 
