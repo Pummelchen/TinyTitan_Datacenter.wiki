@@ -16,7 +16,7 @@ All four cluster nodes are **hardware-identical**:
 | CPU | 8 cores (4 Performance + 4 Efficiency) |
 | GPU | Apple M2 unified memory (`recommendedMaxWorkingSetSize = 5.333 GiB`, `maxBufferLength = 4.000 GiB`) |
 | RAM | `8 GiB` unified (`~1.6 GiB` wired by idle macOS; **≤ 5.0 GiB** zero-swap TTDD budget) |
-| Storage | `APPLE SSD AP0256Z` (`251 GB` NVMe, `245.1 GB` APFS container; after the 2026-12-16 cleanup **66 / 87 / 85 / 88 GiB free** on node1–node4 with the promoted package, the LZMESH pair, and the shared tokenizer/vision retained; Q8 text weights and test artifacts removed; FileVault off) |
+| Storage | `APPLE SSD AP0256Z` (`251 GB` NVMe, `245.1 GB` APFS container; after the 2026-12-16 cleanup **66 / 87 / 85 / 88 GiB free** on node1–node4; after the 2026-12-17 optional node1 toolchain install **60 / 87 / 85 / 88 GiB free** with the promoted package, the LZMESH pair, and the shared tokenizer/vision retained; Q8 text weights and test artifacts removed; FileVault off) |
 | OS & Toolchain | `macOS 27.2.1`, `Apple Swift 6.4.2` |
 | Project root | `~/Downloads/TTDD` (all node-side packages, binaries, and benchmarks stay strictly under this directory) |
 

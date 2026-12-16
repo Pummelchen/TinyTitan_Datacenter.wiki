@@ -7,6 +7,16 @@ What has closed, what it cost and what it taught — **newest first**. The
 because a claim without its evidence is folklore, and because most of what this
 project has learned came from something going wrong.
 
+## 2026-12-17 — Node1 optional local toolchain installed
+
+Commit [`6c4e2630`](https://github.com/Pummelchen/TinyTitan_Datacenter/commit/6c4e2630) records the requested optional local toolchain on node1. The TTDD deployment was not restarted or changed; the default route remained `en1`.
+
+- **Installed:** `ffmpeg` 9.1, ImageMagick 7.1.2-37 (`magick`), Tesseract 5.5.5 (`eng`/`osd`), `pandoc` 3.14, Poppler 26.12.0 (`pdftotext`/`pdfinfo`), `qpdf` 12.4.3, `cmake` 4.5.1, `ninja` 1.13.2, `pkg-config` 3.0.11, `swift-format` 604.0.0, `swiftformat` 0.64.8, `watchman` 2026.12.07.00 and `socat` 1.8.1.3. Homebrew installed bottles and dependencies; node1 free space went from ~62 GiB to ~60 GiB.
+- **Verified:** functional smoke tests passed for ffmpeg frame generation/ffprobe, ImageMagick conversion, Tesseract OCR (`HELLO 123`), pandoc Markdown→HTML, Poppler `pdfinfo`/`pdftotext`, qpdf check, a CMake+Ninja C build, pkg-config, swift-format, swiftformat, watchman version and socat version. An existing `media_test` PDF was used for Poppler/qpdf.
+- **Limits:** default `ffmpeg`/`imagemagick` formulae (not `-full`), Tesseract English/OSD only, and no LaTeX/PDF engine for pandoc. These tools are for local client-side work, not TTDD server dependencies and not replacements for Qwen Cloud built-ins. `opencode`, the other agent CLIs, the Qwen Cloud key and the cloud-gateway-enabled binary remain absent/unchanged.
+
+See [Node1 LLM tooling](Node1-LLM-Tooling) and the [repository prerequisites audit](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/audit/2026-12-14/docs/redesign/2026-12-17-node1-llm-tooling-prerequisites.md).
+
 ## 2026-12-17 — OpenAI and Anthropic API-reference gap scan
 
 Commit [`9c7f31db`](https://github.com/Pummelchen/TinyTitan_Datacenter/commit/9c7f31db) is a docs-only scan of the current OpenAI and Anthropic API references. The reference sites have moved to `developers.openai.com` and `platform.claude.com`; no new code was added.
