@@ -7,6 +7,17 @@ What has closed, what it cost and what it taught — **newest first**. The
 because a claim without its evidence is folklore, and because most of what this
 project has learned came from something going wrong.
 
+## 2026-12-16 — Tool-calling hardening: custom tools, typed arguments, legacy Chat, allowed_tools
+
+Commit [`2b8ccecf`](https://github.com/Pummelchen/TinyTitan_Datacenter/commit/2b8ccecf) is the second source-only tool pass; the running `ttdd` remains the `81cb7dd0` binary.
+
+- **Argument and output compatibility:** Qwen tool calls are accepted in the XML form and as JSON objects/arrays inside `<tool_call>`, and XML parameter values are coerced to the schema's integer/number/boolean/object/array/null type.
+- **OpenAI Chat:** custom tool definitions and custom `tool_calls` output, custom/allowed `tool_choice`, legacy `functions`/`function_call` history and response shape, no streaming-only `index` on non-stream tool calls, and live streaming of prose plus complete tool blocks.
+- **OpenAI Responses:** custom tools, custom history (`custom_tool_call`/`custom_tool_call_output`), custom output items and input-delta events, custom/allowed `tool_choice`, and `max_tool_calls`.
+- **Anthropic:** `count_tokens` now renders the same Qwen prompt as inference, including tools, `tool_choice` and tool history.
+
+Responses and Anthropic still assemble a full answer before emitting SSE events; Responses reasoning items are not preserved; custom grammars are not constrained; and forced `tool_choice` remains a prompt directive plus filtering. Tests: 86 `OpenAIServerTests` + 13 `OpenAIServiceTransportTests` + 9 `ToolCallParserTests` + 4 `QwenStreamingToolCallParserTests` passed; changed Swift files are SwiftLint-clean. See the [conformance document](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/audit/2026-12-14/docs/redesign/2026-12-12-openai-anthropic-conformance.md).
+
 ## 2026-12-16 — API tool-call conformance: tool_choice, Responses functions, Anthropic tool history
 
 Commit [`ffb95d36`](https://github.com/Pummelchen/TinyTitan_Datacenter/commit/ffb95d36) adds the remaining tool-calling API surfaces, still source-only: the deployed `ttdd` remains the `81cb7dd0` binary and the running cluster was not touched.
