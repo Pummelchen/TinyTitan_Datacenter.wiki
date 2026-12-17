@@ -7,9 +7,13 @@ What has closed, what it cost and what it taught — **newest first**. The
 because a claim without its evidence is folklore, and because most of what this
 project has learned came from something going wrong.
 
+## 2026-12-17 — Anthropic thread threshold compaction rules
+
+Commit [`7c0e1cef`](https://github.com/Pummelchen/TinyTitan_Datacenter/commit/7c0e1cef) adds the message-thread form of threshold compaction: thread requests require `pause_after_compaction: true` with no custom compaction instructions, return a signed compaction block with `stop_reason: "compaction"`, and do not store the compaction response in the thread store, so continuing from that response id returns `thread_not_found`. One test was added; the focused suite passed 244 tests and SwiftLint was clean. Anthropic background compaction remains open.
+
 ## 2026-12-17 — Custom compaction instructions
 
-Commit [`33f9994d`](https://github.com/Pummelchen/TinyTitan_Datacenter/commit/33f9994d) supports custom summarization prompts for Anthropic compaction: `compaction.instructions` on on-demand compaction and `compact_20260112.instructions` on threshold compaction replace the default prompt. One test was added; the focused suite passed 243 tests and SwiftLint was clean. Anthropic background compaction and thread-specific threshold rules remain open.
+Commit [`33f9994d`](https://github.com/Pummelchen/TinyTitan_Datacenter/commit/33f9994d) supports custom summarization prompts for Anthropic compaction: `compaction.instructions` on on-demand compaction and `compact_20260112.instructions` on threshold compaction replace the default prompt. One test was added; the focused suite passed 243 tests and SwiftLint was clean. Anthropic background compaction remains open.
 
 ## 2026-12-17 — Vector-store attribute filters and score thresholds
 
