@@ -7,6 +7,10 @@ What has closed, what it cost and what it taught — **newest first**. The
 because a claim without its evidence is folklore, and because most of what this
 project has learned came from something going wrong.
 
+## 2026-12-17 — Final build deployed; goal items complete
+
+The latest `ttdd` build, SHA-256 `ea5c7eda…` from `db64ca7d`, is deployed on all four nodes and `/ready` returns 200. It includes non-terminal Anthropic tool-use breakpoints and the background-compaction client-swap test. A post-deploy thinking-off chat returned content `OK`; `/v1/usage` recorded it. Expanded focused suite: 287 tests passed; SwiftLint clean. The goal's feature items are complete; multi-round hosted `file_search`/web-search loops remain the single documented limitation. Rollback `ttdd-prev` remains `81cb7dd0`. See [deployment record](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/audit/2026-12-14/docs/redesign/2026-12-17-token-usage-billing-api-deployment.md).
+
 ## 2026-12-17 — Anthropic background compaction documented as client pattern
 
 Commit [`b49012bc`](https://github.com/Pummelchen/TinyTitan_Datacenter/commit/b49012bc) resolves Anthropic background compaction as client orchestration over the existing on-demand compaction endpoint: the client snapshots the messages it wants summarized, continues on full history, then swaps the returned signed block in for exactly the messages it sent. TTDD remains the provider of the signed compaction and continuation primitives; local generation is serialized by the single model slot. Commit [`db64ca7d`](https://github.com/Pummelchen/TinyTitan_Datacenter/commit/db64ca7d) adds a regression test for the client swap: compact a snapshot, append a later turn, replace only the summarized messages with the signed block, and continue. `APIFeaturesTests` is 47 and the expanded focused suite is 287. The coding-session open list now contains only multi-round `file_search` and local web-search loops.
