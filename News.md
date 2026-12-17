@@ -7,6 +7,10 @@ What has closed, what it cost and what it taught — **newest first**. The
 because a claim without its evidence is folklore, and because most of what this
 project has learned came from something going wrong.
 
+## 2026-12-17 — Token window label changed to (1 Month)
+
+Monitor v56 changes the token window label from `(365/12d)` to `(1 Month)`. The rolling window remains exactly `365/12` days; only the displayed label changed. The binary is `e673e6cd…` from commit `789b9c08`. TTDD was not restarted.
+
 ## 2026-12-17 — Monitor usage lines moved down one row
 
 Monitor v55 inserts a blank row between the four node cards and the rolling token/cost lines, moving those two lines down one line while keeping the footer anchored. The card grid still starts immediately below the title rule. The binary is `c1ad7d84…` from commit `9d465673`. TTDD was not restarted; the four ranks remain on `44e2876e…`.
