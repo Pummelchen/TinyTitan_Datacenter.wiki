@@ -7,6 +7,10 @@ What has closed, what it cost and what it taught — **newest first**. The
 because a claim without its evidence is folklore, and because most of what this
 project has learned came from something going wrong.
 
+## 2026-12-17 — Monitor columns aligned; large token counts compacted
+
+Monitor v51–v53 align the `Total`, `Cache Hit`, `Input`, `Output`, `Cache Read`, and `Cache Write` columns across the token and cost lines, including a blank Cache Hit column on the cost line. Token counts above 999 now abbreviate with `K`, `M`, `B`, `T`, `P`, or `E` (for example `1K`, `1M`, `1.86M`) and trim trailing zeros; costs remain two-decimal dollars. The final binary is v53 (`b1293154…`) from commit `2299395e`. Live tests covered 1000 → `1K`, 1,000,000 → `1M`, and synthetic values through trillions; the labels stayed aligned at every scale.
+
 ## 2026-12-17 — Monitor labels use title case
 
 Monitor v50 normalizes the rolling usage labels to `Cache Hit`, `Cache Read`, and `Cache Write` in both the token and cost lines. The binary is `98e49c6d…` from source commit `6b862025`; costs remain rounded to two decimals with components summing to the total. `ttdd` remains `44e2876e…`.
