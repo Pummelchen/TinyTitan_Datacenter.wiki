@@ -7,6 +7,10 @@ What has closed, what it cost and what it taught — **newest first**. The
 because a claim without its evidence is folklore, and because most of what this
 project has learned came from something going wrong.
 
+## 2026-12-17 — Monitor labels use title case
+
+Monitor v50 normalizes the rolling usage labels to `Cache Hit`, `Cache Read`, and `Cache Write` in both the token and cost lines. The binary is `98e49c6d…` from source commit `6b862025`; costs remain rounded to two decimals with components summing to the total. `ttdd` remains `44e2876e…`.
+
 ## 2026-12-17 — Monitor costs rounded to cents
 
 Monitor v48 and v49 now display all cost values in `$0.00` format instead of six decimal places. Total cost is rounded to cents and the per-category cents are allocated by largest remainder so the displayed components sum to the total. The running monitor binary is v49 (`0a184dc5…` was v48; v49 is `45b27e89…`), source HEAD `5b64d2e8`. Existing unit counts remain `APIFeaturesTests` 52 and the focused suite 293 tests.
