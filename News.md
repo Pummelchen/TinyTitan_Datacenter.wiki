@@ -9,7 +9,7 @@ project has learned came from something going wrong.
 
 ## 2026-12-17 — Anthropic background compaction documented as client pattern
 
-Commit [`b49012bc`](https://github.com/Pummelchen/TinyTitan_Datacenter/commit/b49012bc) resolves Anthropic background compaction as client orchestration over the existing on-demand compaction endpoint: the client snapshots the messages it wants summarized, continues on full history, then swaps the returned signed block in for exactly the messages it sent. TTDD remains the provider of the signed compaction and continuation primitives; local generation is serialized by the single model slot. The coding-session open list now contains only multi-round `file_search` and local web-search loops.
+Commit [`b49012bc`](https://github.com/Pummelchen/TinyTitan_Datacenter/commit/b49012bc) resolves Anthropic background compaction as client orchestration over the existing on-demand compaction endpoint: the client snapshots the messages it wants summarized, continues on full history, then swaps the returned signed block in for exactly the messages it sent. TTDD remains the provider of the signed compaction and continuation primitives; local generation is serialized by the single model slot. Commit [`db64ca7d`](https://github.com/Pummelchen/TinyTitan_Datacenter/commit/db64ca7d) adds a regression test for the client swap: compact a snapshot, append a later turn, replace only the summarized messages with the signed block, and continue. `APIFeaturesTests` is 47 and the expanded focused suite is 287. The coding-session open list now contains only multi-round `file_search` and local web-search loops.
 
 ## 2026-12-17 — Non-terminal Anthropic tool-use breakpoints
 
