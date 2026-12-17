@@ -7,6 +7,10 @@ What has closed, what it cost and what it taught — **newest first**. The
 because a claim without its evidence is folklore, and because most of what this
 project has learned came from something going wrong.
 
+## 2026-12-17 — Token usage and client-billing API
+
+Commit [`d74a6609`](https://github.com/Pummelchen/TinyTitan_Datacenter/commit/d74a6609) adds `GET /v1/usage` and `GET /v1/usage/{response_id}` for billing. The four disjoint categories are uncached input, output, cache read and cache write; totals and paged request records are both available, with `after`, `limit`, `since` and `until` filters. Cache read/write are wired from the local prefix cache and also appear in provider usage details; Qwen Cloud forwarded JSON/SSE usage is included. The ledger is in-memory and not scoped by client or API key. Six tests were added; the focused suite passed 257 tests and SwiftLint was clean. See the [billing API document](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/audit/2026-12-14/docs/redesign/2026-12-17-token-usage-billing-api.md).
+
 ## 2026-12-17 — Terminal Anthropic tool-use prompt-cache breakpoints
 
 Commit [`409cb8be`](https://github.com/Pummelchen/TinyTitan_Datacenter/commit/409cb8be) supports Anthropic `cache_control` on a `tool_use` block when that block is the final content block of its message: TTDD maps the tool-use id to the containing message and uses the message boundary token position. One test was added; the focused suite passed 251 tests and SwiftLint was clean. Non-terminal tool-use block positions remain open.
