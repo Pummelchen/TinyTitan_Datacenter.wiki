@@ -7,6 +7,10 @@ What has closed, what it cost and what it taught — **newest first**. The
 because a claim without its evidence is folklore, and because most of what this
 project has learned came from something going wrong.
 
+## 2026-12-17 — Monitor panels move up one line
+
+Monitor v54 removes the remaining blank line between the title rule and the four node cards. Both panel rows and the rolling usage lines move up one line; the footer stays anchored at the bottom with an extra blank row above its rule. The binary is `5da8f294…` from commit `b14e405a`. TTDD was not restarted; the running `ttdd` remains `44e2876e…` on all four ranks.
+
 ## 2026-12-17 — Monitor columns aligned; large token counts compacted
 
 Monitor v51–v53 align the `Total`, `Cache Hit`, `Input`, `Output`, `Cache Read`, and `Cache Write` columns across the token and cost lines, including a blank Cache Hit column on the cost line. Token counts above 999 now abbreviate with `K`, `M`, `B`, `T`, `P`, or `E` (for example `1K`, `1M`, `1.86M`) and trim trailing zeros; costs remain two-decimal dollars. The final binary is v53 (`b1293154…`) from commit `2299395e`. Live tests covered 1000 → `1K`, 1,000,000 → `1M`, and synthetic values through trillions; the labels stayed aligned at every scale.
