@@ -7,6 +7,10 @@ What has closed, what it cost and what it taught — **newest first**. The
 because a claim without its evidence is folklore, and because most of what this
 project has learned came from something going wrong.
 
+## 2026-12-17 — URL API tool-call audit
+
+Audited the URL surface that can carry local model tool calls: Chat Completions, Responses, Messages, plus the remaining `/v1` route families. Added six route-level tests (`URLAPIToolCallRecoveryTests`) for the malformed Qwen function-tag shape in streaming and non-streaming modes; all three APIs define the tool with `shell`, return the recovered call, and emit no raw XML. Focused suite passed 303 tests. The new [audit](URL-API-Tool-Call-Audit) records the residual risk for arbitrary unrecoverable malformed blocks and the exact-path/404-versus-405 observations.
+
 ## 2026-12-17 — Qwen tool-call typo broke an OpenCode session
 
 An OpenCode session over TTDD (`ses_d7d779293ffeNuGfBKJLwoq9hT`, 69,595-token prompt) ended without running its final shell command. The model closed the block correctly but wrote `<parameter=shell>` where the Qwen tool-call template requires `<function=shell>`; TTDD's strict parser returned the block as plain text, so OpenCode recorded the turn as `stop`. The stored session is intact but that turn must be retried/reverted. Commit `006718e8` recovers a mis-tagged `<parameter=NAME>` opening when `</function>` closes the block; tests cover non-streaming and streaming parsing. Deployed as ttdd `1b76b07b…` after a coordinated restart; focused suite 297 tests passed.
