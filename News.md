@@ -7,6 +7,10 @@ What has closed, what it cost and what it taught — **newest first**. The
 because a claim without its evidence is folklore, and because most of what this
 project has learned came from something going wrong.
 
+## 2026-12-17 — Billing API deployed; prompt-cache segment fix
+
+Commit [`28b8995f`](https://github.com/Pummelchen/TinyTitan_Datacenter/commit/28b8995f) is deployed on all four nodes as `ttdd` SHA-256 `89706685…`, with source HEAD `c7e23189` (docs). The first build (`d74a6609`) exposed a live failure: prefix-cache prefill segments marked their last token final, so a segment ending on a stopping token finished the runner before the remaining prompt. The fix adds `finalizesLastToken: false` for prefix segments and a regression test. Live checks after the fixed deployment: thinking-off chat returned `OK`; identical 132-token prompts showed cache write 131 then cache read 131 (9.09 s then 0.96 s); `/v1/usage` recorded the three requests and per-ID/cursor lookups worked. Expanded focused suite: 285 tests passed; SwiftLint clean. Rollback `ttdd-prev` remains `81cb7dd0`. See [deployment record](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/audit/2026-12-14/docs/redesign/2026-12-17-token-usage-billing-api-deployment.md).
+
 ## 2026-12-17 — Token usage and client-billing API
 
 Commit [`d74a6609`](https://github.com/Pummelchen/TinyTitan_Datacenter/commit/d74a6609) adds `GET /v1/usage` and `GET /v1/usage/{response_id}` for billing. The four disjoint categories are uncached input, output, cache read and cache write; totals and paged request records are both available, with `after`, `limit`, `since` and `until` filters. Cache read/write are wired from the local prefix cache and also appear in provider usage details; Qwen Cloud forwarded JSON/SSE usage is included. The ledger is in-memory and not scoped by client or API key. Six tests were added; the focused suite passed 257 tests and SwiftLint was clean. See the [billing API document](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/audit/2026-12-14/docs/redesign/2026-12-17-token-usage-billing-api.md).
