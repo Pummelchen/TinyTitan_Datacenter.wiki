@@ -7,6 +7,10 @@ What has closed, what it cost and what it taught — **newest first**. The
 because a claim without its evidence is folklore, and because most of what this
 project has learned came from something going wrong.
 
+## 2026-12-17 — Anthropic background compaction documented as client pattern
+
+Commit [`b49012bc`](https://github.com/Pummelchen/TinyTitan_Datacenter/commit/b49012bc) resolves Anthropic background compaction as client orchestration over the existing on-demand compaction endpoint: the client snapshots the messages it wants summarized, continues on full history, then swaps the returned signed block in for exactly the messages it sent. TTDD remains the provider of the signed compaction and continuation primitives; local generation is serialized by the single model slot. The coding-session open list now contains only multi-round `file_search` and local web-search loops.
+
 ## 2026-12-17 — Non-terminal Anthropic tool-use breakpoints
 
 Commit [`f6360e7c`](https://github.com/Pummelchen/TinyTitan_Datacenter/commit/f6360e7c) extends Anthropic `cache_control` on `tool_use` blocks to non-terminal parallel tool calls. TTDD truncates the rendered assistant tool-call list at the marked block and uses the common token prefix with the full prompt as the breakpoint position. One test was added; the expanded focused suite passed 286 tests and SwiftLint was clean. Source only; the deployed binary remains `89706685` built from `28b8995f`. See [provider phase](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/audit/2026-12-14/docs/redesign/2026-12-17-coding-session-provider-phase.md).
