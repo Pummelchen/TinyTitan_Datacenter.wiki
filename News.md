@@ -7,6 +7,10 @@ What has closed, what it cost and what it taught — **newest first**. The
 because a claim without its evidence is folklore, and because most of what this
 project has learned came from something going wrong.
 
+## 2026-12-17 — Claude for Mac wired to TTDD (MacBook)
+
+Claude Desktop 19.28495.1 is now in its separate `Claude-3p` third-party profile, showing one model labelled **Qwen3.8 Flash Next (TTDD)**. Claude Desktop refuses non-Anthropic model IDs, so a loopback bridge rewrites the Claude-facing `claude-sonnet-4-6` route to `qwen3.8-flash-next` and streams SSE; an SSH local forward brings node1's TTDD to loopback. Both run at login as LaunchAgents. Token counting, streaming pass-through, and the app's `provider_answered_a_test` health state were verified; an actual chat turn was not exercised because TTDD was busy with a 70k-token prefill. The standard Claude.ai profile, chats, and Gitea MCP remain separate. See [Claude for Mac -> TTDD gateway](Claude-Desktop-TTDD-Gateway).
+
 ## 2026-12-17 — POST/command inventory and error feedback hardened (source)
 
 Enumerated 21 POST endpoint templates, the GET/DELETE route families, local/OpenAI tool types, Qwen Cloud hosted commands, Anthropic server tools, and tool-choice controls. Errors now carry `<HTTP status> - <explanation>` in `code` plus the detailed `message`; old identifiers are retained in `legacy_code`. Known paths with the wrong method return 405 with feedback, while unknown URLs return 404; unsupported tools, unavailable providers, malformed HTTP requests, and stream errors use the same contract. Added an offline `URLAPIErrorBruteForceTests` matrix (fake router generator, no TTDD process): 7 tests passed; focused suite 310 tests. Source commit `bb9a4b04`; not deployed yet—live ranks remain `006718e8`.

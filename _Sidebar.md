@@ -22,6 +22,7 @@
 - [TTDD monitor](TTDD-Monitor)
 - [URL API tool-call audit](URL-API-Tool-Call-Audit)
 - [POST endpoint/command inventory](URL-API-POST-Command-Inventory)
+- [Claude for Mac -> TTDD gateway](Claude-Desktop-TTDD-Gateway)
 - [TTDD TB4 file copy](TTDD-TB4-Copy)
 - [Node boot and TB4Net scripts](TTDD-Node-Boot)
 
