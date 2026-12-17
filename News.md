@@ -7,6 +7,10 @@ What has closed, what it cost and what it taught — **newest first**. The
 because a claim without its evidence is folklore, and because most of what this
 project has learned came from something going wrong.
 
+## 2026-12-17 — Monitor v57 startup SIGKILL fixed
+
+After deploying monitor v57, `ttdd-monitor` on node1 died at launch with `zsh: killed`. The unified log showed `CODE SIGNING: cs_invalid_page` because the linker-signed binary had been copied over the path while the old monitor was still running. The binary hash was correct and `codesign --verify` passed. Installing the same v57 binary into a fresh inode on all four nodes fixed startup; interactive v57 then launched and `r` created the reset request. Future installs should write a new file and `mv` it into place. No source or binary hash changed: v57 remains `f78c1537…`.
+
 ## 2026-12-17 — Monitor `r` now clears rolling token/cost history
 
 Monitor v57's `r` clears the five-minute histories and writes a reset request beside the rolling usage summary. TTDD rank 0 consumes that request on its one-second tick, clears the in-memory ledger, truncates `ttdd-usage.jsonl`, rewrites the summary with zero totals, and removes the request; `/v1/usage` is then empty. The monitor renders zero tokens and cost while the request is pending. The feature is deployed as `ttdd` SHA-256 `0c66c809…` from commit `46768e43` and monitor v57 (`f78c1537…`). The production ledger was not cleared during verification (8 records); pressing `r` in a relaunched monitor will clear it. Unit coverage: `APIFeaturesTests` 53; focused suite 295 tests.
