@@ -7,6 +7,10 @@ What has closed, what it cost and what it taught — **newest first**. The
 because a claim without its evidence is folklore, and because most of what this
 project has learned came from something going wrong.
 
+## 2026-12-17 — Prompt-cache TTL inheritance fixed
+
+Commit [`a9ec2f6b`](https://github.com/Pummelchen/TinyTitan_Datacenter/commit/a9ec2f6b) fixes explicit OpenAI request-level TTLs being replaced by the 30-minute breakpoint default. The fixed build (`ttdd` SHA-256 `3829f549…`) is deployed on all four nodes. Live checks: a 5-second TTL prompt expired after 7 seconds (cache read 0 on request 2), while a 30-minute TTL prompt hit immediately (cache read 131). One limitation remains important operationally: prefix caching is opt-in and `TTDD_PREFIX_CACHE` is not set in the running service. Differing per-breakpoint TTLs still collapse to the maximum, and partial hits do not add a longer snapshot. `APIFeaturesTests` 47, expanded focused suite 287 tests passed; SwiftLint clean. Source HEAD is `8d6c5fe9` (docs). See [deployment record](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/audit/2026-12-14/docs/redesign/2026-12-17-token-usage-billing-api-deployment.md).
+
 ## 2026-12-17 — Final build deployed; goal items complete
 
 The latest `ttdd` build, SHA-256 `ea5c7eda…` from `db64ca7d`, is deployed on all four nodes and `/ready` returns 200. It includes non-terminal Anthropic tool-use breakpoints and the background-compaction client-swap test. A post-deploy thinking-off chat returned content `OK`; `/v1/usage` recorded it. Expanded focused suite: 287 tests passed; SwiftLint clean. The goal's feature items are complete; multi-round hosted `file_search`/web-search loops remain the single documented limitation. Rollback `ttdd-prev` remains `81cb7dd0`. See [deployment record](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/audit/2026-12-14/docs/redesign/2026-12-17-token-usage-billing-api-deployment.md).
