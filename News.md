@@ -7,11 +7,15 @@ What has closed, what it cost and what it taught — **newest first**. The
 because a claim without its evidence is folklore, and because most of what this
 project has learned came from something going wrong.
 
+## 2026-12-17 — Anthropic on-demand compaction
+
+Commit [`a72bac75`](https://github.com/Pummelchen/TinyTitan_Datacenter/commit/a72bac75) implements Anthropic `compaction: {"type":"summarize"}` with the `compact-2026-09-04` beta header. The conversation is summarized through the normal generation path with a summarization instruction and tools disabled for the call; the response is one signed `compaction` content block with `stop_reason: "compaction"` and usage in `usage.iterations`. Streaming emits the block whole. Incoming compaction blocks must be first, unique and signed; their summaries are carried into later turns. Context editing, stop sequences, structured output and forced tool choice are rejected on compaction requests. Two tests were added; the focused suite passed 233 tests and SwiftLint was clean. Threshold/background compaction remains open.
+
 ## 2026-12-17 — Anthropic context editing
 
 Commit [`cccac07e`](https://github.com/Pummelchen/TinyTitan_Datacenter/commit/cccac07e) implements Anthropic server-side context editing before generation. `clear_tool_uses_20250919` supports `trigger` (input tokens or tool uses), `keep`, `clear_at_least`, `exclude_tools` and `clear_tool_inputs`; `clear_thinking_20251015` supports `keep` as `all` or `thinking_turns`, grouping assistant messages separated only by tool results into turns. The `context-management-2025-06-27` beta header is required, and the applied edits are returned in the message's `context_management.applied_edits`. Two tests were added; the focused suite passed 231 tests and SwiftLint was clean.
 
-Remaining from the coding-session goal: Responses/Anthropic compaction, exact prompt-cache breakpoint positions, vector stores/file search, and local web-search tooling. The running `ttdd` is still `81cb7dd0`.
+Remaining from the coding-session goal: Responses compaction, Anthropic threshold compaction, exact prompt-cache breakpoint positions, vector stores/file search, and local web-search tooling. The running `ttdd` is still `81cb7dd0`.
 
 ## 2026-12-17 — Prompt-cache TTL enforcement
 
@@ -21,7 +25,7 @@ Commit [`761c869c`](https://github.com/Pummelchen/TinyTitan_Datacenter/commit/76
 
 Commit [`81f3d342`](https://github.com/Pummelchen/TinyTitan_Datacenter/commit/81f3d342) adds OpenAI Responses background execution and cancellation. `POST /v1/responses` with `background: true` returns a queued response id; generation completes on a background thread and writes the final response under that id. `GET /v1/responses/{id}` polls queued, in-progress, cancelled, failed and completed states. `POST /v1/responses/{id}/cancel` cancels the in-flight generation and returns the cancelled response; deleting an active background response cancels/removes its job. Two tests were added; the focused suite passed 229 tests and SwiftLint was clean. Background generation shares the normal single generation slot, so it is asynchronous for the client but still serial with foreground requests.
 
-Remaining from the coding-session goal: Responses/Anthropic compaction, exact prompt-cache breakpoint positions, vector stores/file search, and local web-search tooling. The running `ttdd` is still `81cb7dd0`.
+Remaining from the coding-session goal: Responses compaction, Anthropic threshold compaction, exact prompt-cache breakpoint positions, vector stores/file search, and local web-search tooling. The running `ttdd` is still `81cb7dd0`.
 
 ## 2026-12-17 — Qwen Cloud image and embedding routes
 
