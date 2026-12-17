@@ -7,6 +7,10 @@ What has closed, what it cost and what it taught — **newest first**. The
 because a claim without its evidence is folklore, and because most of what this
 project has learned came from something going wrong.
 
+## 2026-12-17 — Local Responses file_search retrieval
+
+Commit [`0d667aee`](https://github.com/Pummelchen/TinyTitan_Datacenter/commit/0d667aee) adds one-shot Responses `file_search` handling for local requests. TTDD searches the listed vector stores, injects retrieved snippets into the request instructions, removes the hosted tool from the local tool plan, and emits a `file_search_call` output item with queries and results. Cloud-model requests remain forwarded to Qwen Cloud. The vector-store test now exercises file_search; the focused suite passed 238 tests and SwiftLint was clean. Multi-round tool loops and filters/ranking options remain open.
+
 ## 2026-12-17 — Vector store file batches
 
 Commit [`3e83d55e`](https://github.com/Pummelchen/TinyTitan_Datacenter/commit/3e83d55e) adds synchronous vector-store file-batch endpoints: create, list, retrieve and cancel under `/v1/vector_stores/{id}/file_batches`. Each file is ingested through the same Qwen Cloud embedding path as individual file attachment; the returned batch reports completed/failed counts. The existing vector-store test now also creates a batch; the focused suite passed 238 tests and SwiftLint was clean. The Responses `file_search` tool loop remains open.
@@ -35,7 +39,7 @@ Commit [`a72bac75`](https://github.com/Pummelchen/TinyTitan_Datacenter/commit/a7
 
 Commit [`cccac07e`](https://github.com/Pummelchen/TinyTitan_Datacenter/commit/cccac07e) implements Anthropic server-side context editing before generation. `clear_tool_uses_20250919` supports `trigger` (input tokens or tool uses), `keep`, `clear_at_least`, `exclude_tools` and `clear_tool_inputs`; `clear_thinking_20251015` supports `keep` as `all` or `thinking_turns`, grouping assistant messages separated only by tool results into turns. The `context-management-2025-06-27` beta header is required, and the applied edits are returned in the message's `context_management.applied_edits`. Two tests were added; the focused suite passed 231 tests and SwiftLint was clean.
 
-Remaining from the coding-session goal: chained/mid-response OpenAI context_management thresholds, Anthropic threshold compaction, exact prompt-cache breakpoint positions, the Responses file_search tool, and local web-search tooling. The running `ttdd` is still `81cb7dd0`.
+Remaining from the coding-session goal: chained/mid-response OpenAI context_management thresholds, Anthropic threshold compaction, exact prompt-cache breakpoint positions, multi-round file_search loops/filters, and local web-search tooling. The running `ttdd` is still `81cb7dd0`.
 
 ## 2026-12-17 — Prompt-cache TTL enforcement
 
@@ -45,7 +49,7 @@ Commit [`761c869c`](https://github.com/Pummelchen/TinyTitan_Datacenter/commit/76
 
 Commit [`81f3d342`](https://github.com/Pummelchen/TinyTitan_Datacenter/commit/81f3d342) adds OpenAI Responses background execution and cancellation. `POST /v1/responses` with `background: true` returns a queued response id; generation completes on a background thread and writes the final response under that id. `GET /v1/responses/{id}` polls queued, in-progress, cancelled, failed and completed states. `POST /v1/responses/{id}/cancel` cancels the in-flight generation and returns the cancelled response; deleting an active background response cancels/removes its job. Two tests were added; the focused suite passed 229 tests and SwiftLint was clean. Background generation shares the normal single generation slot, so it is asynchronous for the client but still serial with foreground requests.
 
-Remaining from the coding-session goal: chained/mid-response OpenAI context_management thresholds, Anthropic threshold compaction, exact prompt-cache breakpoint positions, the Responses file_search tool, and local web-search tooling. The running `ttdd` is still `81cb7dd0`.
+Remaining from the coding-session goal: chained/mid-response OpenAI context_management thresholds, Anthropic threshold compaction, exact prompt-cache breakpoint positions, multi-round file_search loops/filters, and local web-search tooling. The running `ttdd` is still `81cb7dd0`.
 
 ## 2026-12-17 — Qwen Cloud image and embedding routes
 
