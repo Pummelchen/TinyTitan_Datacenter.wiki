@@ -7,15 +7,21 @@ What has closed, what it cost and what it taught — **newest first**. The
 because a claim without its evidence is folklore, and because most of what this
 project has learned came from something going wrong.
 
+## 2026-12-17 — Background Responses and cancel
+
+Commit [`81f3d342`](https://github.com/Pummelchen/TinyTitan_Datacenter/commit/81f3d342) adds OpenAI Responses background execution and cancellation. `POST /v1/responses` with `background: true` returns a queued response id; generation completes on a background thread and writes the final response under that id. `GET /v1/responses/{id}` polls queued, in-progress, cancelled, failed and completed states. `POST /v1/responses/{id}/cancel` cancels the in-flight generation and returns the cancelled response; deleting an active background response cancels/removes its job. Two tests were added; the focused suite passed 229 tests and SwiftLint was clean. Background generation shares the normal single generation slot, so it is asynchronous for the client but still serial with foreground requests.
+
+Remaining from the coding-session goal: Responses/Anthropic compaction and context editing, exact prompt-cache TTL/breakpoints, vector stores/file search, and local web-search tooling. The running `ttdd` is still `81cb7dd0`.
+
 ## 2026-12-17 — Qwen Cloud image and embedding routes
 
 Source commit [`52970e25`](https://github.com/Pummelchen/TinyTitan_Datacenter/commit/52970e25), docs commit [`739272ea`](https://github.com/Pummelchen/TinyTitan_Datacenter/commit/739272ea): TTDD now exposes `/v1/images/generations` and `/v1/embeddings` itself and calls Qwen Cloud directly. The configured image model defaults to `qwen-image-3.0-pro` (`TTDD_QWENCLOUD_IMAGE_MODEL`) and the embedding model to `text-embedding-v4` (`TTDD_QWENCLOUD_EMBEDDING_MODEL`); both fail closed with 503 when no Qwen Cloud key is configured. Qwen image editing is passed through `/images/generations` using the `image` field; multipart `/images/edits` returns 501. Three mocked provider tests were added; the focused suite passed 227 tests and SwiftLint was clean.
 
-This is provider-phase work only: Responses/Anthropic compaction and context editing, exact prompt-cache TTL/breakpoints, vector stores, background/cancel, and local web-search tooling remain open. The running `ttdd` is still `81cb7dd0` and no deployment was changed.
+This is provider-phase work only: Responses/Anthropic compaction and context editing, exact prompt-cache TTL/breakpoints, vector stores, and local web-search tooling remain open. The running `ttdd` is still `81cb7dd0` and no deployment was changed.
 
 ## 2026-12-17 — Batch A and stateful API features implemented
 
-Commit [`739272ea`](https://github.com/Pummelchen/TinyTitan_Datacenter/commit/739272ea) implements the gap-scan Batch A and follow-on client/state features. The running `ttdd` remains the `81cb7dd0` build; source-only, 18 new API tests, 224 focused tests passed on node1, SwiftLint clean.
+Commit [`0bda8858`](https://github.com/Pummelchen/TinyTitan_Datacenter/commit/0bda8858) implements the gap-scan Batch A and follow-on client/state features. The running `ttdd` remains the `81cb7dd0` build; source-only, 18 new API tests, 224 focused tests passed on node1, SwiftLint clean.
 
 - **Plumbing and Batch A:** HTTP header/query parsing; Anthropic `/v1/models` list/retrieve in Anthropic shape; OpenAI `POST /v1/responses/input_tokens` using the Qwen tokenizer when wired; `GET/DELETE /v1/responses/{id}` and `GET /v1/responses/{id}/input_items` over the durable response store.
 - **State:** OpenAI Conversations CRUD/items plus the Responses `conversation` parameter; Anthropic Message threads (`message-threads-2026-08-12`, in-memory 1h store); stored Chat completions plus `GET /v1/chat/completions/{id}/messages`.
