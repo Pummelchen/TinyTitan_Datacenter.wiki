@@ -7,6 +7,12 @@ What has closed, what it cost and what it taught — **newest first**. The
 because a claim without its evidence is folklore, and because most of what this
 project has learned came from something going wrong.
 
+## 2026-12-17 — Prompt cache on by default; exact TTLs and extension live
+
+Commits [`6fb8c742`](https://github.com/Pummelchen/TinyTitan_Datacenter/commit/6fb8c742) and [`762a1652`](https://github.com/Pummelchen/TinyTitan_Datacenter/commit/762a1652) make the local prefix cache the default, store per-breakpoint TTLs separately, refresh TTLs on hits, extend shorter hits to longer snapshots, and round text breakpoint ends to tokenizer-safe prefixes. Deployed binary `ae9ef033…` from `762a1652` on all four nodes. Live checks: a no-field 17-token prompt wrote 16 tokens then read 16 (3.31 s → 0.26 s); a 52-token two-suffix test wrote 51, then restored 40/wrote 11 on the changed suffix, then restored 51/wrote 0; a 5-second TTL missed after 7 seconds. `APIFeaturesTests` 50, expanded focused suite 291 tests passed; SwiftLint clean. `TTDD_PREFIX_CACHE=0` disables the default. See [deployment record](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/audit/2026-12-14/docs/redesign/2026-12-17-token-usage-billing-api-deployment.md).
+
+The same day, monitor v45 raised the card grid one line and added an empty line above Cluster Prefill in all four cards. Built with `tools/build_ttdd_monitor.sh`, SHA-256 `b33f86e9…`. Node1's interactive binary is v45; node2–node4 agents pick it up on their next supervisor restart.
+
 ## 2026-12-17 — Prompt-cache TTL inheritance fixed
 
 Commit [`a9ec2f6b`](https://github.com/Pummelchen/TinyTitan_Datacenter/commit/a9ec2f6b) fixes explicit OpenAI request-level TTLs being replaced by the 30-minute breakpoint default. The fixed build (`ttdd` SHA-256 `3829f549…`) is deployed on all four nodes. Live checks: a 5-second TTL prompt expired after 7 seconds (cache read 0 on request 2), while a 30-minute TTL prompt hit immediately (cache read 131). One limitation remains important operationally: prefix caching is opt-in and `TTDD_PREFIX_CACHE` is not set in the running service. Differing per-breakpoint TTLs still collapse to the maximum, and partial hits do not add a longer snapshot. `APIFeaturesTests` 47, expanded focused suite 287 tests passed; SwiftLint clean. Source HEAD is `8d6c5fe9` (docs). See [deployment record](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/audit/2026-12-14/docs/redesign/2026-12-17-token-usage-billing-api-deployment.md).
