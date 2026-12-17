@@ -7,9 +7,9 @@ What has closed, what it cost and what it taught — **newest first**. The
 because a claim without its evidence is folklore, and because most of what this
 project has learned came from something going wrong.
 
-## 2026-12-17 — Cache-hit prefill rate spike fixed in source
+## 2026-12-17 — Cache-hit prefill rate spike fixed and deployed
 
-The monitor's `Cluster Prefill` rate counted the whole prompt as prefilled when decoding began, even when the prefix cache had restored most of it. A 411-token cache hit could therefore display over 1500 tok/s. Commit `9c2e7364` counts only tokens actually prefilled after the restored prefix and stops the decode snapshot from replacing that count with the full prompt length. The focused suite passed 294 tests. The fix is built (`ttdd` SHA-256 `30655dd9…`) but **not deployed or restarted** during the productive session; the four ranks remain on `44e2876e`. Existing monitor history can retain the old spike for up to five minutes or until `r` is pressed.
+The monitor's `Cluster Prefill` rate counted the whole prompt as prefilled when decoding began, even when the prefix cache had restored most of it. A 411-token cache hit could therefore display over 1500 tok/s. Commit `9c2e7364` counts only tokens actually prefilled after the restored prefix and stops the decode snapshot from replacing that count with the full prompt length. The focused suite passed 294 tests. The fix is deployed as `ttdd` SHA-256 `30655dd9…` after a coordinated four-rank restart. Live verification: a 132-token prompt primed 131 cached tokens and the next request hit 131; rank-0 metrics reported `prefill_tokens=1`, `prefill_elapsed_ms=112.8`, and `prefill_tok_per_sec=8.86` while decoding. Existing monitor history can retain an older spike for up to five minutes or until `r` is pressed.
 
 ## 2026-12-17 — Token window label changed to (1 Month)
 
