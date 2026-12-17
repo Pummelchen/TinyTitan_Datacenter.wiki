@@ -7,6 +7,10 @@ What has closed, what it cost and what it taught — **newest first**. The
 because a claim without its evidence is folklore, and because most of what this
 project has learned came from something going wrong.
 
+## 2026-12-17 — Cache-hit prefill rate spike fixed in source
+
+The monitor's `Cluster Prefill` rate counted the whole prompt as prefilled when decoding began, even when the prefix cache had restored most of it. A 411-token cache hit could therefore display over 1500 tok/s. Commit `9c2e7364` counts only tokens actually prefilled after the restored prefix and stops the decode snapshot from replacing that count with the full prompt length. The focused suite passed 294 tests. The fix is built (`ttdd` SHA-256 `30655dd9…`) but **not deployed or restarted** during the productive session; the four ranks remain on `44e2876e`. Existing monitor history can retain the old spike for up to five minutes or until `r` is pressed.
+
 ## 2026-12-17 — Token window label changed to (1 Month)
 
 Monitor v56 changes the token window label from `(365/12d)` to `(1 Month)`. The rolling window remains exactly `365/12` days; only the displayed label changed. The binary is `e673e6cd…` from commit `789b9c08`. TTDD was not restarted.
