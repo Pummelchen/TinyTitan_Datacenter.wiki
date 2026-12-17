@@ -7,6 +7,10 @@ What has closed, what it cost and what it taught — **newest first**. The
 because a claim without its evidence is folklore, and because most of what this
 project has learned came from something going wrong.
 
+## 2026-12-17 — Monitor `r` now clears rolling token/cost history
+
+Monitor v57's `r` clears the five-minute histories and writes a reset request beside the rolling usage summary. TTDD rank 0 consumes that request on its one-second tick, clears the in-memory ledger, truncates `ttdd-usage.jsonl`, rewrites the summary with zero totals, and removes the request; `/v1/usage` is then empty. The monitor renders zero tokens and cost while the request is pending. The feature is deployed as `ttdd` SHA-256 `0c66c809…` from commit `46768e43` and monitor v57 (`f78c1537…`). The production ledger was not cleared during verification (8 records); pressing `r` in a relaunched monitor will clear it. Unit coverage: `APIFeaturesTests` 53; focused suite 295 tests.
+
 ## 2026-12-17 — Cache-hit prefill rate spike fixed and deployed
 
 The monitor's `Cluster Prefill` rate counted the whole prompt as prefilled when decoding began, even when the prefix cache had restored most of it. A 411-token cache hit could therefore display over 1500 tok/s. Commit `9c2e7364` counts only tokens actually prefilled after the restored prefix and stops the decode snapshot from replacing that count with the full prompt length. The focused suite passed 294 tests. The fix is deployed as `ttdd` SHA-256 `30655dd9…` after a coordinated four-rank restart. Live verification: a 132-token prompt primed 131 cached tokens and the next request hit 131; rank-0 metrics reported `prefill_tokens=1`, `prefill_elapsed_ms=112.8`, and `prefill_tok_per_sec=8.86` while decoding. Existing monitor history can retain an older spike for up to five minutes or until `r` is pressed.
