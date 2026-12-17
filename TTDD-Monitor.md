@@ -6,12 +6,12 @@ node3, node4) with live prefill/decode rates, P-CPU/E-CPU, GPU, ANE, TB4
 bandwidth and SSD read utilization, plus sparkline histories (default five
 minutes). Gauges use 20 un-bracketed cells with a fixed right-aligned integer
 percentage; no state, age, or power readouts are shown. The current version is
-**v38**.
+**v45**.
 
-## v38 visual refresh
+## Current layout (v45)
 
 The current layout is a 2×2 grid of rounded dark cards on a `#090F17`
-background (`#101624` cards). The top line is `TTDD / CLUSTER MONITOR v38`
+background (`#101624` cards). The top line is `TTDD / CLUSTER MONITOR v45`
 with `● LIVE`, `4/4 ONLINE` and `POLL 1.0s`; the subheader carries `NODE`,
 `TRANSPORT`, `HISTORY`, `TB4 MAX` and `SSD MAX`; card headers show a green
 latency in milliseconds (`node1 • SSH` measures the SSH control path with the
@@ -24,7 +24,7 @@ the footer carries
 gauge cells are dotted. Card header/closing rules are bright `#9BADC1`, and
 bright group-separator rules appear after ANE, E-CPU, TB4Net and DECODE in the
 color theme; the monochrome theme omits those rules. At
-134×38 each card is 14 rows with ten content rows. See the repository monitor
+134×38 each card is 15 rows with eleven content rows, with an empty line before Cluster Prefill and no trailing blank below the footer; the card grid starts directly below the subheader rule. See the repository monitor
 design document for the exact palette and source details.
 
 `t` toggles the classic two-color black/neon-green theme: all text, rules,
@@ -94,7 +94,7 @@ Keys: `q`/Escape quits; `r` clears history. Useful options include
 `--interval-ms`, `--history-seconds`, `--once`, `--no-color`,
 `--tb4-gbps` (default 80 for the aggregate two-link ring), and
 `--ssd-max-gb-s` (default 1.5 for the 256 GB single-NAND M2 Mac mini SSD).
-`--version` reports `v38`.
+`--version` reports `v45`.
 
 Install the agent LaunchDaemons from the per-node
 `node/nodeN/Library/LaunchDaemons/com.pummelchen.tinytitan-monitor-agent.plist`
