@@ -7,6 +7,10 @@ What has closed, what it cost and what it taught — **newest first**. The
 because a claim without its evidence is folklore, and because most of what this
 project has learned came from something going wrong.
 
+## 2026-12-17 — Monitor usage lines moved down one row
+
+Monitor v55 inserts a blank row between the four node cards and the rolling token/cost lines, moving those two lines down one line while keeping the footer anchored. The card grid still starts immediately below the title rule. The binary is `c1ad7d84…` from commit `9d465673`. TTDD was not restarted; the four ranks remain on `44e2876e…`.
+
 ## 2026-12-17 — Monitor panels move up one line
 
 Monitor v54 removes the remaining blank line between the title rule and the four node cards. Both panel rows and the rolling usage lines move up one line; the footer stays anchored at the bottom with an extra blank row above its rule. The binary is `5da8f294…` from commit `b14e405a`. TTDD was not restarted; the running `ttdd` remains `44e2876e…` on all four ranks.
