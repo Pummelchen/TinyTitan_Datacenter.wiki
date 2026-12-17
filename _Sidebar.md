@@ -21,6 +21,7 @@
 - [Node1 LLM tooling](Node1-LLM-Tooling)
 - [TTDD monitor](TTDD-Monitor)
 - [URL API tool-call audit](URL-API-Tool-Call-Audit)
+- [POST endpoint/command inventory](URL-API-POST-Command-Inventory)
 - [TTDD TB4 file copy](TTDD-TB4-Copy)
 - [Node boot and TB4Net scripts](TTDD-Node-Boot)
 

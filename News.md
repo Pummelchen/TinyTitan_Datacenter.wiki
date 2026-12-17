@@ -7,6 +7,10 @@ What has closed, what it cost and what it taught — **newest first**. The
 because a claim without its evidence is folklore, and because most of what this
 project has learned came from something going wrong.
 
+## 2026-12-17 — POST/command inventory and error feedback hardened (source)
+
+Enumerated 21 POST endpoint templates, the GET/DELETE route families, local/OpenAI tool types, Qwen Cloud hosted commands, Anthropic server tools, and tool-choice controls. Errors now carry `<HTTP status> - <explanation>` in `code` plus the detailed `message`; old identifiers are retained in `legacy_code`. Known paths with the wrong method return 405 with feedback, while unknown URLs return 404; unsupported tools, unavailable providers, malformed HTTP requests, and stream errors use the same contract. Added an offline `URLAPIErrorBruteForceTests` matrix (fake router generator, no TTDD process): 7 tests passed; focused suite 310 tests. Source commit `bb9a4b04`; not deployed yet—live ranks remain `006718e8`.
+
 ## 2026-12-17 — URL API tool-call audit
 
 Audited the URL surface that can carry local model tool calls: Chat Completions, Responses, Messages, plus the remaining `/v1` route families. Added six route-level tests (`URLAPIToolCallRecoveryTests`) for the malformed Qwen function-tag shape in streaming and non-streaming modes; all three APIs define the tool with `shell`, return the recovered call, and emit no raw XML. Focused suite passed 303 tests. The new [audit](URL-API-Tool-Call-Audit) records the residual risk for arbitrary unrecoverable malformed blocks and the exact-path/404-versus-405 observations.
