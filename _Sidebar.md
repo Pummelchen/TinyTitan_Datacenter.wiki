@@ -22,6 +22,7 @@
 - [TTDD monitor](TTDD-Monitor)
 - [URL API tool-call audit](URL-API-Tool-Call-Audit)
 - [Mistral 5 Nano converter](Mistral-5-Nano-Converter)
+- [Mistral 5 Nano runtime design](Mistral5Nano-Runtime-Design)
 - [POST endpoint/command inventory](URL-API-POST-Command-Inventory)
 - [Claude for Mac -> TTDD gateway](Claude-Desktop-TTDD-Gateway)
 - [TTDD TB4 file copy](TTDD-TB4-Copy)
