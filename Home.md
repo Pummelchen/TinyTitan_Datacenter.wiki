@@ -3,11 +3,11 @@
 # TinyTitan Datacenter Wiki
 
 > [!IMPORTANT]
-> **Current state (2026-12-20)** — source HEAD on `audit/2026-12-14` is [`63debe51`](https://github.com/Pummelchen/TinyTitan_Datacenter/commit/63debe51). The online service is the four-rank **Mistral 5 Nano** server on node1 at `http://100.121.201.101:8089/v1` (`mistral-run/ttdd`, SHA-256 `f25c9395777d3349c5bdbcf5ad679e221c24e12e68f7254d3349ce7ebd195a9a`); the Qwen `ttdd serve` supervisor and port 8080 are paused. `ttdd-monitor` is **v63** (SHA-256 `ba82781c1782f3facbff7684a8e1db6e2aa12d8df6106f6935130b6c1f617121`).
+> **Current state (2026-12-20)** — source HEAD on `audit/2026-12-14` is [`f89bf91e`](https://github.com/Pummelchen/TinyTitan_Datacenter/commit/f89bf91e). The online service is the four-rank **Mistral 5 Nano** server on node1 at `http://100.121.201.101:8089/v1` (`mistral-run/ttdd`, SHA-256 `f25c9395777d3349c5bdbcf5ad679e221c24e12e68f7254d3349ce7ebd195a9a`); the Qwen `ttdd serve` supervisor and port 8080 are paused. `ttdd-monitor` is **v64** (SHA-256 `d7cdfca3181eac995578024a27481017b73e8b256769683f28c7492006629402`).
 >
 > - Mistral default is the previous **single-stream peak** path; `--mistral-serving parallel-eight` opts into the new 8-request batch scheduler. Both are labeled at startup.
 > - Mistral sampling is fixed internally to **temperature 1.0, top_p 1.0, min_p 0.005**; client overrides are ignored and logged.
-> - Mistral chat, token-exact responses, incremental SSE, live prefill/decode monitor metrics, auto-detected served-model display, usage ledger, monitor per-model costs, and the monitor `r` reset path are verified. See the [serving integration audit](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/audit/2026-12-14/docs/redesign/2026-12-19-mistral5nano-serve-integration.md).
+> - Mistral chat, token-exact responses, incremental SSE, live prefill/decode monitor metrics, auto-detected served-model display, active-only served-model cost row, usage ledger, monitor per-model costs, and the monitor `r` reset path are verified. See the [serving integration audit](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/audit/2026-12-14/docs/redesign/2026-12-19-mistral5nano-serve-integration.md).
 > - The default serve host is node1 Tailscale `100.121.201.101`. Mistral CPU weights are mmap-backed; measured warm footprint is ~3.5-4.7 GB/node with swap still used on 8 GB nodes (zero-swap not achieved).
 > - Qwen production serving remains paused; no claim is made that `http://100.121.201.101:8080/v1` is online.
 >
