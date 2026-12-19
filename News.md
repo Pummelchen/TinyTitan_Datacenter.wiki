@@ -16,6 +16,15 @@ project has learned came from something going wrong.
 
 Physical four-rank validation: single and concurrent token traces match `[34,1073,2731,14852,1376,3236,1058,1418]`; independent decode maxDiff 0/hiddenDiff 0. Eight concurrent canonical requests (8 tokens each): prefill 19.12 s, decode 8.23 s, total 27.35 s; decode ~7.8 tok/s aggregate and prefill-bound. Mapped CPU weights give ~1.11 GB fresh / ~4.74 GB sustained footprint per node; node1 swap still ~1.1 GB on 8 GB nodes, so zero-swap production is not achieved. Default serve host is node1 Tailscale `100.121.201.101`. Sampling is fixed to temperature 1.0, top_p 1.0, min_p 0.005. See the [serving integration audit](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/audit/2026-12-14/docs/redesign/2026-12-19-mistral5nano-serve-integration.md).
 
+## 2026-12-20 — Mistral live prefill/decode monitor metrics
+
+Mistral serving now creates `TTDDLiveMetrics` on every rank. A 26-token prompt
+was observed progressing from `prefill 0/26` through `decode` in the rank-0
+metrics file, and a long UI prompt reported `prefill 55/11191`. Tokens/cost
+still update only when a request finishes and writes the usage ledger, so they
+remain zero during a long in-flight prefill. Low SSD can be normal with mapped,
+cached CPU weights. See the [serving integration audit](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/audit/2026-12-14/docs/redesign/2026-12-19-mistral5nano-serve-integration.md).
+
 ## 2026-12-20 — Monitor v62 and Mistral cost/reset
 
 `ttdd-monitor` is v62 with separate `COST QWEN 3.8 (USD)` and `COST MISTRAL NANO (USD)` lines. Mistral rates per 1M tokens are input $0.105, output $0.300, cache read $0.0125, cache write $0.105. Mistral serving now attaches the shared usage ledger, so its cost has a data source. The monitor `r` key was verified end to end: it writes `ttdd-usage-reset.request`; the server clears the rolling ledger and summary; the monitor lists both models at zero. The production ledger was restored after the test.
