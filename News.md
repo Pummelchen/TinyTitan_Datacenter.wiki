@@ -20,6 +20,10 @@ Physical four-rank validation: single and concurrent token traces match `[34,107
 
 The title now uses a dot spacer after the build number: `TTDD / CLUSTER MONITOR v65 · SERVING Mistral 5 Nano`. One blank row was added above the node1 card row so the node block starts one line lower. Active-only cost row behavior is unchanged.
 
+## 2026-12-20 — Four-rank cluster watchdog installed
+
+`ttdd-watchdog.sh` now runs as the node1 LaunchDaemon `com.pummelchen.tinytitan-watchdog`. Every 15 seconds it checks all four rank processes, rank-0 `/v1/models` health, live metrics freshness, and active prefill/decode progress. A missing/crashed rank, worker timeout, repeated health failure, or stalled generation restarts all four ranks. It auto-detects Mistral (port 8089) or Qwen (port 8080) from the running command line and uses loopback SSH to avoid the macOS Downloads TCC block. Dry-run correctly detected a forced health failure while the live prompt continued. See [TTDD watchdog](TTDD-Watchdog).
+
 ## 2026-12-20 — Mistral idle workers no longer time out
 
 The Mistral control all-gather runs while the HTTP server is idle. At the original 300-second ring timeout, ranks 1–3 exited with `serve failed: timeout`; rank 0 still answered `/v1/models`, but chat requests blocked forever. The Mistral serve ring wait is now 4,000,000 seconds and all four ranks were restarted. Verified with an exact 26-token prompt (usage sequence 207) and the long UI prompt showing `prefill 46/11191`.
