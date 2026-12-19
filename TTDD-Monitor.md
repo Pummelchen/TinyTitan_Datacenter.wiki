@@ -8,12 +8,13 @@ instance runs on node1 and displays four labelled node panels.
 The monitor has two switchable views:
 
 - **NOW**: a 2×2 grid of rounded, translucent-looking dark cards. Each card
-  has a `nodeN • SSH` or `nodeN • TB4` header and a green latency status
+  has a `nodeN • SSH • Swap used/total` or `nodeN • TB4 • Swap used/total`
+  header and a green latency status
   (`● 0.8 ms`), followed by GPU, ANE, P-CPU, E-CPU, RAM, SSD, TB4Net, Cluster Prefill,
-  Cluster Decode and Swap rows. At the target 134×38 terminal each card is 15 rows high with eleven
-  content rows, with an empty line before Cluster Prefill, with bright group-separator rules after ANE, E-CPU, TB4Net
-  and Cluster Decode (omitted in the monochrome theme); additional terminal height is distributed as group gaps after
-  ANE, after E-CPU, after TB4Net and before Swap. P-CPU and E-CPU are
+  and Cluster Decode rows. At the target 134×36 terminal both panel rows are
+  14 rows high with ten content rows each, with exactly one empty line before Cluster Prefill, with bright group-separator rules after ANE, E-CPU, TB4Net
+  and Cluster Decode (omitted in the monochrome theme); taller terminals keep the
+  same 14-row card cap and place the surplus as padding above the footer. P-CPU and E-CPU are
   adjacent. No TTDD state/age row is rendered. Cluster Prefill and Cluster Decode
   use 20-cell bars with a temporary 20 tok/s maximum and the real numeric tok/s
   rate at the right (or `0` when idle). Each gauge has 20
@@ -67,7 +68,7 @@ another. With the monochrome theme active, neon frames contain only foreground
 `#39FF14`; no `SGR 2`, `SGR 4`, or `SGR 58` remains.
 
 The lower pair of panels shows node3 and node4. The app does not use SSH, HTTP,
-or Wi-Fi for telemetry. The top line shows `TTDD / CLUSTER MONITOR v58`, with
+or Wi-Fi for telemetry. The top line shows `TTDD / CLUSTER MONITOR v62`, with
 the live dot, `N/4 ONLINE` and poll interval at the right. The former
 `NODE`/`TRANSPORT`/`HISTORY`/`TB4 MAX`/`SSD MAX` subheader and its rule were
 removed in v46. The remaining blank line between the title rule and the cards
@@ -76,7 +77,7 @@ and their two panel rows move up one more line. v55 inserts a blank row between
 the four cards and the rolling usage lines, moving those two lines down one
 line while the footer remains anchored. The footer shows
 `[n] Now  [h] 5m History  [r] Reset  [q] Quit  [t] Theme` and
-`TB4 polling • Wi-Fi disabled`. `--version` prints `TTDD Monitor v58`. The
+`TB4 polling • Wi-Fi disabled`. `--version` prints `TTDD Monitor v62`. The
 per-node agent supervisors use a loopback SSH launch (not telemetry); that
 workaround is described below.
 
@@ -241,7 +242,7 @@ row reads the local file directly; remote rows receive the agent's local
 snapshot, so both paths use the same freshness/state/process checks.
 
 The node-side agent auto-start and TCC workaround are documented in
-[Node boot and TB4Net bootstrap scripts](2026-12-15-node-boot-scripts.md) and
+[Node boot and TB4Net bootstrap scripts](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/audit/2026-12-14/docs/redesign/2026-12-15-node-boot-scripts.md) and
 `node/README.md`.
 
 ## ANE indicator verification (2026-12-15)
@@ -273,7 +274,7 @@ tools/build_ttdd_monitor.sh
 
 That script increments `MonitorVersion.current` before compiling and verifies
 `ttdd-monitor --version`. A bare `swift build --product ttdd-monitor` is not the
-supported path: it would silently ship a stale `vNN`. This build is `v58`:
+supported path: it would silently ship a stale `vNN`. This build is `v62`:
 `v19` was the last pre-refresh build, and the 39 monitor revisions since then
 advance it one per build.
 
@@ -310,7 +311,7 @@ Useful options:
 | `--once` | off | print one colored frame without the alternate screen |
 | `--view now\|history` | `now` | start in NOW or HISTORY view |
 | `--history-metric M` | `pcpu` | HISTORY metric: `pcpu`, `ecpu`, `gpu`, `tb4`, `ssd`, `ane`, `ram` |
-| `--version` | — | print `TTDD Monitor v58` and exit |
+| `--version` | — | print `TTDD Monitor v62` and exit |
 | `--no-color` | off | strip all ANSI color/background styling |
 | `--agent --rank N` | — | headless TB4 telemetry responder |
 

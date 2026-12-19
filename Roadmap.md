@@ -18,6 +18,7 @@ Read [current status](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/ma
 | M5-2 — Predictive prefetch | Implemented, measured, and rejected: 17,484 predictions produced 0 scheduled reads and both pairs were slower. Two new opt-in switches (`TTDD_MISS_WAVE`, `TTDD_MISS_EARLY_PF`) exist on `main` and are **unmeasured** | **100% — rejected; new switches unmeasured** |
 | M5-3 — MTP & final qualification | **MTP dropped.** Current qualified single-stream TP4 decode is **11.31–11.37 tok/s** at the 3,392 budget (4,070 dual-stride slots/node). The deployed `ec369820…` binary built from `34c5f8e7` has **not** been re-measured (a 32K attempt returned `contextOverflow`). Gaps: GPU/host dispatch, expert I/O, ring tail | **75% — 20 tok/s unachieved, not ring-bound** |
 | M5-4 — Hybrid prefill integration | Four-rank pipeline loads 15/15 artifacts; device placement is unrestricted; composed GDN/QSA/shared/routed integration and 32K gates remain | **85% — implementation and 32K gates remain** |
+| Mistral 5 Nano serving (2026-12-19/20) | `ttdd serve --engine mistral`; default single-stream peak path, opt-in 8-parallel scheduler; token-exact physical validation, usage ledger and monitor cost/reset | **Serving path online; prefill/zero-swap production gaps open** |
 | M6-3 — Vision input | 75/75 JPEG/PDF/MP4 on the Metal tower, GPU/CPU parity 1.08e-05, four-rank serving turns | **Qualified — media on the pipeline path and reference-logit parity remain follow-ups** |
 | M6 — Post-release | LAN control plane, eight-node study | **0% — planned** |
 

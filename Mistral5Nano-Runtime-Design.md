@@ -1,8 +1,9 @@
 # Mistral 5 Nano TTDD runtime design (2026-12-18)
 
-Status: **design only**. The converter and split packages exist; this document
-describes how the runtime should execute them. It does not claim that Mistral
-serving or any of its kernels are implemented.
+Status: **design plus implemented serving path (2026-12-20)**. The converter
+and split packages exist; the runtime is implemented and exposed through
+`ttdd serve --engine mistral`. The original design remains the reference; the
+current serving status is in the [serving integration audit](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/audit/2026-12-14/docs/redesign/2026-12-19-mistral5nano-serve-integration.md).
 
 ## Fixed constraints
 

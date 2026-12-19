@@ -36,6 +36,20 @@ TTDD Plan V3 targets a single flagship model family for its first release: **Qwe
 
 ---
 
+## Additional serving target: Mistral 5 Nano (2026-12-19/20)
+
+Mistral 5 Nano is now a second serving target, alongside Qwen 3.8 Flash Next, on the same four-node TP4 ring.
+
+- 95.2B total / 6.7B active; 40 blocks: 32 GDP (rank-3 Householder) and 8 sparseMQA; 28 MoE blocks with 512 experts/top-10 in native MXFP4 records, 4 dense clamped-FFN blocks and 8 no-FFN blocks; 4-stream wide residual; hidden 3072; context 1,048,576.
+- Precision: BF16 trunk/KV, FP32 accumulation, native MXFP4 routed experts, no KV quantization; FP16 ring wire.
+- Serving: `ttdd serve --engine mistral`; **default is the previous single-stream peak** path. Opt-in `--mistral-serving parallel-eight` batches up to 8 concurrent requests through rank-0 scheduling, batch64 prompt prefill and batched independent-token decode. Both are labeled at startup.
+- Verified: single and concurrent token traces match `[34,1073,2731,14852,1376,3236,1058,1418]`; independent decode maxDiff 0/hiddenDiff 0.
+- Eight concurrent requests (8 tokens each): prefill 19.12 s, decode 8.23 s, total 27.35 s; decode ~7.8 tok/s aggregate, prefill dominates. Mapped CPU weights give ~1.11 GB fresh / ~4.74 GB sustained footprint per node; 8 GB nodes still use ~1.1 GB swap on node1, so zero-swap production is not achieved.
+- Fixed serving sampling: temperature 1.0, top_p 1.0, min_p 0.005; client overrides ignored and logged.
+- Monitor rates per 1M tokens: input $0.105, output $0.300, cache read $0.0125, cache write $0.105. Mistral requests write the shared usage ledger; `r` resets both models' rolling usage together.
+
+See the [serving integration audit](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/audit/2026-12-14/docs/redesign/2026-12-19-mistral5nano-serve-integration.md).
+
 ## Out of Scope for First Release
 
-Multi-model generalization, audio towers, training, continuous batching, and 262K context are deferred until Qwen 3.8 Flash Next passes all V3 32K correctness, zero-swap memory, and ≥ 20.0 tok/s performance gates. **Vision input is no longer deferred:** images, PDF, and video are implemented and qualified 75/75 on the Metal vision tower.
+Mistral 5 Nano is now an additional serving target with its own integration; general multi-model expansion, audio towers, training, and 262K context remain deferred until Qwen 3.8 Flash Next passes all V3 32K correctness, zero-swap memory, and ≥ 20.0 tok/s performance gates. **Vision input is no longer deferred:** images, PDF, and video are implemented and qualified 75/75 on the Metal vision tower.

@@ -7,6 +7,19 @@ What has closed, what it cost and what it taught — **newest first**. The
 because a claim without its evidence is folklore, and because most of what this
 project has learned came from something going wrong.
 
+## 2026-12-20 — Mistral 5 Nano serving path is online
+
+`ttdd serve` now supports Mistral 5 Nano with two explicitly labeled modes:
+
+- **Default / single-stream peak:** `ttdd serve --engine mistral`; startup label `single-stream peak (default; previous path)`.
+- **Opt-in / 8-parallel:** `ttdd serve --engine mistral --mistral-serving parallel-eight`; startup label `eight-parallel sessions (new batch scheduler)`.
+
+Physical four-rank validation: single and concurrent token traces match `[34,1073,2731,14852,1376,3236,1058,1418]`; independent decode maxDiff 0/hiddenDiff 0. Eight concurrent canonical requests (8 tokens each): prefill 19.12 s, decode 8.23 s, total 27.35 s; decode ~7.8 tok/s aggregate and prefill-bound. Mapped CPU weights give ~1.11 GB fresh / ~4.74 GB sustained footprint per node; node1 swap still ~1.1 GB on 8 GB nodes, so zero-swap production is not achieved. Default serve host is node1 Tailscale `100.121.201.101`. Sampling is fixed to temperature 1.0, top_p 1.0, min_p 0.005. See the [serving integration audit](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/audit/2026-12-14/docs/redesign/2026-12-19-mistral5nano-serve-integration.md).
+
+## 2026-12-20 — Monitor v62 and Mistral cost/reset
+
+`ttdd-monitor` is v62 with separate `COST QWEN 3.8 (USD)` and `COST MISTRAL NANO (USD)` lines. Mistral rates per 1M tokens are input $0.105, output $0.300, cache read $0.0125, cache write $0.105. Mistral serving now attaches the shared usage ledger, so its cost has a data source. The monitor `r` key was verified end to end: it writes `ttdd-usage-reset.request`; the server clears the rolling ledger and summary; the monitor lists both models at zero. The production ledger was restored after the test.
+
 ## 2026-12-17 — Claude for Mac wired to TTDD (MacBook)
 
 Claude Desktop 19.28495.1 is now in its separate `Claude-3p` third-party profile, showing one model labelled **Qwen3.8 Flash Next (TTDD)**. Claude Desktop refuses non-Anthropic model IDs, so a loopback bridge rewrites the Claude-facing `claude-sonnet-4-6` route to `qwen3.8-flash-next` and streams SSE; an SSH local forward brings node1's TTDD to loopback. Both run at login as LaunchAgents. Token counting, streaming pass-through, and the app's `provider_answered_a_test` health state were verified; an actual chat turn was not exercised because TTDD was busy with a 70k-token prefill. The standard Claude.ai profile, chats, and Gitea MCP remain separate. See [Claude for Mac -> TTDD gateway](Claude-Desktop-TTDD-Gateway).
