@@ -16,6 +16,10 @@ project has learned came from something going wrong.
 
 Physical four-rank validation: single and concurrent token traces match `[34,1073,2731,14852,1376,3236,1058,1418]`; independent decode maxDiff 0/hiddenDiff 0. Eight concurrent canonical requests (8 tokens each): prefill 19.12 s, decode 8.23 s, total 27.35 s; decode ~7.8 tok/s aggregate and prefill-bound. Mapped CPU weights give ~1.11 GB fresh / ~4.74 GB sustained footprint per node; node1 swap still ~1.1 GB on 8 GB nodes, so zero-swap production is not achieved. Default serve host is node1 Tailscale `100.121.201.101`. Sampling is fixed to temperature 1.0, top_p 1.0, min_p 0.005. See the [serving integration audit](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/audit/2026-12-14/docs/redesign/2026-12-19-mistral5nano-serve-integration.md).
 
+## 2026-12-20 — Monitor v65 spacing polish
+
+The title now uses a dot spacer after the build number: `TTDD / CLUSTER MONITOR v65 · SERVING Mistral 5 Nano`. One blank row was added above the node1 card row so the node block starts one line lower. Active-only cost row behavior is unchanged.
+
 ## 2026-12-20 — Monitor v64 hides the inactive model cost row
 
 The monitor now renders only the active model's cost line. With Mistral served, the title is `SERVING Mistral 5 Nano` and only `COST MISTRAL NANO (USD)  [served]` is shown; when Qwen becomes the served model, the line is replaced by `COST QWEN 3.8 (USD)  [served]`. The inactive model's usage still accumulates in the shared ledger, so its totals return when it becomes active. Both rows appear only as a fallback when the live metrics file has no model ID.

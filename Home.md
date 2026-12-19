@@ -3,7 +3,7 @@
 # TinyTitan Datacenter Wiki
 
 > [!IMPORTANT]
-> **Current state (2026-12-20)** — source HEAD on `audit/2026-12-14` is [`f89bf91e`](https://github.com/Pummelchen/TinyTitan_Datacenter/commit/f89bf91e). The online service is the four-rank **Mistral 5 Nano** server on node1 at `http://100.121.201.101:8089/v1` (`mistral-run/ttdd`, SHA-256 `f25c9395777d3349c5bdbcf5ad679e221c24e12e68f7254d3349ce7ebd195a9a`); the Qwen `ttdd serve` supervisor and port 8080 are paused. `ttdd-monitor` is **v64** (SHA-256 `d7cdfca3181eac995578024a27481017b73e8b256769683f28c7492006629402`).
+> **Current state (2026-12-20)** — source HEAD on `audit/2026-12-14` is [`ed1ec874`](https://github.com/Pummelchen/TinyTitan_Datacenter/commit/ed1ec874). The online service is the four-rank **Mistral 5 Nano** server on node1 at `http://100.121.201.101:8089/v1` (`mistral-run/ttdd`, SHA-256 `f25c9395777d3349c5bdbcf5ad679e221c24e12e68f7254d3349ce7ebd195a9a`); the Qwen `ttdd serve` supervisor and port 8080 are paused. `ttdd-monitor` is **v65** (SHA-256 `5aae615a7d1ebe6bf015ba8c664f85b53128fce4285d8ba804ed8ec77a802341`).
 >
 > - Mistral default is the previous **single-stream peak** path; `--mistral-serving parallel-eight` opts into the new 8-request batch scheduler. Both are labeled at startup.
 > - Mistral sampling is fixed internally to **temperature 1.0, top_p 1.0, min_p 0.005**; client overrides are ignored and logged.
