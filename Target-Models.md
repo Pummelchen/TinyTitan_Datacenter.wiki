@@ -42,13 +42,12 @@ Mistral 5 Nano is now a second serving target, alongside Qwen 3.8 Flash Next, on
 
 - 95.2B total / 6.7B active; 40 blocks: 32 GDP (rank-3 Householder) and 8 sparseMQA; 28 MoE blocks with 512 experts/top-10 in native MXFP4 records, 4 dense clamped-FFN blocks and 8 no-FFN blocks; 4-stream wide residual; hidden 3072; context 1,048,576.
 - Precision: BF16 trunk/KV, FP32 accumulation, native MXFP4 routed experts, no KV quantization; FP16 ring wire.
-- Serving: `ttdd serve --engine mistral`; **default is the previous single-stream peak** path. Opt-in `--mistral-serving parallel-eight` batches up to 8 concurrent requests through rank-0 scheduling, batch64 prompt prefill and batched independent-token decode. Both are labeled at startup.
-- Verified: single and concurrent token traces match `[34,1073,2731,14852,1376,3236,1058,1418]`; independent decode maxDiff 0/hiddenDiff 0.
-- Eight concurrent requests (8 tokens each): prefill 19.12 s, decode 8.23 s, total 27.35 s; decode ~7.8 tok/s aggregate, prefill dominates. Mapped CPU weights give ~1.11 GB fresh / ~4.74 GB sustained footprint per node; 8 GB nodes still use ~1.1 GB swap on node1, so zero-swap production is not achieved.
-- Fixed serving sampling: temperature 1.0, top_p 1.0, min_p 0.005; client overrides ignored and logged.
-- Monitor rates per 1M tokens: input $0.105, output $0.300, cache read $0.0125, cache write $0.105. Mistral requests write the shared usage ledger; `r` resets both models' rolling usage together.
+- Serving: `ttdd serve --engine mistral`; **default is the unified Qwen-residency zero-swap engine (`NanoDistributedBackend`)** (`NanoTrunkSlab` `2,292.5 MiB` `F_NOCACHE` + `SynchronizedGlobalExpertCache` `expertSlab` + `F_NOCACHE` `NVMeSliceReader` + `NanoSparseKVStore` + cross-layer `specRouter` lookahead + 2-wave MXFP4 + 4-token-tiled `B=256` prefill + default-on prefix cache). Opt-in `--mistral-serving parallel-eight` batches up to 8 concurrent requests.
+- Verified zero-swap & parity (`8817949b`, `ttdd` `dce6f567…`): **40-block `maxTok0Diff == 0.0`**, **`maxChunkVsSingle == 0.0`**, **`0` bytes** post-init `MTLBuffer` allocation; exact **11,497-token** owner fixture runs at **`24.17 tok/s` (`475.76 s`)** prefill (**4.17×** faster than legacy zero-swap) and **`5.00 tok/s`** decode (`4.87–5.97 tok/s` short-context) with **`0` `vm_stat` `Swapouts` and `0.00 MB` new swap across all four 8 GB nodes** (`node1`–`node4`), including live HTTP serving (`8089`).
+- Fixed serving sampling: temperature 1.0, top_p 1.0, min_p 0.005 (executed via a bit-exact `2 KiB` distributed `min_p` ring gather); client overrides ignored and logged.
+- Monitor (`v67`, `a46a5940…`): single **`Cost USD`** row switches internally between Qwen 3.8 and Mistral 5 Nano pricing ($0.105 input, $0.300 output, $0.0125 cache read, $0.105 cache write per 1M tokens) based on the active served LLM, with full Nano prefix-cache `Cache Read` / `Cache Write` / `Cache Hit %` reporting; `r` resets rolling usage.
 
-See the [serving integration audit](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/audit/2026-12-14/docs/redesign/2026-12-19-mistral5nano-serve-integration.md).
+See the [unified Nano engine & Monitor v67 report](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/audit/2026-12-14/docs/redesign/2026-12-20-nano-qwen-engine-unification.md).
 
 ## Out of Scope for First Release
 

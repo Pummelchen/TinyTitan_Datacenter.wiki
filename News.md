@@ -7,6 +7,14 @@ What has closed, what it cost and what it taught — **newest first**. The
 because a claim without its evidence is folklore, and because most of what this
 project has learned came from something going wrong.
 
+## 2026-12-20 — Mistral 5 Nano unified on Qwen's zero-swap engine spine & Monitor v67 ("Cost USD")
+
+Replaced Mistral 5 Nano's standalone swapping runtime with one persistent unified backend (`NanoDistributedBackend`, commit `8817949b`, deployed as `ttdd` `dce6f567…` on `node1`–`node4`) mounted directly onto Qwen 3.8 Flash Next's zero-swap `Runtime` stack (`SynchronizedGlobalExpertCache` `expertSlab` + `POSIXExpertVictimCache` + 6-worker `F_NOCACHE` `NVMeSliceReader` + `PrefetchStagingPool`), paired with `NanoTrunkSlab` (`2,292.5 MiB` `F_NOCACHE`), `NanoEmbeddingStreamer` (`6 MiB`), `NanoSparseKVStore` (`F_NOCACHE` SSD DCP KV + `4,096`-row GPU hot ring), cross-layer `specRouter` lookahead (**91.3% expert hit rate**, cutting NVMe demand misses by **60.8%**), readiness-driven 2-wave MXFP4 execution, 4-token-tiled `B=256` chunked prefill, `2 KiB` bit-exact distributed `min_p` sampling, and default-on prefix caching:
+
+- **Zero-swap & exact parity verified across all 4 nodes:** 5/5 `NanoDistributedBackendTests` pass (`maxTok0Diff == 0.0` across all 40 real blocks, `maxChunkVsSingle == 0.0`, `maxPrefixDiff == 0.0`, `0` post-init `MTLBuffer` allocations).
+- **Exact 11,497-token owner fixture (`mistral-owner-prompt-11497.json`):** **`475.76 s` (`24.17 tok/s`)** prefill (**4.17×** faster than legacy zero-swap, **2.03×** faster than legacy swapping) and **`5.00 tok/s`** post-11.5K decode (`4.87–5.97 tok/s` on the 26-token canonical prompt) with **`0` `vm_stat` `Swapouts` and `0.00 MB` new swap on all four nodes** (`node1`–`node4`).
+- **`ttdd-monitor v67` (`a46a5940…`):** fixed stale dead-PID `SERVING` display, wired Nano prefix-cache `Cache Read` / `Cache Write` / `Cache Hit %` into `OpenAIGenerationResult` and the rolling usage ledger, scoped `TOKENS (1 Month)` to the active served model, and replaced the per-model cost label with a single **`Cost USD`** row that automatically switches pricing internally based on which LLM TTDD is serving. Live HTTP serving (`http://100.121.201.101:8089/v1`) verified with **0 Swapouts** across cold + prefix-cache requests. See [unified Nano engine & Monitor v67](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/audit/2026-12-14/docs/redesign/2026-12-20-nano-qwen-engine-unification.md).
+
 ## 2026-12-20 — Mistral 5 Nano serving path is online
 
 `ttdd serve` now supports Mistral 5 Nano with two explicitly labeled modes:

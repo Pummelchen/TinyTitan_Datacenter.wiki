@@ -1,9 +1,6 @@
 # Mistral 5 Nano TTDD runtime design (2026-12-18)
 
-Status: **design plus implemented serving path (2026-12-20)**. The converter
-and split packages exist; the runtime is implemented and exposed through
-`ttdd serve --engine mistral`. The original design remains the reference; the
-current serving status is in the [serving integration audit](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/audit/2026-12-14/docs/redesign/2026-12-19-mistral5nano-serve-integration.md).
+Status: **unified Qwen-residency zero-swap serving engine deployed (2026-12-20, commit `8817949b`)**. The default `ttdd serve --engine mistral` and `ttdd run-mistral` path now runs on `NanoDistributedBackend` (Qwen's `SynchronizedGlobalExpertCache` `expertSlab` + `POSIXExpertVictimCache` + `F_NOCACHE` `NVMeSliceReader` + `NanoTrunkSlab` + `NanoSparseKVStore` + cross-layer `specRouter` lookahead + 2-wave MXFP4 + 4-token-tiled `B=256` prefill + prefix cache), achieving **0 Swapouts / 0.00 MB new swap across all 4 nodes**, **40-block `maxDiff == 0.0`**, **24.17 tok/s** on the 11,497-token owner fixture, and **4.87–5.97 tok/s** single-stream TP4 decode. See the [unified Nano engine & Monitor v67 report](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/audit/2026-12-14/docs/redesign/2026-12-20-nano-qwen-engine-unification.md) and historical [serving integration audit](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/audit/2026-12-14/docs/redesign/2026-12-19-mistral5nano-serve-integration.md).
 
 ## Fixed constraints
 
