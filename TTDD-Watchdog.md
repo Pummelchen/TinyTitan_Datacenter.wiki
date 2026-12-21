@@ -53,10 +53,12 @@ detection was exercised in dry-run mode.
 All four nodes (`node1`–`node4`) carry a permanent, known-good native Apple M2
 production release binary named **`ttdd-test`** (`-O`, `-target-cpu apple-m2`,
 `TB4NetC` `-O2`, macOS 27.3 / Swift 6.4.4) promoted from clean `main` commit
-[`b9938b9c`](https://github.com/Pummelchen/TinyTitan_Datacenter/commit/b9938b9c)
-(verified **`14.00–14.13 tok/s`** warm decode across `ttdd serve` and `run-mistral`,
+[`83eece9e`](https://github.com/Pummelchen/TinyTitan_Datacenter/commit/83eece9e)
+(verified **`14.00–14.19 tok/s`** warm decode across `ttdd serve` and `run-mistral`,
 **`13.54–13.65 tok/s`** cold decode, **`81.1–83.5 ms`** cached prefill,
-exact `liveMetrics` prefill rate reporting, **`0` swapouts** across all four ranks).
+exact `liveMetrics` prefill rate reporting, 5-second SSE prefill keepalive +
+lockstep 4-rank client-disconnect cancellation + `[THINK]`/`tools` coding-agent
+support, and **`0` swapouts** across all four ranks).
 
 Unlike `ttdd`, **`ttdd-test` is not overwritten when new `ttdd` builds are
 deployed**, providing an always-ready fallback if a future build has an issue.
@@ -68,7 +70,7 @@ deployed**, providing an always-ready fallback if a future build has an issue.
 - `~/Downloads/TTDD/mistral-run/ttdd-test`
 - `~/Downloads/TTDD/mistral-run/ttdd-test.build-receipt.json`
 - **SHA-256 (all 4 nodes, both paths):**
-  `ce6aca22b57d77c1d5e588cf6cbedcca2241ba0b3bbf7af1f77b04c033faf7a5`
+  `8f350c8bae16d03f2fd5d7861c6fd6d4ab3b477110a3566535eef34b5d03e477`
 
 ### Option A — Manual emergency launch of `ttdd-test` (bypassing `ttdd`)
 
