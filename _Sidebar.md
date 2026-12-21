@@ -20,6 +20,7 @@
 - [Testbed](Testbed)
 - [Node1 LLM tooling](Node1-LLM-Tooling)
 - [TTDD monitor](TTDD-Monitor)
+- [TTDD watchdog & ttdd-test](TTDD-Watchdog)
 - [URL API tool-call audit](URL-API-Tool-Call-Audit)
 - [Mistral 5 Nano converter](Mistral-5-Nano-Converter)
 - [Mistral 5 Nano runtime design](Mistral5Nano-Runtime-Design)

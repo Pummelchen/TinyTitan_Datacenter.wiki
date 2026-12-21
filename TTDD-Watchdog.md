@@ -47,3 +47,67 @@ Installed as `com.pummelchen.tinytitan-watchdog`. Verified:
 The restart path is installed but was not fault-injected during an active user
 prompt; a live fault test would abort that prompt. Process/health/stall
 detection was exercised in dry-run mode.
+
+## Emergency fallback binary (`ttdd-test`)
+
+All four nodes (`node1`–`node4`) carry a permanent, known-good native Apple M2
+production release binary named **`ttdd-test`** (`-O`, `-target-cpu apple-m2`,
+`TB4NetC` `-O2`, macOS 27.3 / Swift 6.4.4) built from clean `main` commit
+[`b36e9590`](https://github.com/Pummelchen/TinyTitan_Datacenter/commit/b36e9590)
+(verified **`14.001 tok/s`** warm decode, **`13.27–13.42 tok/s`** cold decode,
+**`82.5–85.9 ms`** cached prefill, **`0` swapouts** across all four ranks).
+
+Unlike `ttdd`, **`ttdd-test` is not overwritten when new `ttdd` builds are
+deployed**, providing an always-ready fallback if a future build has an issue.
+
+### Installed paths on `node1`–`node4`
+
+- `~/Downloads/TTDD/bin/ttdd-test`
+- `~/Downloads/TTDD/bin/ttdd-test.build-receipt.json`
+- `~/Downloads/TTDD/mistral-run/ttdd-test`
+- `~/Downloads/TTDD/mistral-run/ttdd-test.build-receipt.json`
+- **SHA-256 (all 4 nodes, both paths):**
+  `a460e725ed932eb126ac01513763858c072886f041f8f3ff9f764ef3f4cd1765`
+
+### Option A — Manual emergency launch of `ttdd-test` (bypassing `ttdd`)
+
+Run on `node1` to pause the watchdog, stop any broken `ttdd` ranks, and launch
+`ttdd-test` directly across all four nodes on port `8089`:
+
+```bash
+# 1. Pause watchdog on node1 and stop existing ttdd processes on all 4 nodes
+sudo launchctl bootout system/com.pummelchen.tinytitan-watchdog 2>/dev/null || true
+pkill -TERM -f 'ttdd.*serve' 2>/dev/null || true
+for h in node2@10.44.12.2 node3@10.44.23.2 node4@10.44.41.2; do
+  ssh -F /dev/null -T -i ~/.ssh/id_ed25519 "$h" "pkill -TERM -f 'ttdd.*serve' 2>/dev/null || true"
+done
+sleep 2
+
+# 2. Launch worker ranks 1..3 first, then rank 0 using ttdd-test
+ssh -F /dev/null -T -i ~/.ssh/id_ed25519 node2@10.44.12.2 'cd ~/Downloads/TTDD && nohup ./mistral-run/ttdd-test serve --engine mistral --rank 1 --packages ~/Downloads/TTDD/models/mistral5nano-fast --port 8089 --timeout 300 >> /tmp/ttdd-emergency-rank1.log 2>&1 < /dev/null &'
+ssh -F /dev/null -T -i ~/.ssh/id_ed25519 node3@10.44.23.2 'cd ~/Downloads/TTDD && nohup ./mistral-run/ttdd-test serve --engine mistral --rank 2 --packages ~/Downloads/TTDD/models/mistral5nano-fast --port 8089 --timeout 300 >> /tmp/ttdd-emergency-rank2.log 2>&1 < /dev/null &'
+ssh -F /dev/null -T -i ~/.ssh/id_ed25519 node4@10.44.41.2 'cd ~/Downloads/TTDD && nohup ./mistral-run/ttdd-test serve --engine mistral --rank 3 --packages ~/Downloads/TTDD/models/mistral5nano-fast --port 8089 --timeout 300 >> /tmp/ttdd-emergency-rank3.log 2>&1 < /dev/null &'
+sleep 1
+cd ~/Downloads/TTDD && nohup ./mistral-run/ttdd-test serve --engine mistral --rank 0 --packages ~/Downloads/TTDD/models/mistral5nano-fast --port 8089 --timeout 300 >> /tmp/ttdd-emergency-rank0.log 2>&1 < /dev/null &
+```
+
+### Option B — Promote `ttdd-test` back under automatic watchdog supervision
+
+To atomically restore `ttdd-test` as the active watchdog-managed `ttdd` binary
+(creating a fresh Mach-O inode on each node so macOS vnode code-signing never
+issues `SIGKILL`, while keeping `ttdd-test` itself intact):
+
+```bash
+# Run on node1:
+for dir in ~/Downloads/TTDD/mistral-run ~/Downloads/TTDD/bin; do
+  cp "$dir/ttdd-test" "$dir/ttdd.fresh" && rm -f "$dir/ttdd" && mv "$dir/ttdd.fresh" "$dir/ttdd"
+done
+for h in node2@10.44.12.2 node3@10.44.23.2 node4@10.44.41.2; do
+  ssh -F /dev/null -T -i ~/.ssh/id_ed25519 "$h" '
+    for dir in ~/Downloads/TTDD/mistral-run ~/Downloads/TTDD/bin; do
+      cp "$dir/ttdd-test" "$dir/ttdd.fresh" && rm -f "$dir/ttdd" && mv "$dir/ttdd.fresh" "$dir/ttdd"
+    done'
+done
+sudo launchctl bootstrap system /Library/LaunchDaemons/com.pummelchen.tinytitan-watchdog.plist 2>/dev/null || \
+  sudo launchctl kickstart -k system/com.pummelchen.tinytitan-watchdog
+```

@@ -7,15 +7,18 @@ instance runs on node1 and displays four labelled node panels.
 
 The monitor has two switchable views:
 
-- **NOW**: a 2×2 grid of rounded, translucent-looking dark cards. Each card
-  has a `nodeN • SSH • Swap used/total` or `nodeN • TB4 • Swap used/total`
-  header and a green latency status
-  (`● 0.8 ms`), followed by GPU, ANE, P-CPU, E-CPU, RAM, SSD, TB4Net, Cluster Prefill,
-  and Cluster Decode rows. At the target 134×36 terminal both panel rows are
-  14 rows high with ten content rows each, with exactly one empty line before Cluster Prefill, with bright group-separator rules after ANE, E-CPU, TB4Net
-  and Cluster Decode (omitted in the monochrome theme); taller terminals keep the
-  same 14-row card cap and place the surplus as padding above the footer. P-CPU and E-CPU are
-  adjacent. No TTDD state/age row is rendered. Cluster Prefill and Cluster Decode
+- **NOW**: a 2×2 grid of rounded, translucent-looking dark cards (starting
+  immediately below the top title rule in **v72**). Each card has a
+  `nodeN • SSH • Swap used/total` or `nodeN • TB4 • Swap used/total`
+  header and a green latency status (`● 0.8 ms`), followed by the eight
+  hardware gauges in exact top-to-bottom order: **`RAM`, `SOC` (M2 unified
+  memory bandwidth in `GB/s` out of `100 GB/s` via `IOReport` AMC/DCS),
+  `GPU`, `ANE`, `P-CPU`, `E-CPU`, `TB4Net`, `SSD`**, plus **`Cluster Prefill`**
+  and **`Cluster Decode`**. At the target 38-row terminal both panel rows are
+  15 rows high with eleven content rows each and exactly one empty line above
+  `Cluster Prefill` on all four node cards (with group-separator rules after
+  `SOC`, `ANE`, `E-CPU`, `SSD`, and `Cluster Decode` in the truecolor theme,
+  omitted in the monochrome theme). P-CPU and E-CPU are adjacent. No TTDD state/age row is rendered. Cluster Prefill and Cluster Decode
   use 20-cell bars with a temporary 20 tok/s maximum and the real numeric tok/s
   rate at the right (or `0` when idle). Each gauge has 20
   cells (filled count is ceil(ratio × 20)), no brackets, and a right-aligned
@@ -26,8 +29,8 @@ The monitor has two switchable views:
   Flash Next and Mistral 5 Nano based on which model TTDD is serving).
 - **HISTORY**: a large vertical-bar chart of the last five minutes for one
   selected 100%-ceiling metric per node, with a current-values summary line and
-  the same text readouts. Keys `1`–`7` select P-CPU, E-CPU, GPU, TB4Net, SSD,
-  ANE, or RAM. Percentage readouts are whole integers.
+  the same text readouts. Keys `1`–`8` select `RAM`, `SOC`, `GPU`, `ANE`,
+  `P-CPU`, `E-CPU`, `TB4Net`, or `SSD`. Percentage readouts are whole integers.
 
 The visual palette is truecolor: global background `#090F17`, card background
 `#101624`, card border `#000000` (black), summary rules `#A9B2CB`, card rules
