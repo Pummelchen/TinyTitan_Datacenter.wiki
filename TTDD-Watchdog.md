@@ -9,9 +9,8 @@ Every 15 seconds:
 - all four rank processes are alive;
 - the rank-0 HTTP `/v1/models` endpoint returns 200 (health failures are
   retried once by default);
-- the local `ttdd-rank0.metrics.json` is fresh while a request is active; and
-- an active prefill/decode request is still making token progress (180 s
-  default stall threshold).
+- the local `ttdd-rank0.metrics.json` is fresh while a request is active (45 s default stale threshold); and
+- an active prefill/decode request is still making token progress (600 s default stall threshold so uncached 76k–1M long-context prefill/vision passes are not interrupted).
 
 ## Recovery
 
@@ -63,6 +62,12 @@ support, and **`0` swapouts** across all four ranks).
 Unlike `ttdd`, **`ttdd-test` is not overwritten when new `ttdd` builds are
 deployed**, providing an always-ready fallback if a future build has an issue.
 
+> **Policy — explicit promotion only:** never promote, overwrite, or replace
+> `ttdd-test` automatically during builds, releases, deployments, verification,
+> or agent workflows. Normal `ttdd` deployments update only `ttdd` and its
+> receipt. Promotion/replacement of `ttdd-test` requires an explicit user
+> instruction (recorded in repository `AGENTS.md`).
+
 ### Installed paths on `node1`–`node4`
 
 - `~/Downloads/TTDD/bin/ttdd-test`
@@ -72,7 +77,23 @@ deployed**, providing an always-ready fallback if a future build has an issue.
 - **SHA-256 (all 4 nodes, both paths):**
   `8f350c8bae16d03f2fd5d7861c6fd6d4ab3b477110a3566535eef34b5d03e477`
 
-### Option A — Manual emergency launch of `ttdd-test` (bypassing `ttdd`)
+### Option A — Emergency launcher script on `node1` (recommended)
+
+Run the checked-in launcher from the `node1` TTDD root:
+
+```bash
+~/Downloads/TTDD/start-ttdd-test.sh --dry-run   # inspect what will happen
+~/Downloads/TTDD/start-ttdd-test.sh
+```
+
+The script prompts for `sudo`, pauses `com.pummelchen.tinytitan-watchdog`, stops
+existing `ttdd`/`ttdd-test` ranks on `node1`–`node4`, starts
+`mistral-run/ttdd-test` on ranks 1–3 then 0 on port `8089`, waits for
+`/v1/models`, and prints per-rank PIDs/logs. It never modifies `ttdd` or
+`ttdd-test` binaries. The production watchdog stays paused while the emergency
+session runs.
+
+#### Manual equivalent (bypassing the script)
 
 Run on `node1` to pause the watchdog, stop any broken `ttdd` ranks, and launch
 `ttdd-test` directly across all four nodes on port `8089`:
@@ -94,9 +115,9 @@ sleep 1
 cd ~/Downloads/TTDD && nohup ./mistral-run/ttdd-test serve --engine mistral --rank 0 --packages ~/Downloads/TTDD/models/mistral5nano-fast --port 8089 --timeout 300 >> /tmp/ttdd-emergency-rank0.log 2>&1 < /dev/null &
 ```
 
-### Option B — Promote `ttdd-test` back under automatic watchdog supervision
+### Option B — Promote `ttdd-test` back under automatic watchdog supervision (explicit user instruction only)
 
-To atomically restore `ttdd-test` as the active watchdog-managed `ttdd` binary
+Only when the user explicitly asks to promote `ttdd-test` back, atomically restore it as the active watchdog-managed `ttdd` binary
 (creating a fresh Mach-O inode on each node so macOS vnode code-signing never
 issues `SIGKILL`, while keeping `ttdd-test` itself intact):
 

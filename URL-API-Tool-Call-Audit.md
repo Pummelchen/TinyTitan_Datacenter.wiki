@@ -147,3 +147,26 @@ before this audit; no additional binary change is required for the route tests.
    parser.
 4. Decide the F-03 policy before agents depend on malformed-output recovery:
    silently returning markup is the failure mode that broke the OpenCode session.
+
+## 2026-12-23 hardening pass (`efdf1496`, `dcc6afae`)
+
+A follow-up OpenCode 76k-context failure (`FXAI 1`) exposed literal `<tool_call>`
+mentions inside reasoning splitting the scratchpad and bracketless Mistral
+markers (`tool_call{...}`, `function_call{...}`, `tool_calls[...]`) being left
+as plain text. The hardening pass:
+
+- requires `<tool_call>` to be followed by a real JSON object/array (or Qwen
+  `<function=`/`<parameter=` XML) and protects inline backtick spans across
+  streaming chunk boundaries;
+- recovers bracketless wrappers, unclosed `<tool_call>{...}` at EOS, and
+  native Tekken `[TOOL_CALLS]`/`[ARGS]`/`[CALL_ID]` token sequences;
+- flushes SSE headers immediately, emits protocol-native heartbeats during
+  quiet prefill, and uses a sliding read deadline;
+- raises watchdog thresholds to `45 s` stale / `600 s` stall.
+
+Deployed release `1a7af4b4…` (source `dcc6afae`) passed **233** URL API/transport
+tests and **67** focused runtime tests with `0` failures / SwiftLint violations.
+Live smoke on all four ranks: OpenAI forced `ping` tool call returned
+`finish_reason: "tool_calls"` with `{"value":"hello"}` (12.6 s); Anthropic
+`/v1/messages` returned `stop_reason: "tool_use"` (8.2 s); OpenAI streaming
+returned `: ttdd-keepalive` immediately (3 ms) and `[DONE]`.
