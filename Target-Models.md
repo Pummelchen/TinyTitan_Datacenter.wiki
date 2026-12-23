@@ -36,18 +36,17 @@ TTDD Plan V3 targets a single flagship model family for its first release: **Qwe
 
 ---
 
-## Additional serving target: Mistral 5 Nano (2026-12-19/20)
+## Active production serving target: Mistral 5 Nano (2026-12-20..23)
 
-Mistral 5 Nano is now a second serving target, alongside Qwen 3.8 Flash Next, on the same four-node TP4 ring.
+Mistral 5 Nano is the active deployed production target on the four-node TP4 ring (Qwen 3.8 Flash Next weights have been removed from the nodes while all Qwen code remains in TTDD).
 
-- 95.2B total / 6.7B active; 40 blocks: 32 GDP (rank-3 Householder) and 8 sparseMQA; 28 MoE blocks with 512 experts/top-10 in native MXFP4 records, 4 dense clamped-FFN blocks and 8 no-FFN blocks; 4-stream wide residual; hidden 3072; context 1,048,576.
-- Precision: BF16 trunk/KV, FP32 accumulation, native MXFP4 routed experts, no KV quantization; FP16 ring wire.
-- Serving: `ttdd serve --engine mistral`; **default is the unified Qwen-residency zero-swap engine (`NanoDistributedBackend`)** (`NanoTrunkSlab` `2,292.5 MiB` `F_NOCACHE` + `SynchronizedGlobalExpertCache` `expertSlab` + `F_NOCACHE` `NVMeSliceReader` + `NanoSparseKVStore` + cross-layer `specRouter` lookahead + 2-wave MXFP4 + 4-token-tiled `B=256` prefill + default-on prefix cache). Opt-in `--mistral-serving parallel-eight` batches up to 8 concurrent requests.
-- Verified zero-swap & parity (`8817949b`, `ttdd` `dce6f567…`): **40-block `maxTok0Diff == 0.0`**, **`maxChunkVsSingle == 0.0`**, **`0` bytes** post-init `MTLBuffer` allocation; exact **11,497-token** owner fixture runs at **`24.17 tok/s` (`475.76 s`)** prefill (**4.17×** faster than legacy zero-swap) and **`5.00 tok/s`** decode (`4.87–5.97 tok/s` short-context) with **`0` `vm_stat` `Swapouts` and `0.00 MB` new swap across all four 8 GB nodes** (`node1`–`node4`), including live HTTP serving (`8089`).
-- Fixed serving sampling: temperature 1.0, top_p 1.0, min_p 0.005 (executed via a bit-exact `2 KiB` distributed `min_p` ring gather); client overrides ignored and logged.
-- Monitor (`v67`, `a46a5940…`): single **`Cost USD`** row switches internally between Qwen 3.8 and Mistral 5 Nano pricing ($0.105 input, $0.300 output, $0.0125 cache read, $0.105 cache write per 1M tokens) based on the active served LLM, with full Nano prefix-cache `Cache Read` / `Cache Write` / `Cache Hit %` reporting; `r` resets rolling usage.
+- 95.2B total / 6.7B active; 40 blocks: 32 GDP (rank-3 Householder) and 8 sparseMQA; 28 MoE blocks with 512 experts/top-10 in native MXFP4 records, 4 dense clamped-FFN blocks and 8 no-FFN blocks; 4-stream wide residual; hidden 3072; **full 1M (`1,048,576`-token) context window** enabled in `ttdd serve --engine mistral` (`af8b75eb`).
+- Multimodal inputs (**text, image, PDF, video -> text**): `Mistral5NanoVisionEncoder` (`af8b75eb`) implements the 30-layer Pixtral vision tower + NemoChonk 2×2 patch merger and projector (`<packages>/vision/vision_weights.safetensors`, 276 BF16 tensors, `max |diff| = 1.5e-6` vs NumPy reference).
+- Unified URL API & structured outputs (`1495c4fe`..`af8b75eb`): `OpenAIURLService` shares one router/server factory across models, with XGrammar byte-level JSON Schema & tool-call token masking (`0xFB` ring broadcast), rank-0 logprob capture, bare `NAME{json}` + `<tool_call>` recovery, 5-second SSE prefill keepalive + lockstep 4-rank client-disconnect cancellation (`83eece9e`), and tunable reasoning effort (`low`, `medium`→`high`, `high`, `max`, `xhigh`→`max`).
+- Performance (`6c038c6e`/`b9938b9c`): **`14.00–14.19 tok/s`** warm single-stream TP4 decode (`13.54–13.65 tok/s` cold decode, `81.1–83.5 ms` / `311–320 tok/s` cached prefill, `0` swapouts across all 4 nodes) on `"difference swift vs c++ in detail in 10 chapters"`.
+- Monitor (`v73`, `e785c9db`, `7472d204…`): `25 tok/s` `Cluster Prefill`/`Cluster Decode` bar scale, live `SOC` unified memory bandwidth (`GB/s` / `100 GB/s`), and single **`Cost USD`** row switching internally between Qwen 3.8 and Mistral 5 Nano pricing ($0.105 input, $0.300 output, $0.0125 cache read, $0.105 cache write per 1M tokens) based on the active served LLM; `r` resets rolling usage.
 
-See the [unified Nano engine & Monitor v67 report](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/audit/2026-12-14/docs/redesign/2026-12-20-nano-qwen-engine-unification.md).
+See the [unified URL API & 1M/vision parity report](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-12-22-unified-url-api-model-parity.md) and [unified Nano engine report](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/main/docs/redesign/2026-12-20-nano-qwen-engine-unification.md).
 
 ## Out of Scope for First Release
 

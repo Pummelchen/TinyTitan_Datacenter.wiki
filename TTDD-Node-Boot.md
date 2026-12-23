@@ -24,7 +24,10 @@ The target paths, modes, and SHA-256 values are in
 ## Behavior
 
 At boot, the root `com.pummelchen.tinytitan-ring` LaunchDaemon runs
-`tinytitan-ring.sh`. It waits for `en2` and `en3`, assigns that node's MTU-9000
+`tinytitan-ring.sh` (serialized via `/var/run/tinytitan-ring.lock` since
+`0b862e4c` so concurrent boot/watchdog invocations cannot race, and supporting
+automatic per-node CW/CCW cable/peer discovery across `en2`/`en3` via
+`TB4NetCableDiscovery` since `bc35a915`). It waits for `en2` and `en3`, assigns that node's MTU-9000
 TB4 addresses and `10.44.0.N` loopback alias, enables IP forwarding, and installs
 the ring routes. The per-node ring and watchdog scripts contain that node's
 addresses and must not be interchanged. The watchdog runs every 60 seconds,

@@ -8,7 +8,7 @@ instance runs on node1 and displays four labelled node panels.
 The monitor has two switchable views:
 
 - **NOW**: a 2×2 grid of rounded, translucent-looking dark cards (starting
-  immediately below the top title rule in **v72**). Each card has a
+  immediately below the top title rule in **v72`/`v73**). Each card has a
   `nodeN • SSH • Swap used/total` or `nodeN • TB4 • Swap used/total`
   header and a green latency status (`● 0.8 ms`), followed by the eight
   hardware gauges in exact top-to-bottom order: **`RAM`, `SOC` (M2 unified
@@ -19,7 +19,7 @@ The monitor has two switchable views:
   `Cluster Prefill` on all four node cards (with group-separator rules after
   `SOC`, `ANE`, `E-CPU`, `SSD`, and `Cluster Decode` in the truecolor theme,
   omitted in the monochrome theme). P-CPU and E-CPU are adjacent. No TTDD state/age row is rendered. Cluster Prefill and Cluster Decode
-  use 20-cell bars with a temporary 20 tok/s maximum and the real numeric tok/s
+  use 20-cell bars with a **25 tok/s** maximum (**v73**, `e785c9db`, SHA-256 `7472d20446730a9f297e120d94671137f343d6eb2dc28f375f527aa3ee13eaec`; formerly 20 tok/s) and the real numeric tok/s
   rate at the right (or `0` when idle). Each gauge has 20
   cells (filled count is ceil(ratio × 20)), no brackets, and a right-aligned
   integer percentage; CPU/GPU/ANE power readouts are not displayed. Below the
@@ -73,7 +73,7 @@ another. With the monochrome theme active, neon frames contain only foreground
 `#39FF14`; no `SGR 2`, `SGR 4`, or `SGR 58` remains.
 
 The lower pair of panels shows node3 and node4. The app does not use SSH, HTTP,
-or Wi-Fi for telemetry. The top line shows `TTDD / CLUSTER MONITOR v67 · SERVING <model>` (omitting `SERVING <model>` when no serving process is live), with
+or Wi-Fi for telemetry. The top line shows `TTDD / CLUSTER MONITOR v73 · SERVING <model>` (omitting `SERVING <model>` when no serving process is live), with
 the live dot, `N/4 ONLINE` and poll interval at the right. The former
 `NODE`/`TRANSPORT`/`HISTORY`/`TB4 MAX`/`SSD MAX` subheader and its rule were
 removed in v46. The remaining blank line between the title rule and the cards
@@ -81,7 +81,7 @@ was removed in v54, and v65 restored one blank line above the top card row. v55 
 the four cards and the rolling usage lines, moving those two lines down one
 line while the footer remains anchored. The footer shows
 `[n] Now  [h] 5m History  [r] Reset  [q] Quit  [t] Theme` and
-`TB4 polling • Wi-Fi disabled`. `--version` prints `TTDD Monitor v67`. The
+`TB4 polling • Wi-Fi disabled`. `--version` prints `TTDD Monitor v73`. The
 per-node agent supervisors use a loopback SSH launch (not telemetry); that
 workaround is described below.
 
