@@ -381,3 +381,14 @@ It reads the node-local `run/ttdd-cache.metrics.json` (also relayed by the v77 t
 9. Tool catalog
 
 Footer summary shows `CACHE DISK used / 16.00 GiB` and total entries; keys remain `[c] Cache`, `[n] Now`, `[h] 5m History`, `[q] Quit`. Rank-0-only caches (5/6/8/9) show `-- 0/0` on nodes 2–4 because only rank 0 executes the HTTP/tokenize/grammar/catalog/response path. SHA-256 `9906b8a3e47c0757929381a119425f48b8fa9a11012b881f145e4fee047d702c`.
+
+## v78 cache page per-node disk/entries (2026-12-26)
+
+`ttdd-monitor` **v78** (SHA-256 `7c8c7fecfbe6c27389fb71f109b2fcd1d37fa18b93fce384247b056c9301da9e`) keeps the nine-row `c` CACHE HIT RATES view and now shows per-node cache disk usage and entry counts:
+
+```
+CACHE DISK  n1 2.4/16.0G  n2 2.4/16.0G  n3 2.4/16.0G  n4 2.4/16.0G
+CACHE ENTRIES  n1 31  n2 24  n3 24  n4 24   (cell = hit rate, hits/misses)
+```
+
+Each node's own `used_bytes`/`quota_bytes` and per-cache entry count are read from the relayed cache metrics payload; `--once --view cache` was verified on node1 with all 4 nodes online. Deployed to `bin/ttdd-monitor` on node1–node4.
