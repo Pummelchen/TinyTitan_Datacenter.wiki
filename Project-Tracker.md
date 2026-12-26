@@ -264,3 +264,11 @@ Retain only changes with reproducible paired release improvements, invariant out
   duplicate snapshot skip, and C2 closed as bounded self-contained checkpoint design. Node1 tests
   passed (`TTDDCacheStoreTests` 8/8, `NanoPrefixCachePersistenceTests` 4/4) and SwiftLint clean;
   release candidate `ttdd` SHA-256 `89ecc1ab11abc35dffe95638ad758a1c0aae213c8b173175fcf7c22eb2fb5029`.
+
+- **2026-12-26 Nano lockstep verification suite** — added `tools/verify_nano_lockstep.py` and ran
+  `fault-injection`, `image-lockstep`, and `mtp-continuity` on all four nodes against candidate
+  `mistral-run/ttdd-opt` (`00071831…`): asymmetric cache corruption/missing/quota replay produced
+  identical greedy outputs and fail-closed restore=0 with identical prefill chunk sequences in
+  continuous-four and single-stream; slot-0 image prompt with MTP passed lockstep and matched
+  single-stream output; MTP continuity advanced steps=9→83 with desync=0 after a concurrent batch.
+  Production `ttdd`/`ttdd-test` untouched; candidate cluster stopped.
