@@ -272,3 +272,12 @@ Retain only changes with reproducible paired release improvements, invariant out
   continuous-four and single-stream; slot-0 image prompt with MTP passed lockstep and matched
   single-stream output; MTP continuity advanced steps=9→83 with desync=0 after a concurrent batch.
   Production `ttdd`/`ttdd-test` untouched; candidate cluster stopped.
+
+- **2026-12-26 Image media lockstep fixes (`855400c6…`)** — media prompts now skip MTP prefill/decode
+  consistently in single-stream and continuous-four (fixing single-stream image `swapOut=352` -> `0`
+  and continuous image desync counter), and the verification suite forces slot-0 `N == 1` media chunks
+  via `TTDD_NANO_TEST_PREFILL_CHUNK_TOKENS=1`. Re-ran all four-node suites: continuous-four,
+  continuous-four-n1 (52 one-token media chunks), and single-stream image outputs all match
+  `b57a9c19…` with `swap_out_max=0`; fault injection and MTP continuity re-passed (steps 8→76,
+  desync=0). Candidate `mistral-run/ttdd-opt` SHA-256
+  `855400c6d276b07cfd94c13dc42662061656f14d3c3f93fa48d396b55d18c090`; cluster stopped.
