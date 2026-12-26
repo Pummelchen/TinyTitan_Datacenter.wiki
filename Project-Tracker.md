@@ -254,3 +254,13 @@ Retain only changes with reproducible paired release improvements, invariant out
   O7 broadcast) recorded in `docs/redesign/2026-12-26-nano-llm-audit-open-list.md`.
   `ttdd-monitor` v80 aligns `CACHE DISK`/`CACHE ENTRIES` under the node columns. Node1 tests:
   `TTDDCacheStoreTests` 7/7, `NanoPrefixCachePersistenceTests` 4/4; SwiftLint 0 in changed files.
+
+- **2026-12-26 Nano LLM audit follow-up closure** — closed remaining list: B12 batched mixed-lane
+  DCP attention (single CB, no per-lane heap copies), C3 DSA cold-row working-set cache
+  (`TTDD_NANO_KV_COLD_CACHE_ROWS`, default 1,024 rows/store, epoch invalidation), C4 MTP active
+  vocabulary candidate cache (8,192 IDs, scattered lm_head rows), C6 coalesced hit/miss stats and
+  `cache_substats` sub-metric namespaces (schema v3), O7 raw-L2 rank-0 mask broadcast, B5
+  `in_memory` persistent-cache suppression, B6 breakpoint separation/1-token tail coalescing, B7
+  duplicate snapshot skip, and C2 closed as bounded self-contained checkpoint design. Node1 tests
+  passed (`TTDDCacheStoreTests` 8/8, `NanoPrefixCachePersistenceTests` 4/4) and SwiftLint clean;
+  release candidate `ttdd` SHA-256 `89ecc1ab11abc35dffe95638ad758a1c0aae213c8b173175fcf7c22eb2fb5029`.
