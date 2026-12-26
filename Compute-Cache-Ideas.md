@@ -91,3 +91,16 @@ Vision caching is deferred to **Do Later** (vision is not relevant for now), tho
 5. Optional exact response cache (#8) for deterministic/benchmark/FAQ cases.
 6. **Deferred (Do Later):** vision embedding/media preprocessing cache and remote media fetch cache (vision not relevant for now).
 7. **Rejected:** semantic/nearest-prompt FAQ cache and per-layer activation/MoE GEMV cache.
+
+## 2026-12-26 — prompt/template cache gap closure
+
+Follow-up implemented all prompt-layer gaps identified in the four-layer review:
+piecewise tokenization cache (`tokseg-v1` per message/tool/system/user segment), cached
+rendered tool instruction block (`toolrender-v1`), chat-template frame/settings token cache,
+runtime-measured exact TTDD system-prompt milestone on all ranks, per-prompt exact
+end-of-system/tools pinned snapshot capture, honored client prompt-cache breakpoint
+positions/TTLs (`applyPromptCacheTTL`/`applyPromptCacheBreakpoints` in Mistral serve),
+self-contained snapshot limit raised to 16,384 tokens (override
+`TTDD_NANO_MAX_SELF_CONTAINED_TOKENS`), optional dense checkpoint stride
+(`TTDD_CACHE_DENSE_BLOCK_TOKENS`, default off), and prompt-layout guidance.
+See `docs/redesign/2026-12-26-prompt-template-cache-gaps-closed.md`.
