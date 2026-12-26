@@ -104,3 +104,16 @@ self-contained snapshot limit raised to 16,384 tokens (override
 `TTDD_NANO_MAX_SELF_CONTAINED_TOKENS`), optional dense checkpoint stride
 (`TTDD_CACHE_DENSE_BLOCK_TOKENS`, default off), and prompt-layout guidance.
 See `docs/redesign/2026-12-26-prompt-template-cache-gaps-closed.md`.
+
+## 2026-12-26 — Mistral 5 Nano cache report closure
+
+Closed the second cache report plus the earlier SQLite/file correctness findings:
+cross-rank fail-closed prefix restore agreement; WAL autocheckpoint disabled + passive
+checkpoint; async hotness flush and coalesced background metrics writes; POSIX atomic
+`O_EXCL` temp + `fsync` + rename blob writes with SHA-256 + 16 KiB padding for streaming
+snapshots and startup orphan sweep; enriched `ttdd-cache-v2` fingerprint (rank/world/model
+manifest digest/executable tag/tokenizer content digest/template/loss/KV/MTP); optional
+resident pinned expert mode (`TTDD_NANO_RESIDENT_EXPERTS=auto|1|0`); hotness-weighted
+prewarm extra-slot allocation; self-contained snapshot cap default 16,384 (opt-in up to
+131,072) + dense checkpoint env. Audited report items A, C2, D and bug checks 2–5 as already
+implemented/correct. See `docs/redesign/2026-12-26-mistral5nano-cache-report-closure.md`.
