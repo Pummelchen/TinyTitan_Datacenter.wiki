@@ -1,6 +1,8 @@
 # TTDD Compute-Cache / SQLite Cache Ideas — Engine Audit & Ranked Impact
 
-> **Status: IN RESEARCH** — idea list audited 2026-12-26 against the TTDD engine and existing physical qualification data; no engine-level SQLite cache is implemented yet. The only implemented related pieces are the in-memory/pinned prompt KV snapshots (`2a45b8f2`, `295111b8`). Keys must include token IDs + model/binary/tokenizer/template/engine fingerprint (`TTDD_NANO_QUALITY_LOSS_PCT`, `TTDD_NANO_KV_BITS`, MTP flag, world size, rank). Node-local only.
+> **Status: IMPLEMENTED (2026-12-26)** — all nine active cache layers are implemented in commits `91d92845`, `ba5716f2`, `ddfb24e2`, `473efecd` (candidate `mistral-run/ttdd-opt` SHA-256 `b32242514965bad0749f60e4bbab3e54c78c8c9ed7d29d1c16c9e1dd5dcb5e60`) and exposed on the TTDD Monitor **v77** `c` cache hit-rate page (4 nodes × 9 ideas). Keys include token IDs + model/binary/tokenizer/template/engine fingerprint (`TTDD_NANO_QUALITY_LOSS_PCT`, `TTDD_NANO_KV_BITS`, MTP flag, world size, rank). Node-local only. Full report: `docs/redesign/2026-12-26-nine-sqlite-caches-and-monitor-cache-page.md`.
+>
+> **Qualification snapshot (0%, 8-bit KV, node1–node4):** cold 8,669-token prompt `238.4 s` → warm/persistent restart `18.1 s` with `cached_tokens=8576`; block-trie (4,096-token checkpoint) `41.8 s` with `cached_tokens=4096`; identical short request second hit `0.113 s` (exact response); tool-catalog + XGrammar hits persisted across restart; expert warm-preload `13/1`, expert hotness seed `32,269` hits; quantized trunk cache cut boot `9.62 → 6.59 s` (0%) and `9.83 → 6.60 s` (1%); **0 new swapouts** in final Stage B/final smoke; cache disk `4.18 / 16.00 GiB` per node.
 >
 > **Disk budget:** each node may use **up to 16 GB of disk space total for the cache (SQLite database + snapshot/blob files combined)**, with a single shared LRU/TTL eviction policy staying within that per-node quota.
 

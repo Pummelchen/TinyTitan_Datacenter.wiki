@@ -364,3 +364,20 @@ alternate screen and restores the terminal on exit.
   to the ANE utilization fallback when PMP residency is unavailable; when a
   counter is withheld, the line shows the available utilization rather than
   inventing one.
+
+## v77 cache hit-rate page (2026-12-26)
+
+`ttdd-monitor` v77 adds a third view toggled with **`c`**: **CACHE HIT RATES**.
+It reads the node-local `run/ttdd-cache.metrics.json` (also relayed by the v77 telemetry agents from nodes 2–4) and renders all nine SQLite cache layers with per-node hit rate and `hits/misses`:
+
+1. Persistent KV snapshot
+2. Block prefix trie
+3. Expert warm-preload
+4. Expert hotness seed
+5. Tokenization/template
+6. XGrammar grammar
+7. Quantized weights
+8. Exact response
+9. Tool catalog
+
+Footer summary shows `CACHE DISK used / 16.00 GiB` and total entries; keys remain `[c] Cache`, `[n] Now`, `[h] 5m History`, `[q] Quit`. Rank-0-only caches (5/6/8/9) show `-- 0/0` on nodes 2–4 because only rank 0 executes the HTTP/tokenize/grammar/catalog/response path. SHA-256 `9906b8a3e47c0757929381a119425f48b8fa9a11012b881f145e4fee047d702c`.
