@@ -117,3 +117,10 @@ resident pinned expert mode (`TTDD_NANO_RESIDENT_EXPERTS=auto|1|0`); hotness-wei
 prewarm extra-slot allocation; self-contained snapshot cap default 16,384 (opt-in up to
 131,072) + dense checkpoint env. Audited report items A, C2, D and bug checks 2–5 as already
 implemented/correct. See `docs/redesign/2026-12-26-mistral5nano-cache-report-closure.md`.
+
+Follow-up (2026-12-26): added per-layer miss-latency weighted expert prefetch budgets
+(`NanoExpertResidency.waitReady` telemetry + `adaptivePrefetchBudget`, used by temporal and
+SpecRouter lookahead) and completed the resident pinned expert bypass (fixed physical slots,
+direct descriptor offsets for routed decode/prefill/verify, no LRU/Clock-LFU/eviction/NVMe
+on the hot path; auto-selects only when physical/available memory and Metal maxBufferLength
+exceed local routed+MTP shard + reserves).
