@@ -124,3 +124,30 @@ SpecRouter lookahead) and completed the resident pinned expert bypass (fixed phy
 direct descriptor offsets for routed decode/prefill/verify, no LRU/Clock-LFU/eviction/NVMe
 on the hot path; auto-selects only when physical/available memory and Metal maxBufferLength
 exceed local routed+MTP shard + reserves).
+
+## Remaining cache audit findings closed (2026-12-26, commit `2550a4a3`)
+
+Closed all still-valid findings from the cache audit at `85dfb8b1`:
+
+- Deterministic lockstep chunk boundaries (no node-local SSD `contains` in single-stream/scheduler);
+  fill fail-closed restore agreement, full snapshot geometry validation, poison-key discard and
+  atomic target/slot/MTP reset, contained worker restore errors.
+- Engine fingerprint `ttdd-cache-v3` with canonical resolved `NanoQualityLossProfile` (all overrides,
+  shard/MTP flags, model manifest, tokenizer, template, binary, rank/world).
+- Bounded RAM LRU of metadata-only snapshots (end-of-prompt/cancel/slot-release) while self-contained
+  KV stays SSD-only; configured-slot baseline; slot-0 MTP never bare-reset on mismatch.
+- Store: transactional replace/stat truth, leak-free blobs, quota counts token IDs + purges expired +
+  protects pinned/trunk classes, phantom-row pruning, sliding TTL, persisted `createdAt`, schema
+  `user_version=2`, real `actualBytes`, operational/lastError, `F_NOCACHE` reads, coalesced metrics.
+- Snapshot codec v3 little-endian arrays + SHA-256; buffered writes; truncated/corrupt bounds.
+- `expert_warm` numeric block order, full candidates + L2 restage, honest staged/loaded metrics,
+  snapshot-tied TTL and orphan cleanup. Trunk cache `TTDDTRK1` SHA-256 + source file identity key.
+- Hotness v2 decayed ratios, token-weighted prefill vs decode, real L1 outcomes, no router-prior
+  displacement. Exact-response replay reports zero historical cache-write/read counters; single-flight
+  coalescing and `pc=` removal.
+- Grammar vocab length-prefix + builder/wire versions + regex NSCache; tool-catalog fail-closed key.
+- Monitor v79 (`8312944c05c5ec7c0f488e3c70fea764f0d859bf93c59bcddbd726c95ccab252`) LIVE/DISABLED/STALE
+  freshness, custom cache metrics env paths, `actualBytes`, `--view cache` help/error, width fit.
+- Full prefix-chained/delta SSD checkpoints beyond the bounded self-contained cap and raw-L2 mask
+  broadcast remain documented future work. See
+  `docs/redesign/2026-12-26-cache-audit-remaining-fixes.md`.

@@ -392,3 +392,15 @@ CACHE ENTRIES  n1 31  n2 24  n3 24  n4 24   (cell = hit rate, hits/misses)
 ```
 
 Each node's own `used_bytes`/`quota_bytes` and per-cache entry count are read from the relayed cache metrics payload; `--once --view cache` was verified on node1 with all 4 nodes online. Deployed to `bin/ttdd-monitor` on node1–node4.
+
+## v79 cache page freshness/custom paths (2026-12-26)
+
+`ttdd-monitor` **v79** (SHA-256 `8312944c05c5ec7c0f488e3c70fea764f0d859bf93c59bcddbd726c95ccab252`) built
+via `tools/build_ttdd_monitor.sh` adds cache-page honesty and path support:
+- LIVE/DISABLED/STALE per node from `enabled`/`operational`/`updatedAt` (15 s freshness; old disabled
+  files never render as LIVE), header status color follows overall freshness.
+- Reader honors `TTDD_CACHE_METRICS_PATH` and `TTDD_CACHE_DIR` (also inherited by remote telemetry
+  agents via environment) in addition to `TTDD_METRICS_DIR`/default paths.
+- CACHE DISK uses `actual_bytes` (real blobs + SQLite/WAL/SHM) when present.
+- `--view cache` help/error updated; every cache row and footer line fitted to terminal width.
+- Deployed to `bin/ttdd-monitor` on node1–node4; v79 `--version` verified.

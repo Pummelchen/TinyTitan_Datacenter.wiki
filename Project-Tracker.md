@@ -228,3 +228,16 @@ Retain only changes with reproducible paired release improvements, invariant out
 - **2026-12-18 Monitor v58 per-model cost split** — `ttdd-monitor` v58 replaces the single Qwen cost line with detailed `COST QWEN 3.8 (USD)` and `COST MISTRAL NANO (USD)` lines, deriving model totals from `ttdd-usage.jsonl` filtered by the summary window. Mistral Nano rates: input $0.105, output $0.300, cache read $0.0125, cache write at the normal input rate (no separate cache-creation fee). Qwen 3.8 remains input $0.150, output $0.470, cache read $0.016, cache write $0.200. Synthetic validation rendered Qwen $0.84 and Mistral $0.52; live summary rendered Qwen $0.21 and Mistral $0.00. Binary `3ebfc54790948a71412a7b71d25a230ebdf0f5fb6c2d71abe5ad361548fed21b`; source through commit `4602eabe`. No TTDD rank was restarted. See [deployment record](https://github.com/Pummelchen/TinyTitan_Datacenter/blob/audit/2026-12-14/docs/redesign/2026-12-17-token-usage-billing-api-deployment.md).
 
 - **2026-12-18 Mistral 5 Nano TTDD runtime design (doc)** — design for 4×M2 TTDD: default fast precision (BF16 trunk, native MXFP4 routed/MTP experts, BF16 KV/indexer), exact four-way DCP top-2048 sparse attention, BF16 KV on SSD with indexer keys in RAM at 1M, 2 GiB SSD KV and ~0.5 GiB indexer per node, text-trunk residency and 1.5 GiB expert cache, chunked prefill, and explicit O(T²) 1M-prefill limitation. No runtime code or TTDD restart. See [runtime design](https://github.com/Pummelchen/TinyTitan_Datacenter.wiki/blob/master/Mistral5Nano-Runtime-Design).
+
+- **2026-12-26 Cache audit remaining fixes (`2550a4a3`)** — closed all still-valid P0/P1/P2 findings
+  from the cache audit at `85dfb8b1`: deterministic lockstep boundaries, pre-validated atomic restore,
+  contained worker restore failures, resolved-profile engine fingerprint, bounded RAM metadata
+  snapshots, transactional/leak-free store with quota protections + phantom pruning + `actualBytes`,
+  checksummed/endianness-clean snapshot v3 and trunk `TTDDTRK1` cache, numeric/warm/L2 honest
+  `expert_warm`, decayed hotness without router displacement, exact-response usage/single-flight,
+  grammar/tool-catalog key hardening, and monitor v79 freshness/custom-path support. Node1 release
+  tests passed (`TTDDCacheStoreTests` 7/7, `NanoPrefixCachePersistenceTests` 3/3, cache micro/KV/expert/
+  linear tests 6/6), SwiftLint clean on all 17 changed files, release `ttdd` built
+  (`afde0e91843e24949702e16986b010e089fd84dcdb747b30339ff0f1b2b49106`) and deployed to candidate
+  `mistral-run/ttdd-opt` on node1–node4; monitor v79 deployed; production `mistral-run/ttdd` and
+  `ttdd-test` untouched; cluster remained stopped.
