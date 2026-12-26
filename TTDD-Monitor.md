@@ -404,3 +404,15 @@ via `tools/build_ttdd_monitor.sh` adds cache-page honesty and path support:
 - CACHE DISK uses `actual_bytes` (real blobs + SQLite/WAL/SHM) when present.
 - `--view cache` help/error updated; every cache row and footer line fitted to terminal width.
 - Deployed to `bin/ttdd-monitor` on node1–node4; v79 `--version` verified.
+
+## v80 cache footer aligned under node columns (2026-12-26)
+
+`ttdd-monitor` **v80** renders cache capacity rows in the same column grid as the nine cache rows:
+
+```
+CACHE DISK             2.4/16.0G    2.4/16.0G    2.4/16.0G    2.4/16.0G
+CACHE ENTRIES          31           24           24           24
+```
+
+The inline `CACHE DISK n1 … n2 …` summary was removed; each value is `fit` into its `nodeWidth`
+cell under the matching `node1`–`node4` header. Built via `tools/build_ttdd_monitor.sh` (v80).

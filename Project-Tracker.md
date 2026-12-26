@@ -241,3 +241,16 @@ Retain only changes with reproducible paired release improvements, invariant out
   (`afde0e91843e24949702e16986b010e089fd84dcdb747b30339ff0f1b2b49106`) and deployed to candidate
   `mistral-run/ttdd-opt` on node1–node4; monitor v79 deployed; production `mistral-run/ttdd` and
   `ttdd-test` untouched; cluster remained stopped.
+
+- **2026-12-26 Nano LLM audit fixes + monitor v80** — closed B1 (broadcast `hasMedia`/`mediaStartIndex`
+  for continuous-four prefill, no rank-local media branching), B2 (slot-0 MTP catch-up across
+  D>=2 decode + non-solo prefill, `mtpDesyncFallbackCount`), B3 (chatwire-v2 canonical binary key),
+  B4 (real messages/options in breakpoint placement, structured text prefixes, BOS fallback,
+  latest-breakpoint selection), B5 (pinned snapshot TTL ignores client TTL, header/SQLite TTL clamp),
+  B6/B8 (removed off-by-one dynamic milestone, cap filtering, shared N==1 milestone capture),
+  B9/C6 (RAM chatwire/segment/tokenization/toolrender caches, no sqlite tok-v2 for chat wires,
+  memoized fingerprint), B10 (explicit nil TTL sentinels), B11 partial (c1 full fallback default on),
+  and worker-loop error containment. Deferred items (B12, C2 residual, C3, C4, C6 metrics residual,
+  O7 broadcast) recorded in `docs/redesign/2026-12-26-nano-llm-audit-open-list.md`.
+  `ttdd-monitor` v80 aligns `CACHE DISK`/`CACHE ENTRIES` under the node columns. Node1 tests:
+  `TTDDCacheStoreTests` 7/7, `NanoPrefixCachePersistenceTests` 4/4; SwiftLint 0 in changed files.
