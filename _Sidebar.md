@@ -25,6 +25,7 @@
 - [Mistral 5 Nano converter](Mistral-5-Nano-Converter)
 - [Mistral 5 Nano runtime design](Mistral5Nano-Runtime-Design)
 - [POST endpoint/command inventory](URL-API-POST-Command-Inventory)
+- [Compute-Cache Ideas](Compute-Cache-Ideas)
 - [Claude for Mac -> TTDD gateway](Claude-Desktop-TTDD-Gateway)
 - [TTDD TB4 file copy](TTDD-TB4-Copy)
 - [Node boot and TB4Net scripts](TTDD-Node-Boot)
