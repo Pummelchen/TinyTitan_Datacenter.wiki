@@ -1,6 +1,6 @@
 # TTDD Compute-Cache / SQLite Cache Ideas (Ranked by Impact)
 
-> Idea list captured 2026-12-26. Keys must include token IDs + model/binary/tokenizer/template/engine fingerprint (`TTDD_NANO_QUALITY_LOSS_PCT`, `TTDD_NANO_KV_BITS`, MTP flag, world size, rank). Node-local only.
+> **Status: IN RESEARCH** — idea list captured 2026-12-26; not implemented at engine level yet. The only implemented related pieces are the in-memory/pinned prompt KV snapshots (`2a45b8f2`, `295111b8`). Keys must include token IDs + model/binary/tokenizer/template/engine fingerprint (`TTDD_NANO_QUALITY_LOSS_PCT`, `TTDD_NANO_KV_BITS`, MTP flag, world size, rank). Node-local only.
 
 | Rank | Cache idea | Impact | Notes |
 |---:|---|---|---|
