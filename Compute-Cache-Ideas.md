@@ -1,34 +1,79 @@
-# TTDD Compute-Cache / SQLite Cache Ideas (Ranked by Impact)
+# TTDD Compute-Cache / SQLite Cache Ideas — Engine Audit & Ranked Impact
 
-> **Status: IN RESEARCH** — idea list captured 2026-12-26; not implemented at engine level yet. The only implemented related pieces are the in-memory/pinned prompt KV snapshots (`2a45b8f2`, `295111b8`). Keys must include token IDs + model/binary/tokenizer/template/engine fingerprint (`TTDD_NANO_QUALITY_LOSS_PCT`, `TTDD_NANO_KV_BITS`, MTP flag, world size, rank). Node-local only.
+> **Status: IN RESEARCH** — idea list audited 2026-12-26 against the TTDD engine and existing physical qualification data; no engine-level SQLite cache is implemented yet. The only implemented related pieces are the in-memory/pinned prompt KV snapshots (`2a45b8f2`, `295111b8`). Keys must include token IDs + model/binary/tokenizer/template/engine fingerprint (`TTDD_NANO_QUALITY_LOSS_PCT`, `TTDD_NANO_KV_BITS`, MTP flag, world size, rank). Node-local only.
 >
-> **Disk budget:** each node may use **up to 16 GB of disk space total for the cache (SQLite database + snapshot/blob files combined)**, with LRU/TTL eviction staying within that per-node quota.
+> **Disk budget:** each node may use **up to 16 GB of disk space total for the cache (SQLite database + snapshot/blob files combined)**, with a single shared LRU/TTL eviction policy staying within that per-node quota.
 
-| Rank | Cache idea | Impact | Notes |
-|---:|---|---|---|
-| 1 | Persistent token-prefix KV snapshot cache (SQLite index + SSD blobs) | ★★★★★ | Extends the 8,576-token snapshot across restarts/tier reboots. Measured cold 8,576-token prefill ~180–228 s → restore + residual ~4.7–7.5 s. SQLite stores hash/token_ids/blobs/LRU/TTL; per-rank snapshot blobs (~22 MiB/node) on local SSD. |
-| 2 | Block-level prefix trie / multi-checkpoint snapshots | ★★★★ | Longest-common-prefix matching every ~512/1,024 tokens via chained block hashes; covers variable system/tool prompts and multi-turn histories beyond fixed milestones. |
-| 3 | Expert warm-preload metadata per prefix hash | ★★★★ | Save top-N expert IDs/frequencies per MoE block from the original prefill; async-prefetch into L1/L2 on snapshot restore. Preserves decode speed when prefill is skipped. Very small SQLite rows. |
-| 4 | Persistent expert hotness / LRU seed cache | ★★★ | Prefetch popular experts after restart/eviction; prefetch hints only (no correctness risk). |
-| 5 | XGrammar compiled grammar / token-mask cache | ★★★ | `schema_hash + model_fp → compiled grammar/mask BLOB`; high hit rate for repeated tool catalogs (~87 tools in OpenCode CLI). |
-| 6 | Tokenization / chat-template / rendered-prompt cache | ★★★ | `messages+tools+template_version hash → token_ids + rendered fragments`; safe, tiny, canonicalizes prefix keys. |
-| 7 | Multimodal vision-embedding cache | ★★★ | `media_sha256 + vision_model_fp → projected embedding rows`; huge win when images/PDF pages repeat. |
-| 8 | Quantized/preprocessed weight cache | ★★ | Persist inline Q8 trunk / preprocessing keyed by model + quality profile; startup/tier-switch saving only. |
-| 9 | Exact deterministic response cache | ★★ | Only `temperature=0`/seeded or opt-in repeats; full canonical request hash; low hit for live coding agents, high for benchmarks/retries/FAQ. |
-| 10 | Tool-catalog rendering cache | ★★ | Overlaps #6; only useful when tool fragments are large/changing independently. |
-| 11 | Semantic / nearest-prompt FAQ cache | ★ | Risky for code/tool agents; opt-in, confidence-gated, controlled FAQ corpora only. |
-| 12 | Per-layer activation / MoE GEMV output cache by input hash | ✗ | Not worth it: continuous activations change every token/context; hashing + I/O exceeds compute; KV/prefix snapshots are the correct attention-state cache. |
+## 1. Audit Method & Evidence Base
 
-## Storage split
-- **Per-node quota:** **up to 16 GB disk total per node for SQLite + cache files combined**; enforce a single shared quota/LRU across both stores.
-- **SQLite (WAL, synchronous=NORMAL):** indexes, hashes, token IDs, metadata, LRU/TTL, grammar blobs, tokenization, embeddings, response cache.
-- **Node-local files + SQLite index:** large KV snapshots (~20–25 MiB/rank); atomic temp-file→rename, checksum verify, fallback to compute on corruption.
-- **Safety:** opt-in/versioned, quota + LRU/TTL, async writer, prompt privacy/retention policy.
+Reviewed source paths in `Sources/Mistral5Nano/`, `Sources/CLI/`, `Sources/Runtime/` and existing 4-node physical measurements:
 
-## Recommended order
-1. Persistent KV prefix snapshot cache
-2. Block-level prefix trie
-3. Expert warm-preload metadata + persistent expert hotness
-4. Grammar-mask and tokenization/template caches
-5. Vision embedding cache
-6. Optional exact response cache for deterministic repeats
+- `NanoDistributedBackend` / `NanoMultiSessionEngine` / `NanoDistributedBackend+PrefixCache` — 40-block decode/prefill, TP4 raw-L2 ring, 32 GDP + 8 sparse-MQA blocks, 28 routed MoE blocks, L1/L2 expert caches, prefix snapshots (`pinnedPrefixMilestones = [2_048, 8_576]`, `maxPrefixSnapshots = 8`, in-memory only), 4-session continuous-four.
+- `NanoSparseKVStore` — per-slot hot ring (`4,096` owned rows/rank after `295111b8`), `F_NOCACHE` SSD KV rows, replicated 2,048-row buffers, short-context snapshot capture/restore.
+- `Mistral5NanoServeCommand` — request path: `encodeMediaAttachments` → `tokenizePrompt` → `XGrammarConstraintEngine.prepare` (lazy, per request) → continuous-four scheduler → live metrics.
+- `Mistral5NanoVision.swift`, `PDFPageRenderer`, `VideoFrameSampler` — vision preprocessing and 30-layer tower.
+- `NanoTrunkSlab` + `NanoInlineQ8Quantizer` — inline Group-64 Q8 trunk quantization at load for 1–5% tiers.
+- Existing measurements:
+  - 0% cold decode 256 tokens: **80.24 ms/token** = **~39.66 ms GPU BF16/MXFP4 execution** + **~40.6 ms** of 76 TP4 raw-L2 ring barriers and exposed multi-rank NVMe straggler wait; **6,016 cold SSD slices** touched; L1 holds only **2,184 / 14,336** experts (~15.2%).
+  - `D = 4` real multi-session: **~5.5 synchronous cold NVMe reads per MoE block**, **39,319 reads / 256 steps** = **153.6 slices = 125.3 MiB/step/node** from ANS2 NVMe — directly on the physical random-read ceiling.
+  - Direct API 0% cold vs warm 10,100-token prompt: `246.94 s` cold → **8,576 cached tokens** + 1,523 prefill `42.23 s`; 4 parallel all restored 8,576, 0 swapouts.
+  - Real OpenCode CLI baseline `0%` ×2: S2 shared ~8,662-token system+tools prefix but had only 2,048 cached → **566.3 s** cold prefill (interleaved) vs S1 `3.3 s` cache hit; optimized 8,576 snapshot cut OpenCode prefill to **~4.7–7.5 s**.
+
+## 2. Bottleneck Map — What Is Actually Expensive
+
+| Bottleneck | Engine location / evidence | Why it is repeated | Cacheable? |
+|---|---|---|---|
+| **Prompt prefill of shared system/tools/agent context** | `NanoDistributedBackend.prefill`, `MistralContinuousFourScheduler` prefill chunks; OpenCode prompt ~8,668 tokens; cold ~180–228 s vs snapshot restore +96-token tail ~5–7 s | Every new session/restart repeats the same long prefix; current snapshots are in RAM only, fixed at 2,048/8,576, max 8, lost on reboot | **Yes — deterministic token-prefix KV state** |
+| **Cold MoE expert NVMe reads / straggler wait** | `SynchronizedGlobalExpertCache`, `POSIXExpertVictimCache`, `PredictivePrefetcher`, `NVMeSliceReader`; 6,016 slices / 256 tok, D=4 ~125 MiB/step/node; ~40.6 ms/tok exposed | Long diverse generations and distinct sessions keep pulling cold experts from SSD; L1 covers ~15% experts; skipping prefill also skips prefill expert-cache warming | **Partly — expert warm-up lists/hotness metadata keyed by prefix/model**, not per-token activations |
+| **Per-token GPU compute / ring barriers** | `gpu=39.66 ms/tok`, `76` TP4 barriers/token; kernels in `Sources/MetalBackend/Shaders.swift` | Every generated token performs 40 blocks plus MoE GEMVs and SP collectives | **No** (continuous fp activations; not a reusable discrete input) |
+| **Vision preprocessing + 30-layer vision tower** | `Mistral5NanoVisionEncoder.encode(image/pdf/video)`: `VisionWeightStore(path:)` opened per call, `VisionImage.decode`/`resizeBicubic`, `PDFPageRenderer`, `VideoFrameSampler`, MPS tower | Same image/PDF page/video frames re-encoded on every request; no media cache | **Yes — media hash + params + vision-model fingerprint → embeddings/patches** |
+| **Prompt tokenization / chat-template rendering** | `Mistral5NanoServeCommand.tokenizePrompt` → `Mistral5NanoTokenizer.encodeChat/encode`; called per request and again for prompt-cache breakpoints (`OpenAIServer`/`ProtocolAdapters`) | Same 8.7K-token system+tools prompt retokenized/re-rendered every request | **Yes — small SQLite cache** (CPU-only savings) |
+| **XGrammar schema compilation / masks** | `XGrammarConstraintEngine.prepare` per constrained request; compiler already has `cachingEnabled: true, cacheSizeLimit: 64 MiB` inside the process | In-process repeats are already cached by XGrammar; only cold start/restarts/rare schemas pay full compile | **Partly — persistent cache saves restarts/cold schemas; lower priority than assumed** |
+| **Inline Q8 trunk quantization at load** | `NanoTrunkSlab` calls `NanoInlineQ8Quantizer.quantizeBF16Matrix` on 1–5% tiers (2,198 MiB → 1,831.6 / 1,250.4 MiB) | Recomputed at every server boot/tier switch (startup only, not per token) | **Yes — pre-quantized slab artifact** |
+| **Exact full-request repeats** | URL API / serving layer before model slot | Rare for live OpenCode (temperature 1.0, min_p, changing history/tool results); common for benchmarks/retries/FAQ | **Yes, but narrow opt-in** |
+| **Per-token hidden activations / MoE GEMV outputs** | Every decode step | Continuous floats change every token/context; hashing+serialization per layer would cost more than compute | **No — reject** |
+
+## 3. Updated Ranked List (sorted by performance impact)
+
+| Rank | Cache idea | Impact | Effort / risk | What it saves | Storage / notes |
+|---:|---|---|---|---|---|
+| **1** | **Persistent token-prefix KV snapshot cache** (SQLite index + node-local SSD blobs) | ★★★★★ **Highest** | Medium / moderate | Eliminates repeated 8.6K-token agent-system prefill: **180–228 s → ~5–7 s**; survives restarts/tier reboots (prime ~228 s × 6 tiers); hits every new session sharing prefix | ~22 MiB/rank per 8,576-token snapshot + small index; key = chained token-block hashes + model/binary/KV/quality/MTP/rank fingerprint; verify token IDs + checksum; LRU/TTL within 16 GB |
+| **2** | **Block-level prefix trie / multi-checkpoint snapshots** | ★★★★ High | Medium-high / moderate | Longest-common-prefix reuse at ~512–1,024-token block boundaries for variable system/tool catalogs, multi-turn histories, partial prompt reuse | Same blobs/schema as #1; SQLite parent→child hash chain; bounds storage via single 16 GB LRU |
+| **3** | **Expert warm-preload metadata per prefix hash** | ★★★★ High (decode preservation) | Low-medium / low | Restores the prefill-loaded topical expert set into L1/L2 when prefill is skipped; protects decode throughput after snapshot restore | Tiny rows: `(prefix_hash, model_fp, layer/block → top expert IDs/frequencies)`; async prefetch only; no correctness risk |
+| **4** | **Persistent expert hotness / LRU seed cache** | ★★★ Medium-high | Low / low | Warms L1/L2/L2-victim with measured hot experts after restart/eviction; reduces cold first-request 6,016-slice NVMe demand | SQLite table of expert IDs/frequencies per block, updated from telemetry; prefetch hints only |
+| **5** | **Vision embedding + media preprocessing cache** | ★★★ Medium overall, huge per media hit | Medium / low-medium | Skips `VisionImage` decode/resize, PDF rasterization, video frame sampling, and 30-layer vision tower on repeated media | Key = `media_sha256 + media pipeline params + vision sidecar hash`; store projected rows (and optionally decoded normalized patches); BLOB/file with LRU; no media caching today |
+| **6** | **Tokenization / chat-template / rendered-prompt cache** | ★★ Low-medium | Low / low | Avoids re-tokenizing/re-rendering the repeated ~8.7K system+tools prompt and breakpoint lookups; cleaner canonical token IDs for prefix keys | Small SQLite rows: `template+tools+messages hash → token_ids / rendered fragments`; CPU-only savings |
+| **7** | **XGrammar compiled grammar / mask cache** | ★★ Low-medium | Low-medium / low | Saves cold/restart/rare-schema compilation; **note** `Grammar.Compiler` already caches 64 MiB in-process, so live repeated schemas are partially covered | SQLite BLOB keyed schema hash + tokenizer/model fingerprint; measure actual cold compile time before prioritizing |
+| **8** | **Pre-quantized trunk / preprocessing weight cache** | ★★ Low-medium | Medium / low | Cuts 1–5% tier load time by reusing inline Q8-quantized trunk slab; **no per-token speedup** | File/SQLite metadata keyed model package hash + quality profile + binary fingerprint; startup/tier-switch only |
+| **9** | **Exact deterministic response cache** | ★★ Low for live agents, high for repeats | Low / medium | Milliseconds instead of minutes for identical `temperature=0`/seeded benchmark, retry, or FAQ requests | Canonical full-request hash (token IDs, tools, sampling, grammar, media hashes, engine fingerprint); protocol-native replay; low hit for OpenCode temp=1 sessions |
+| **10** | **Tool-catalog normalization/rendering cache** | ★★ Low | Low / low | Avoids re-normalizing/validating large tool JSON (Overlaps #6; OpenCode repeats ~87 tools) | Key = canonical tool schema hash; fold into #6 unless profiling shows tool prep cost |
+| **11** | **Remote media fetch cache** | ★ Low-medium (URL-dependent) | Low / medium | Avoids re-downloading repeated HTTP(S) image/PDF/video URLs | Key = URL + ETag/Last-Modified + TTL; privacy/size checks; combine with #5 media hash cache |
+| **12** | **Semantic / nearest-prompt FAQ cache** | ★ Very low / risky | High / high | Only controlled FAQ; not valid for code/tool agents (similar prompts need different answers) | Opt-in, confidence-gated, approved-answer corpus; no runtime speed claim for OpenCode |
+| **13** | **Per-layer activation / MoE GEMV output cache keyed by input hash** | ✗ **Reject** | — | Would add hashing/serialization/I/O overhead per layer/token with ~zero hit rate and precision risk | KV/prefix snapshots (#1–#2) are the correct state cache |
+
+## 4. Why #1–#4 Dominate
+
+The 4×M2 8 GB engine is bounded by two repeating costs:
+1. **Prompt prefill** on long repeated agent system/tools prefixes (seconds to minutes per session/restart).
+2. **Cold expert NVMe traffic + straggler wait** during decode (roughly half of 0% decode token time, and worse at D=2..4 because unrelated sessions raise the expert union per MoE block).
+
+Persistent prefix snapshots (#1–#2) remove the prefill bottleneck; expert warm lists/hotness (#3–#4) keep the decode bottleneck from getting worse when prefill is skipped. They are complementary: a persistent prefix snapshot without #3/#4 can restore KV state while the expert cache is still cold.
+
+Vision caching (#5) is the next largest *per-hit* compute saver when multimodal inputs repeat (30-layer tower + preprocessing is orders of magnitude heavier than tokenization/grammar). Tokenization (#6) and XGrammar (#7) are cheap secondary wins; exact response caching (#9) is workload-narrow.
+
+## 5. Audit Notes & Constraints
+
+- **SQLite vs blobs:** use SQLite (WAL, `synchronous=NORMAL`) for indexes/metadata/small blobs; use node-local files + SQLite index for large snapshot blobs (~22 MiB/rank) to avoid multi-GB SQLite WAL/rewrite overhead. Enforce one shared **16 GB/node** quota across both.
+- **Fingerprints are mandatory:** model package hash, binary commit, tokenizer/chat-template version, tool-schema hash, `TTDD_NANO_QUALITY_LOSS_PCT`, `TTDD_NANO_KV_BITS`, MTP flag, world size, rank. A 0% snapshot or BF16 KV blob must never be served to a 2% / 4-bit / MTP request.
+- **Hit validation:** store token IDs (or verify chained hashes + length) and a checksum; verify before restore; fall back to compute on mismatch/corruption.
+- **No ring traffic for cache I/O:** each node restores its own rank-local shard from local SSD; cache writes happen asynchronously off the model loop.
+- **Privacy:** prompts/responses/media may contain source code, credentials, or personal data; opt-in/versioned cache with retention/redaction policy.
+- **Rejected direction:** hashing continuous per-layer activations or MoE GEMV outputs to SQLite is counterproductive on TTDD’s ~ms/token compute path and risks numeric drift.
+
+## 6. Suggested Implementation Order
+
+1. Persistent KV prefix snapshot cache (#1) — extend existing `NanoPrefixCacheSnapshot` capture/restore with a SQLite index + SSD blobs, plus cache hit/bytes/time-saved live metrics.
+2. Block-level prefix trie (#2) — chain snapshots at block hashes for arbitrary longest-prefix matches.
+3. Expert warm-preload metadata (#3) + persistent expert hotness (#4) — captured alongside snapshots.
+4. Vision embedding/preprocessing cache (#5) — biggest media win; then tokenization/template (#6) and XGrammar persistence (#7).
+5. Optional exact response cache (#9) for deterministic/benchmark/FAQ cases.
